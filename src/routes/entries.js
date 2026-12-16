@@ -2,6 +2,7 @@ const express = require('express');
 const { Entry } = require('../models');
 const { SCENARIO_TYPES } = require('../constants/enums');
 const { requireRole } = require('../middleware/auth');
+const { runSafetyCheck } = require('../safety/check');
 
 const router = express.Router();
 router.use(requireRole('learner'));
@@ -34,15 +35,22 @@ router.post('/', async (req, res, next) => {
 
     if (!req.user.coachId) return res.status(409).json({ error: 'You have no coach yet' });
 
+    // Safety first: decided before the entry is saved, so it is never "waiting" even for a moment.
+    const safety = await runSafetyCheck(thoughtText, reasonsText);
+    const paused = safety.status !== 'safe';
+
     const entry = await Entry.create({
       learnerId: req.user._id,
       coachId: req.user.coachId,
       scenarioType,
       thoughtText,
       reasonsText,
-      status: 'waiting',
+      status: paused ? 'safety_stop' : 'waiting',
     });
-    res.status(201).json({ entry: { id: entry._id, status: entry.status }, redirect: '/learner' });
+    res.status(201).json({
+      entry: { id: entry._id, status: entry.status },
+      redirect: paused ? '/learner/paused' : '/learner',
+    });
   } catch (err) {
     next(err);
   }

@@ -9,6 +9,12 @@ function entryItem(e) {
   const text = document.createElement('div');
   text.textContent = e.thoughtText.length > 140 ? e.thoughtText.slice(0, 140) + '…' : e.thoughtText;
   li.append(text, meta);
+  if (e.status === 'safety_stop') {
+    const a = document.createElement('a');
+    a.href = '/learner/paused';
+    a.textContent = 'Why is this paused?';
+    li.append(a);
+  }
   return li;
 }
 

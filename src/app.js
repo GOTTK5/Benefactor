@@ -37,6 +37,7 @@ function createApp({ mongoClient } = {}) {
   app.get('/login', (req, res) => (req.user ? res.redirect(homeFor(req.user)) : page('login.html')(req, res)));
   app.get('/learner', requireRole('learner'), page('learner-home.html'));
   app.get('/learner/write', requireRole('learner'), page('learner-write.html'));
+  app.get('/learner/paused', requireRole('learner'), page('learner-paused.html'));
   app.get('/coach', requireRole('coach'), page('coach-home.html'));
   app.use('/static', express.static(path.join(PUBLIC, 'static')));
 
