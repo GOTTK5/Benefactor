@@ -2,10 +2,14 @@
 
 Wysa take-home, Problem 1. See `SPEC.md`. The project is built one phase at a time.
 
-**Status: Phases 1–3 are done.** Phase 1: data model, seed script, login for both roles, learner signup. Phase 2: the learner writes an entry (thought, reasons, scenario type) and sees their entries with a status. A keyword safety check runs before every entry is saved (the AI half comes in Phase 4). Phase 3: the coach's Queue and Review screens. The coach highlights a line, picks a trap, writes the notice line and an optional private note, and saves the review.
+**Status: Phases 1–4 are done.** (Phase 4 is tested against a fake Gemini server; see "Real Gemini" below.) Phase 1: data model, seed script, login for both roles, learner signup. Phase 2: the learner writes an entry (thought, reasons, scenario type) and sees their entries with a status. A keyword safety check runs before every entry is saved (the AI half comes in Phase 4). Phase 3: the coach's Queue and Review screens. The coach highlights a line, picks a trap, writes the notice line and an optional private note, and saves the review. Phase 4: the AI writes 1–2 questions (Prompt 1), a separate call checks the intent (Prompt 2), and the coach approves, edits or regenerates on the Approve screen. The AI safety check (Prompt 4) now runs next to the keyword list; if the AI fails, the entry is paused (fail safe).
 
 ## Stack
-Node 18+ · Express 5 · MongoDB via Mongoose 9 · server sessions stored in MongoDB (`connect-mongo`) · bcrypt passwords · plain HTML/JS pages.
+Node 18+ · Express 5 · MongoDB via Mongoose 9 · server sessions stored in MongoDB (`connect-mongo`) · bcrypt passwords · plain HTML/JS pages · Google Gemini over REST, same client as the Twin project (`GEMINI_API_KEY`, `GEMINI_MODEL`, default `gemini-flash-latest`).
+
+## Real Gemini
+Set `GEMINI_API_KEY` in `.env`. Without it, question generation shows an error, and every new entry is
+paused for safety, because the AI safety check fails safe (prompts/4_safety_check.md).
 
 ## Run
 ```bash
@@ -13,7 +17,7 @@ npm install
 cp .env.example .env        # then edit SESSION_SECRET and the seed passwords
 npm run seed                # coach A-1, learner B-104, 6 system traps (safe to rerun)
 npm start                   # http://localhost:3000
-npm test                    # safety keyword tests (no database needed)
+npm test                    # safety + AI prompt tests (no database or API key needed)
 ```
 You need a running MongoDB at `MONGODB_URI`. The default is `mongodb://127.0.0.1:27017/coaching`.
 
@@ -23,6 +27,7 @@ You need a running MongoDB at `MONGODB_URI`. The default is `mongodb://127.0.0.1
 - `src/routes/auth.js`: `POST /api/auth/login`, `/signup` (learners only), `/logout`, `GET /me`, `GET /meta/occupations`
 - `src/routes/entries.js`: `POST /api/entries`, `GET /api/entries/mine` (learners only)
 - `src/routes/coach.js`: `GET /api/coach/queue`, `/traps`, `/entries/:id`, `PUT /api/coach/entries/:id/review` (coaches only, own entries only)
+- `src/ai/gemini.js`: Gemini client (from Twin); `src/ai/prompts.js`: reads `/prompts/*.md` word for word; `src/ai/tasks.js`: the AI calls + reply checks; `src/ai/leakCheck.js`: warns if a question names a trap or copies 5+ words from the coach
 - `src/safety/keywords.js`: **draft** crisis keyword list (needs owner review); `src/safety/check.js`: the check
 - `tests/safety.test.js`: `npm test`
 - `src/middleware/auth.js`: `requireRole('coach' | 'learner')`
