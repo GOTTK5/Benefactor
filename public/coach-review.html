@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review entry</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="wide">
+  <p><a href="/coach">← Queue</a></p>
+  <h1>Review <span id="alias">…</span></h1>
+  <p class="muted" id="entry-meta"></p>
+  <p class="error" id="load-error" role="alert"></p>
+
+  <section id="paused" hidden>
+    <p><strong>Paused for safety.</strong> The safety check stopped coaching on this entry. You can't see its content.</p>
+  </section>
+
+  <div id="review" hidden>
+    <section>
+      <h2>Entry</h2>
+      <p class="muted">Select the line you want to work on. The learner never sees what you write on this page.</p>
+      <div class="entry-text">
+        <h3>Thought</h3>
+        <p data-field="thoughtText" id="thoughtText"></p>
+        <h3>Reasons</h3>
+        <p data-field="reasonsText" id="reasonsText"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Summary</h2>
+      <p class="muted">The 5-section summary comes in Phase 7.</p>
+    </section>
+
+    <form id="review-form">
+      <div>
+        <strong>Highlighted line</strong>
+        <p id="highlighted" class="highlighted muted">Nothing selected yet.</p>
+        <button type="button" id="clear-highlight" hidden>Clear</button>
+      </div>
+      <label>Thinking trap
+        <select name="trapKey" id="trap" required><option value="">Choose one</option></select>
+      </label>
+      <p class="muted" id="trap-definition"></p>
+      <label>I want the learner to notice:
+        <input name="intendedNotice" id="notice" maxlength="300" required
+               placeholder="e.g. one test result doesn't decide every future test">
+      </label>
+      <label>Private note (optional, only you see it)
+        <textarea name="privateNote" id="note" rows="3" maxlength="1000"></textarea>
+      </label>
+      <button type="submit">Save review</button>
+      <p class="muted">Generating the question comes in Phase 4.</p>
+      <p class="error" id="save-error" role="alert"></p>
+      <p class="ok" id="save-ok" role="status"></p>
+    </form>
+  </div>
+
+  <script src="/static/coach-common.js"></script>
+  <script src="/static/coach-review.js"></script>
+</body>
+</html>

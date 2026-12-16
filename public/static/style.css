@@ -15,3 +15,10 @@ textarea { font: inherit; padding: 8px; resize: vertical; }
 a.button { display: inline-block; padding: 8px 12px; border: 1px solid #333; border-radius: 4px; text-decoration: none; color: inherit; }
 .entries { list-style: none; padding: 0; display: grid; gap: 10px; }
 .entries li { border: 1px solid #ddd; border-radius: 4px; padding: 10px; }
+body.wide { max-width: 720px; }
+h3 { font-size: .95rem; margin: 12px 0 4px; }
+.entry-text { border: 1px solid #ddd; border-radius: 4px; padding: 4px 12px 12px; }
+.entry-text p { white-space: pre-wrap; margin: 0; }
+mark { background: #ffe58a; }
+.highlighted { border-left: 3px solid #e0b000; padding: 4px 8px; margin: 4px 0; white-space: pre-wrap; }
+.ok { color: #1b6e2a; min-height: 1.2em; }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queue</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>Queue</h1>
+  <p>Logged in as <strong id="who">…</strong></p>
+
+  <h2>Waiting entries</h2>
+  <p class="error" id="queue-error" role="alert"></p>
+  <p class="muted" id="waiting-empty" hidden>Nothing is waiting.</p>
+  <ul id="waiting" class="entries"></ul>
+
+  <section id="paused-section" hidden>
+    <h2>Paused for safety</h2>
+    <p class="muted">The safety check stopped coaching on these entries. You can't see their content.</p>
+    <ul id="paused" class="entries"></ul>
+  </section>
+
+  <button type="button" id="logout">Log out</button>
+  <script src="/static/home.js"></script>
+  <script src="/static/coach-common.js"></script>
+  <script src="/static/coach-queue.js"></script>
+</body>
+</html>

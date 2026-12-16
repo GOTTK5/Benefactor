@@ -6,6 +6,7 @@ const config = require('./config');
 const { loadUser, requireRole, homeFor } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
 const entryRoutes = require('./routes/entries');
+const coachRoutes = require('./routes/coach');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const page = (name) => (req, res) => res.sendFile(path.join(PUBLIC, name));
@@ -31,6 +32,7 @@ function createApp({ mongoClient } = {}) {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/entries', entryRoutes);
+  app.use('/api/coach', coachRoutes);
 
   // Pages
   app.get('/', (req, res) => res.redirect(req.user ? homeFor(req.user) : '/login'));
@@ -38,7 +40,8 @@ function createApp({ mongoClient } = {}) {
   app.get('/learner', requireRole('learner'), page('learner-home.html'));
   app.get('/learner/write', requireRole('learner'), page('learner-write.html'));
   app.get('/learner/paused', requireRole('learner'), page('learner-paused.html'));
-  app.get('/coach', requireRole('coach'), page('coach-home.html'));
+  app.get('/coach', requireRole('coach'), page('coach-queue.html'));
+  app.get('/coach/review/:id', requireRole('coach'), page('coach-review.html'));
   app.use('/static', express.static(path.join(PUBLIC, 'static')));
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
