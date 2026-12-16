@@ -1,0 +1,64 @@
+// The AI calls this app makes. Each one uses a hand-written prompt from /prompts and checks
+// the reply's shape before anything is saved or shown. A bad reply is an error, never a guess.
+const gemini = require('./gemini');
+const prompts = require('./prompts');
+
+// The trap keys listed inside prompts/2_intent_check.md.
+const INTENT_TRAP_KEYS = ['overgeneralising', 'mind_reading', 'catastrophising', 'all_or_nothing', 'emotional_reasoning', 'other'];
+
+class AIReplyError extends Error {}
+
+function parseJSON(text) {
+  const cleaned = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    throw new AIReplyError('The AI reply was not valid JSON');
+  }
+}
+
+async function ask(promptKey, values, { temperature } = {}) {
+  const { systemPrompt, message } = prompts.build(promptKey, values);
+  return parseJSON(await gemini.generate({ systemPrompt, message, temperature, json: true }));
+}
+
+// Prompt 1. → ["question", ...] (1 or 2 questions)
+async function writeQuestions(values) {
+  const out = await ask('questionWriter', values, { temperature: 0.7 });
+  const qs = Array.isArray(out && out.questions) ? out.questions.map((q) => (typeof q === 'string' ? q.trim() : '')).filter(Boolean) : [];
+  if (qs.length < 1 || qs.length > 2) throw new AIReplyError('The AI did not return 1 or 2 questions');
+  return qs;
+}
+
+// Prompt 2. Sees only the learner's thought and the question, never the coach's trap, notice or note.
+async function checkIntent({ thoughtText, questionText }) {
+  const out = await ask('intentCheck', { thoughtText, questionText }, { temperature: 0 });
+  if (!out || typeof out.aiNoticeGuess !== 'string' || !out.aiNoticeGuess.trim()) {
+    throw new AIReplyError('The intent check reply had no notice line');
+  }
+  if (typeof out.gives_answer !== 'boolean' || typeof out.comfort_only !== 'boolean') {
+    throw new AIReplyError('The intent check reply had no flags');
+  }
+  const guessedTrap = INTENT_TRAP_KEYS.includes(out.guessedTrap) ? out.guessedTrap : 'other';
+  return {
+    guessedTrap,
+    aiNoticeGuess: out.aiNoticeGuess.trim(),
+    givesAnswer: out.gives_answer,
+    comfortOnly: out.comfort_only,
+  };
+}
+
+// Prompt 4. → { status: "safe" | "crisis", reason }
+async function safetyCheck(text) {
+  const out = await ask('safetyCheck', { text }, { temperature: 0 });
+  if (!out || !['safe', 'crisis'].includes(out.status)) throw new AIReplyError('The safety reply had no valid status');
+  return { status: out.status, reason: typeof out.reason === 'string' ? out.reason : '' };
+}
+
+// trapMatched is skipped (null) when the coach picked "other", or a trap the intent check can't name.
+function trapMatched(coachTrapKey, guessedTrap) {
+  if (coachTrapKey === 'other' || !INTENT_TRAP_KEYS.includes(coachTrapKey)) return null;
+  return guessedTrap === coachTrapKey;
+}
+
+module.exports = { writeQuestions, checkIntent, safetyCheck, trapMatched, parseJSON, AIReplyError, INTENT_TRAP_KEYS };

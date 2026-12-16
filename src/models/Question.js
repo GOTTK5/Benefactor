@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
 
 const questionSchema = new mongoose.Schema({
-  entryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Entry', required: true, index: true },
+  // One question per entry. Regenerate replaces the draft and counts an attempt.
+  entryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Entry', required: true, unique: true },
   reviewId: { type: mongoose.Schema.Types.ObjectId, ref: 'CoachReview', required: true },
-  aiDraftText: { type: String, required: true },
+  aiDraftText: { type: String, required: true }, // 1-2 questions, one per line
+  generatedAt: { type: Date, default: Date.now },
   intentCheck: {
     guessedTrap: String,
     aiNoticeGuess: String,
@@ -13,10 +15,14 @@ const questionSchema = new mongoose.Schema({
     coachSaysNoticeMatches: { type: Boolean, default: null },
     attempts: { type: Number, default: 1 },
   },
-  finalText: { type: String, default: null }, // the only text B ever sees
+  // Before approval: the coach's edited version, if any. B may only see it once
+  // coachApproved is true and sentAt is set.
+  finalText: { type: String, default: null, maxlength: 600 },
   coachApproved: { type: Boolean, default: false },
   editedByCoach: { type: Boolean, default: false },
   sentAt: { type: Date, default: null },
 });
+
+questionSchema.statics.TEXT_MAX = 600;
 
 module.exports = mongoose.model('Question', questionSchema);

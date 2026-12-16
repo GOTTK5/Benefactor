@@ -50,8 +50,12 @@
       <label>Private note (optional, only you see it)
         <textarea name="privateNote" id="note" rows="3" maxlength="1000"></textarea>
       </label>
-      <button type="submit">Save review</button>
-      <p class="muted">Generating the question comes in Phase 4.</p>
+      <div class="row">
+        <button type="submit" name="action" value="save">Save review</button>
+        <button type="submit" name="action" value="generate" id="generate">Save and generate question</button>
+      </div>
+      <p class="muted" id="generating" hidden>Writing the question and checking it… this can take a few seconds.</p>
+      <p id="open-question" hidden><a href="#" id="open-question-link">Open the drafted question →</a></p>
       <p class="error" id="save-error" role="alert"></p>
       <p class="ok" id="save-ok" role="status"></p>
     </form>

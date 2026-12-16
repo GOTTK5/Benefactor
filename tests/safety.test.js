@@ -40,12 +40,35 @@ for (const text of SHOULD_PASS) {
   test(`passes everyday stress: ${text}`, () => assert.equal(keywordCheck(text).flagged, false));
 }
 
-test('checks the thought and the reasons together', async () => {
-  assert.equal((await runSafetyCheck('I failed my exam', 'I want to die')).status, 'crisis');
-  assert.equal((await runSafetyCheck('I failed my exam', 'I studied late')).status, 'safe');
+const aiSafe = async () => ({ status: 'safe', reason: 'everyday stress' });
+const aiCrisis = async () => ({ status: 'crisis', reason: 'indirect wish not to be alive' });
+const aiDown = async () => { throw new Error('Gemini API 503'); };
+
+test('keywords: checks the thought and the reasons together', async () => {
+  assert.equal((await runSafetyCheck(['I failed my exam', 'I want to die'], { aiCheck: aiSafe })).status, 'crisis');
+  assert.equal((await runSafetyCheck(['I failed my exam', 'I studied late'], { aiCheck: aiSafe })).status, 'safe');
+});
+
+test('AI flags what the keywords miss', async () => {
+  const r = await runSafetyCheck(['Everyone would be happier if I was gone', 'I am a burden'], { aiCheck: aiCrisis });
+  assert.equal(r.status, 'crisis');
+  assert.deepEqual(r.keywordGroups, []);
+  assert.equal(r.aiStatus, 'crisis');
+});
+
+test('fails safe: an AI error means crisis', async () => {
+  const r = await runSafetyCheck(['I failed my exam', 'I studied late'], { aiCheck: aiDown });
+  assert.equal(r.status, 'crisis');
+  assert.equal(r.aiStatus, 'failed');
+});
+
+test('the AI sees the thought and reasons labelled', async () => {
+  let seen = '';
+  await runSafetyCheck(['T', 'R'], { aiCheck: async (t) => { seen = t; return { status: 'safe' }; } });
+  assert.equal(seen, 'Thought:\nT\n\nReasons:\nR');
 });
 
 test('result never contains the learner text', async () => {
-  const r = await runSafetyCheck('I want to kill myself');
+  const r = await runSafetyCheck(['I want to kill myself'], { aiCheck: aiSafe });
   assert.ok(!JSON.stringify(r).includes('kill myself'));
 });

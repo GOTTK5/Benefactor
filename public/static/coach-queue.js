@@ -2,7 +2,8 @@ function waitingItem(e) {
   const li = el('li');
   const link = el('a', `${e.learnerAlias} · ${SCENARIO_LABELS[e.scenarioType] || e.scenarioType}`);
   link.href = `/coach/review/${e.id}`;
-  const meta = el('div', `Waiting ${waitingTime(e.createdAt)}${e.reviewed ? ' · review saved' : ''}`, 'muted');
+  const state = e.questionDrafted ? ' · question drafted' : e.reviewed ? ' · review saved' : '';
+  const meta = el('div', `Waiting ${waitingTime(e.createdAt)}${state}`, 'muted');
   li.append(link, meta);
   return li;
 }

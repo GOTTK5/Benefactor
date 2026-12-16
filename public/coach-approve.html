@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approve question</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="wide">
+  <p><a href="/coach">← Queue</a> · <a href="#" id="back-review">Back to review</a></p>
+  <h1>Approve question for <span id="alias">…</span></h1>
+  <p class="error" id="load-error" role="alert"></p>
+
+  <div id="approve" hidden>
+    <section>
+      <h2>Learner's thought</h2>
+      <p class="quote" id="thought"></p>
+    </section>
+
+    <section>
+      <h2>Question the learner will see <span id="badge" class="badge"></span></h2>
+      <div class="question-box" id="question"></div>
+      <p class="muted" id="question-meta"></p>
+      <ul class="warnings" id="warnings"></ul>
+      <p class="warn" id="stale" hidden>You changed the review after this question was made. Regenerate it before sending.</p>
+
+      <div id="edit-box" hidden>
+        <label>Edit the question (one question per line)
+          <textarea id="edit-text" rows="3" maxlength="600"></textarea>
+        </label>
+        <div class="row">
+          <button type="button" id="save-edit">Save edit and re-check</button>
+          <button type="button" id="cancel-edit">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Intent check</h2>
+      <div class="side-by-side">
+        <div>
+          <h3>You wanted the learner to notice</h3>
+          <p id="intended"></p>
+          <p class="muted" id="coach-trap"></p>
+        </div>
+        <div>
+          <h3>The AI read the question as</h3>
+          <p id="ai-notice"></p>
+          <p class="muted" id="ai-trap"></p>
+        </div>
+      </div>
+      <p><strong>Same meaning?</strong>
+        <button type="button" class="choice" data-match="true">Yes</button>
+        <button type="button" class="choice" data-match="false">No</button>
+      </p>
+    </section>
+
+    <div class="row" id="actions">
+      <button type="button" id="approve-btn">Approve and send</button>
+      <button type="button" id="edit-btn">Edit</button>
+      <button type="button" id="regen-btn">Regenerate</button>
+    </div>
+    <p class="muted" id="busy" hidden>Working… this can take a few seconds.</p>
+    <p class="error" id="action-error" role="alert"></p>
+    <p class="ok" id="sent" hidden></p>
+  </div>
+
+  <script src="/static/coach-common.js"></script>
+  <script src="/static/coach-approve.js"></script>
+</body>
+</html>

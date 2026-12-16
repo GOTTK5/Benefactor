@@ -22,3 +22,14 @@ h3 { font-size: .95rem; margin: 12px 0 4px; }
 mark { background: #ffe58a; }
 .highlighted { border-left: 3px solid #e0b000; padding: 4px 8px; margin: 4px 0; white-space: pre-wrap; }
 .ok { color: #1b6e2a; min-height: 1.2em; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.quote { border-left: 3px solid #ccc; padding: 4px 10px; white-space: pre-wrap; }
+.question-box { border: 2px solid #333; border-radius: 6px; padding: 4px 14px; font-size: 1.05rem; }
+.badge { font-size: .8rem; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+.badge-ok { background: #dff3e3; color: #1b6e2a; }
+.badge-warn { background: #fff1cc; color: #7a5200; }
+.warnings { color: #7a5200; }
+.warn { color: #7a5200; font-weight: 600; }
+.side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.side-by-side > div { border: 1px solid #ddd; border-radius: 4px; padding: 4px 12px; }
+button[aria-pressed="true"] { font-weight: 700; outline: 2px solid #333; }

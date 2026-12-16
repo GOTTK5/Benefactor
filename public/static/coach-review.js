@@ -75,6 +75,11 @@ async function load() {
     document.getElementById('note').value = entry.review.privateNote || '';
   }
   setHighlight(entry.review ? entry.review.highlightedText : '');
+  if (entry.hasQuestion) {
+    document.getElementById('open-question').hidden = false;
+    document.getElementById('open-question-link').href = `/coach/approve/${entryId}`;
+    document.getElementById('generate').textContent = 'Save and regenerate question';
+  }
   showTrapDefinition();
 
   if (entry.status !== 'waiting') {
@@ -95,7 +100,12 @@ document.getElementById('review-form').onsubmit = async (e) => {
   const ok = document.getElementById('save-ok');
   err.textContent = ''; ok.textContent = '';
   if (!highlighted) { err.textContent = 'Select a line from the entry first.'; return; }
-  const body = { ...Object.fromEntries(new FormData(e.target)), highlightedText: highlighted };
+  const generate = e.submitter && e.submitter.value === 'generate';
+  const fields = Object.fromEntries(new FormData(e.target));
+  delete fields.action;
+  const body = { ...fields, highlightedText: highlighted };
+  const buttons = e.target.querySelectorAll('button');
+  buttons.forEach((b) => { b.disabled = true; });
   try {
     const res = await fetch(`/api/coach/entries/${entryId}/review`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -103,7 +113,17 @@ document.getElementById('review-form').onsubmit = async (e) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Could not save the review');
     ok.textContent = 'Review saved.';
+    if (generate) {
+      document.getElementById('generating').hidden = false;
+      const gen = await fetch(`/api/coach/entries/${entryId}/question`, { method: 'POST' });
+      const genData = await gen.json().catch(() => ({}));
+      if (!gen.ok) throw new Error(genData.error || 'Could not generate the question');
+      location.href = genData.redirect;
+      return;
+    }
   } catch (ex) { err.textContent = ex.message; }
+  document.getElementById('generating').hidden = true;
+  buttons.forEach((b) => { b.disabled = false; });
 };
 
 load().catch((ex) => { document.getElementById('load-error').textContent = ex.message; });

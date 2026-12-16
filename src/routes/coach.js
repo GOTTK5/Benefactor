@@ -1,6 +1,9 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { Entry, User, Trap, CoachReview } = require('../models');
+const { Entry, User, Trap, CoachReview, Question } = require('../models');
+const ai = require('../ai/tasks');
+const gemini = require('../ai/gemini');
+const { leakWarnings } = require('../ai/leakCheck');
 const { requireRole } = require('../middleware/auth');
 
 const router = express.Router();
@@ -35,12 +38,16 @@ router.get('/queue', async (req, res, next) => {
         String(r.entryId)
       )
     );
+    const drafted = new Set(
+      (await Question.find({ entryId: { $in: entries.map((e) => e._id) } }, { entryId: 1 }).lean()).map((q) => String(q.entryId))
+    );
     const item = (e) => ({
       id: e._id,
       learnerAlias: aliases.get(String(e.learnerId)) || 'Unknown',
       scenarioType: e.scenarioType,
       createdAt: e.createdAt,
       reviewed: reviewed.has(String(e._id)),
+      questionDrafted: drafted.has(String(e._id)),
     });
     res.json({
       waiting: entries.filter((e) => e.status === 'waiting').map(item),
@@ -82,6 +89,7 @@ router.get('/entries/:id', async (req, res, next) => {
       scenarioType: entry.scenarioType,
       thoughtText: entry.thoughtText,
       reasonsText: entry.reasonsText,
+      hasQuestion: Boolean(await Question.exists({ entryId: entry._id })),
       review: review && {
         highlightedText: review.highlightedText,
         trapKey: review.trapKey,
@@ -123,12 +131,224 @@ router.put('/entries/:id/review', async (req, res, next) => {
     const review = await CoachReview.findOneAndUpdate(
       { entryId: entry._id },
       {
-        $set: { highlightedText, trapKey, intendedNotice, privateNote },
+        $set: { highlightedText, trapKey, intendedNotice, privateNote, updatedAt: new Date() },
         $setOnInsert: { entryId: entry._id, coachId: req.user._id, createdAt: new Date() },
       },
       { upsert: true, returnDocument: 'after', runValidators: true }
     );
     res.json({ saved: true, reviewId: review._id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Phase 4: question + intent check + approve ----------
+
+function aiError(res, err) {
+  const msg = err instanceof ai.AIReplyError ? `${err.message}. Try again.` : gemini.describeError(err);
+  console.warn(`[ai] ${err.message.slice(0, 200)}`);
+  return res.status(502).json({ error: `The AI could not do this: ${msg}` });
+}
+
+// Loads everything the question routes need, or sends the right error and returns null.
+async function loadForQuestion(req, res) {
+  const entry = await findOwnEntry(req);
+  if (!entry) return res.status(404).json({ error: 'Entry not found' }), null;
+  if (entry.status === 'safety_stop') return res.status(409).json({ error: 'This entry is paused for safety' }), null;
+  const review = await CoachReview.findOne({ entryId: entry._id });
+  if (!review) return res.status(409).json({ error: 'Save your review first' }), null;
+  const question = await Question.findOne({ entryId: entry._id });
+  return { entry, review, question };
+}
+
+const currentText = (q) => q.finalText ?? q.aiDraftText;
+const isStale = (q, review) => Boolean(review.updatedAt && q.generatedAt && review.updatedAt > q.generatedAt);
+
+async function intentFields(entry, review, questionText) {
+  const check = await ai.checkIntent({ thoughtText: entry.thoughtText, questionText });
+  return { ...check, trapMatched: ai.trapMatched(review.trapKey, check.guessedTrap) };
+}
+
+// Generate (first time) or Regenerate. Runs Prompt 1, then Prompt 2 as a separate call.
+router.post('/entries/:id/question', async (req, res, next) => {
+  try {
+    const loaded = await loadForQuestion(req, res);
+    if (!loaded) return;
+    const { entry, review, question } = loaded;
+    if (entry.status !== 'waiting' || (question && question.sentAt)) {
+      return res.status(409).json({ error: 'The question for this entry has already been sent' });
+    }
+
+    const [learner, trap] = await Promise.all([
+      User.findById(entry.learnerId, { occupation: 1 }).lean(),
+      Trap.findOne({ key: review.trapKey }).lean(),
+    ]);
+    if (!trap) return res.status(409).json({ error: 'The chosen trap no longer exists. Edit the review.' });
+
+    let questions;
+    let intent;
+    try {
+      questions = await ai.writeQuestions({
+        thoughtText: entry.thoughtText,
+        reasonsText: entry.reasonsText,
+        scenarioType: entry.scenarioType,
+        occupationCategory: learner?.occupation?.category || 'unknown',
+        occupationDetail: learner?.occupation?.detail || 'none',
+        highlightedText: review.highlightedText,
+        trapPlainLabel: trap.plainLabel,
+        trapDefinition: trap.definition,
+        intendedNotice: review.intendedNotice,
+        privateNote: review.privateNote || '',
+      });
+      intent = await intentFields(entry, review, questions.join('\n'));
+    } catch (err) {
+      return aiError(res, err);
+    }
+
+    const attempts = (question?.intentCheck?.attempts || 0) + 1;
+    await Question.findOneAndUpdate(
+      { entryId: entry._id },
+      {
+        $set: {
+          reviewId: review._id,
+          aiDraftText: questions.join('\n'),
+          generatedAt: new Date(),
+          finalText: null,
+          editedByCoach: false,
+          coachApproved: false,
+          intentCheck: { ...intent, coachSaysNoticeMatches: null, attempts },
+        },
+      },
+      { upsert: true, runValidators: true }
+    );
+    res.json({ ok: true, redirect: `/coach/approve/${entry._id}` });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Everything the Approve screen shows.
+router.get('/entries/:id/question', async (req, res, next) => {
+  try {
+    const loaded = await loadForQuestion(req, res);
+    if (!loaded) return;
+    const { entry, review, question } = loaded;
+    if (!question) return res.status(404).json({ error: 'No question yet. Generate one from the Review screen.' });
+
+    const traps = await Trap.find({}).lean();
+    const coachTrap = traps.find((t) => t.key === review.trapKey);
+    const guessed = traps.find((t) => t.key === question.intentCheck.guessedTrap);
+    const ic = question.intentCheck;
+    const text = currentText(question);
+    const warnings = [];
+    if (ic.trapMatched === false) warnings.push(`The check thinks it points at a different trap: "${guessed ? guessed.plainLabel : ic.guessedTrap}".`);
+    if (ic.givesAnswer) warnings.push('It may give the learner the answer instead of asking.');
+    if (ic.comfortOnly) warnings.push('It may only comfort, without asking the learner to think.');
+    warnings.push(...leakWarnings({ questionText: text, review, entry, traps }));
+
+    res.json({
+      entryId: entry._id,
+      thoughtText: entry.thoughtText,
+      learnerAlias: (await User.findById(entry.learnerId, { alias: 1 }).lean())?.alias || 'Unknown',
+      review: {
+        trapKey: review.trapKey,
+        trapLabel: coachTrap ? coachTrap.plainLabel : review.trapKey,
+        intendedNotice: review.intendedNotice,
+      },
+      question: {
+        text,
+        aiDraftText: question.aiDraftText,
+        editedByCoach: question.editedByCoach,
+        attempts: ic.attempts,
+        guessedTrap: ic.guessedTrap,
+        guessedTrapLabel: guessed ? guessed.plainLabel : ic.guessedTrap,
+        aiNoticeGuess: ic.aiNoticeGuess,
+        trapMatched: ic.trapMatched,
+        givesAnswer: ic.givesAnswer,
+        comfortOnly: ic.comfortOnly,
+        coachSaysNoticeMatches: ic.coachSaysNoticeMatches,
+        stale: isStale(question, review),
+        sentAt: question.sentAt,
+      },
+      warnings,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Edit: the coach changes the wording. The intent check runs again on the new text,
+// and "Same meaning?" must be answered again.
+router.put('/entries/:id/question', async (req, res, next) => {
+  try {
+    const loaded = await loadForQuestion(req, res);
+    if (!loaded) return;
+    const { entry, review, question } = loaded;
+    if (!question) return res.status(404).json({ error: 'No question yet' });
+    if (question.sentAt) return res.status(409).json({ error: 'This question has already been sent' });
+
+    const text = clean(req.body.text)
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .join('\n');
+    if (!text) return res.status(400).json({ error: 'The question cannot be empty' });
+    if (text.length > Question.TEXT_MAX) return res.status(400).json({ error: `Keep the question under ${Question.TEXT_MAX} characters` });
+
+    let intent;
+    try {
+      intent = await intentFields(entry, review, text);
+    } catch (err) {
+      return aiError(res, err);
+    }
+    question.finalText = text === question.aiDraftText ? null : text;
+    question.editedByCoach = text !== question.aiDraftText;
+    question.intentCheck = { ...intent, coachSaysNoticeMatches: null, attempts: question.intentCheck.attempts };
+    await question.save();
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// "Same meaning?" yes/no → coachSaysNoticeMatches.
+router.put('/entries/:id/question/notice-match', async (req, res, next) => {
+  try {
+    const loaded = await loadForQuestion(req, res);
+    if (!loaded) return;
+    const { question } = loaded;
+    if (!question) return res.status(404).json({ error: 'No question yet' });
+    if (question.sentAt) return res.status(409).json({ error: 'This question has already been sent' });
+    if (typeof req.body.matches !== 'boolean') return res.status(400).json({ error: 'Answer yes or no' });
+    question.intentCheck.coachSaysNoticeMatches = req.body.matches;
+    await question.save();
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Approve and send. Warnings don't block (the coach decides), but the coach must have answered
+// "Same meaning?", and the question must match the current review.
+router.post('/entries/:id/question/approve', async (req, res, next) => {
+  try {
+    const loaded = await loadForQuestion(req, res);
+    if (!loaded) return;
+    const { entry, review, question } = loaded;
+    if (!question) return res.status(404).json({ error: 'No question yet' });
+    if (question.sentAt) return res.status(409).json({ error: 'This question has already been sent' });
+    if (isStale(question, review)) return res.status(409).json({ error: 'You changed the review after this question was made. Regenerate it first.' });
+    if (question.intentCheck.coachSaysNoticeMatches == null) return res.status(400).json({ error: 'Answer "Same meaning?" first' });
+
+    // Only one approve can win, and only while the entry is still waiting.
+    const moved = await Entry.updateOne({ _id: entry._id, status: 'waiting' }, { $set: { status: 'question_sent' } });
+    if (moved.modifiedCount !== 1) return res.status(409).json({ error: 'This entry is no longer waiting' });
+
+    question.finalText = currentText(question);
+    question.coachApproved = true;
+    question.sentAt = new Date();
+    await question.save();
+    res.json({ ok: true, redirect: '/coach' });
   } catch (err) {
     next(err);
   }

@@ -9,6 +9,7 @@ const coachReviewSchema = new mongoose.Schema({
   intendedNotice: { type: String, required: true, trim: true, maxlength: 300 }, // private to A
   privateNote: { type: String, default: '', trim: true, maxlength: 1000 }, // private to A
   createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }, // a question made before this is out of date
 });
 
 coachReviewSchema.statics.LIMITS = { intendedNotice: 300, privateNote: 1000 };

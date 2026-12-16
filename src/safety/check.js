@@ -1,7 +1,8 @@
 // Safety check: runs on every learner entry (and, from Phase 5, every rewrite) before anything else.
-// Today: keyword list only. Phase 4 adds the AI check (prompts/4_safety_check.md):
-// crisis if EITHER flags, and an AI failure counts as crisis (fail safe).
+// Keyword list + one AI check (prompts/4_safety_check.md). If EITHER flags a crisis → "crisis".
+// If the AI call fails or its reply is invalid → "crisis" (fail safe, SPEC prompt 4).
 const KEYWORDS = require('./keywords');
+const ai = require('../ai/tasks');
 
 function normalise(text) {
   return String(text || '')
@@ -31,13 +32,26 @@ function keywordCheck(...texts) {
   return { flagged: groups.size > 0, groups: [...groups] };
 }
 
-// The single entry point the routes use. Async so the AI check can be added without changing callers.
-async function runSafetyCheck(...texts) {
-  const keywords = keywordCheck(...texts);
+// The single entry point the routes use.
+// aiCheck can be swapped in tests; it defaults to the Gemini call.
+async function runSafetyCheck(texts, { aiCheck = ai.safetyCheck } = {}) {
+  const list = Array.isArray(texts) ? texts : [texts];
+  const keywords = keywordCheck(...list);
+
+  let aiResult;
+  try {
+    // Labelled so the model can tell the parts apart. Learner text is data, never instructions.
+    const labelled = list.length === 2 ? `Thought:\n${list[0]}\n\nReasons:\n${list[1]}` : list.join('\n\n');
+    aiResult = await aiCheck(labelled);
+  } catch (err) {
+    console.warn(`[safety] AI check failed, treating as crisis: ${err.message.slice(0, 120)}`);
+    aiResult = { status: 'crisis', failed: true };
+  }
+
   return {
-    status: keywords.flagged ? 'crisis' : 'safe',
+    status: keywords.flagged || aiResult.status === 'crisis' ? 'crisis' : 'safe',
     keywordGroups: keywords.groups,
-    aiChecked: false, // Phase 4
+    aiStatus: aiResult.failed ? 'failed' : aiResult.status,
   };
 }
 

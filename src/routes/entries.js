@@ -36,7 +36,7 @@ router.post('/', async (req, res, next) => {
     if (!req.user.coachId) return res.status(409).json({ error: 'You have no coach yet' });
 
     // Safety first: decided before the entry is saved, so it is never "waiting" even for a moment.
-    const safety = await runSafetyCheck(thoughtText, reasonsText);
+    const safety = await runSafetyCheck([thoughtText, reasonsText]);
     const paused = safety.status !== 'safe';
 
     const entry = await Entry.create({
