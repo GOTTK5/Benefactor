@@ -1,0 +1,23 @@
+{
+  "name": "coaching-without-a-conversation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Async peer coaching for thinking traps: coach (A) and learner (B) never talk directly.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "mongoose": "^9.13.6"
+  }
+}

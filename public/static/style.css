@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; color: #222; line-height: 1.45; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; margin-top: 2rem; }
+form { display: grid; gap: 10px; }
+label { display: grid; gap: 4px; font-size: .9rem; }
+input, select, button { font: inherit; padding: 8px; }
+button { cursor: pointer; }
+.error { color: #b00020; min-height: 1.2em; }
+.muted { color: #666; font-size: .9rem; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tabs button[aria-selected="true"] { font-weight: 600; text-decoration: underline; }
+[hidden] { display: none !important; }

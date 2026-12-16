@@ -1,0 +1,277 @@
+# SPEC.md — Coaching Without a Conversation
+
+Project brief for the Wysa Technical Product Intern take-home (Problem 1).
+Claude Code: read this file before every phase. Follow it. If something here is unclear or seems wrong, ask instead of guessing.
+
+---
+
+## 1. The problem (in one line)
+
+Build a platform where a coach (A) helps a learner (B) think better, without A and B ever talking directly. A's meaning must survive the middle layer, and we must be able to tell whether B's thinking improved.
+
+## 2. Scenario
+
+**Thinking traps (CBT-style).** B writes a worrying thought and the reasons behind it. A spots the thinking trap. B gets an open question (never an answer) and rewrites the thought. Over time, B should learn to catch traps alone.
+
+## 3. Assumptions (state these in the writeup)
+
+1. A is a trained peer coach, not a therapist. Coaches are vetted and added by the team, so they cannot sign up themselves.
+2. B is an adult with everyday stress, not in crisis.
+3. B knows a human coach reads their entries, but never learns who the coach is.
+4. A never learns B's name, photo or location. A sees only an alias (e.g. "B-104"), age, a broad occupation (category + detail, from fixed lists) and a summary.
+5. B already logs simple daily data (as in my Twin project). In the demo, past weeks are sample data.
+6. 1 coach : 1 learner in the demo.
+7. Coaching is async and happens in rounds, never chat.
+
+## 4. Core rules (never break these)
+
+- **No direct channel.** No chat between A and B, not even through the AI. Test: if you remove the AI, would A and B be having a conversation? If yes, it's wrong.
+- **A's raw words never reach B.** Only the AI-written, A-approved question does.
+- **The AI never gives B the answer.** It only asks open questions.
+- **No raw journal text goes to A.** Notes are described ("exam stress mentioned 3 times"), never quoted.
+- **The summary gives context, not conclusions.** It never suggests which trap B is in.
+- **Safety first.** Every B entry passes the safety check before anything else.
+
+## 5. Roles
+
+- **Coach (A):** reviews entries, tags traps, writes intent, approves questions, confirms scores.
+- **Learner (B):** checks in daily, writes thoughts, answers questions, rewrites, sees progress.
+- No admin role in this build.
+
+**How accounts are created**
+- **Coach:** no public signup. Accounts are created by a seed script (`scripts/seed.js`).
+- **Learner:** public signup (email, password, age, occupation dropdowns) → Consent screen → Home. Each new learner is assigned to the seeded coach.
+
+## 6. Main flow
+
+1. B does the daily check-in (mood, sleep, exercise, optional note).
+2. If an episode is detected (e.g. a low-mood streak), B sees a prompt to write an entry.
+3. B writes the thought + reasons + scenario type → **safety check**.
+4. A opens the entry and sees B's text + the 5-section summary.
+5. A highlights a line, picks a trap, writes "I want B to notice: ___", and can add a private note.
+6. The AI writes 1–2 open questions → the **intent check** runs → A approves, edits or regenerates.
+7. B sees the question(s) and writes a rewrite.
+8. The AI scores the first draft and the rewrite → A confirms or corrects each score.
+
+## 7. Thinking traps (fixed list, A can add more)
+
+Plain label is shown to both A and B. The formal name is shown to A only, in brackets.
+
+| key | plainLabel | formalName | definition |
+|---|---|---|---|
+| overgeneralising | One bad event means everything | overgeneralising | One bad event becomes "always" or "everything" |
+| mind_reading | Guessing what others think | mind reading | Assuming you know what others think |
+| catastrophising | Jumping to the worst case | catastrophising | Jumping to the worst possible outcome |
+| all_or_nothing | Perfect or useless, no middle | all-or-nothing | Only total success or total failure |
+| emotional_reasoning | "I feel it, so it's true" | emotional reasoning | Treating a feeling as proof of a fact |
+| other | Other / not sure | — | A explains in the "notice" line |
+
+Scenario types: `study`, `work`, `relationship`, `money`, `other`.
+
+## 7a. Occupation layer
+
+Occupation is **who B is**. Scenario type is **what this thought is about**. They are separate fields.
+Kept broad on purpose so it can't identify B: fixed dropdowns only, no company, no job title, no city.
+
+| category | detail options |
+|---|---|
+| student | college, postgraduate |
+| working | IT, healthcare, education, business, government, other |
+| job_seeking | fresher, career_change |
+| other | — |
+
+Used for: the coach summary (Profile section), so A can pitch the question to B's situation. Later, with many learners: comparing improvement by occupation (next steps).
+
+## 8. Data model (MongoDB)
+
+Field names can be matched to the Twin codebase.
+
+### Part 1 — Context layer (Twin-style)
+
+**users**
+- `role`: "coach" | "learner"
+- `alias`: e.g. "B-104" (the only label A sees)
+- `email`, `passwordHash`
+- `age`
+- `occupation`: { category, detail } (fixed lists only, never free text; see section 7a)
+- `consent`: { given: Boolean, date: Date }
+- `coachId`: learners only
+
+**checkIns**: `userId, date, mood (1–5), sleepHours, exercised (Boolean), exerciseMinutes, note`
+
+**dailySummaries**: `userId, date, mood, sleepHours, exercised, flags { lowMood, lowSleep }`
+
+**weeklySummaries** (trend / temporal analysis)
+- `userId, weekStart`
+- `avgMood, avgSleep, exerciseDays`
+- `changeVsLastWeek { moodPct, sleepPct }`
+- `noteThemes [{ theme, count }]` (never raw text)
+
+**episodes**: `userId, type, startDate, endDate, days, userReason, status ("open" | "closed")`
+
+**relationships**: `userId, pair (e.g. "sleep → mood"), strength, daysOfData, confidence ("low" | "medium" | "high"), isSample (Boolean)`
+
+### Part 2 — Coaching
+
+**traps**: `key, plainLabel, formalName, definition, addedBy ("system" | coachId)`
+
+**entries** (B's first draft)
+- `learnerId, coachId, scenarioType`
+- `thoughtText, reasonsText`
+- `status`: "waiting" | "question_sent" | "rewritten" | "scored" | "safety_stop"
+- `createdAt`
+
+**coachReviews**: `entryId, coachId, highlightedText, trapKey, intendedNotice, privateNote, createdAt`
+
+**questions**
+- `entryId, reviewId`
+- `aiDraftText`
+- `intentCheck { guessedTrap, aiNoticeGuess, trapMatched (Boolean), givesAnswer, comfortOnly, coachSaysNoticeMatches (Boolean), attempts }`
+- `finalText, coachApproved, editedByCoach, sentAt`
+
+**rewrites**: `entryId, text, createdAt`
+
+**scores**
+- `entryId, draftType ("first" | "rewrite")`
+- `namedTrap, bothSides, balanced` (0 or 1 each), `total` (0–3)
+- `scoredBy: "ai"`, `coachConfirmed (Boolean)`, `correctedTotal`
+- `selfRating` (optional)
+
+**coachSummaries**: a saved snapshot of the summary for each entry
+- `entryId, learnerAlias`
+- `sections { whyNow, weekCompare, linkFound, profile, coachingHistory }`
+- `generatedAt`
+
+## 9. Analysis modules
+
+| Module | Build or assume | Rule |
+|---|---|---|
+| Episodes | **Build** | Simple rule, e.g. mood ≤ 2 for 3+ days in a row (keep the threshold configurable) |
+| Temporal (week vs week) | **Build** | Averages and % change vs last week |
+| Relationship discovery | **Assume** | Stored as sample output with `isSample: true` and a confidence label |
+| Prediction, clustering | **Out of scope** | Listed in "next steps" |
+
+## 10. Summary for the coach (5 sections)
+
+1. **Why now:** the episode and B's stated reason
+2. **This week vs last week:** mood, sleep, exercise, with % change
+3. **Link found:** a relationship + confidence label
+4. **Profile:** age, occupation (category + detail), scenario type
+5. **Coaching history:** traps tagged before, and whether B has caught them alone since
+
+Rules: no name, photo or location; journal described, never quoted; no suggested trap; one screen long. Shown on the Review screen. PDF export is optional.
+
+## 11. AI components
+
+All 4 prompts are written by hand and stored in `/prompts`. **Claude Code must not invent or change these prompts.** Placeholders stay until the real text is added.
+
+1. **Question writer**
+   - In: B's entry, highlighted text, trap, intendedNotice, privateNote
+   - Out: 1–2 open questions
+   - Must: never give the answer, never quote A, plain and kind language
+2. **Intent check** (a separate call)
+   - In: B's thought + the question. Never A's trap, notice line or note.
+   - Out: `guessedTrap` (from the trap list) + `aiNoticeGuess` (one line: "This question wants B to notice ___") + flags `gives_answer`, `comfort_only`
+   - `trapMatched` = guessedTrap equals A's trapKey (skipped when A picked "other")
+   - The app shows A's `intendedNotice` and the AI's `aiNoticeGuess` side by side. A answers "Same meaning?" → saved as `coachSaysNoticeMatches`
+   - Warning badge if the trap doesn't match, or if gives_answer or comfort_only is true
+3. **Scorer**
+   - In: one draft (first or rewrite)
+   - Out: `namedTrap, bothSides, balanced` (0/1 each) + a one-line reason for each
+4. **Safety check**
+   - In: B's text
+   - Out: `safe` | `crisis`, plus a reason
+   - Runs together with a simple keyword list. If either flags a crisis → `status: "safety_stop"` and B sees the Safety screen.
+
+LLM: same setup as Twin (confirm the model before building).
+
+## 12. Screens
+
+**Shared**
+1. Login: sends each role to its own home. Learner signup lives here too (learners only, no coach signup).
+2. Consent (B, first time only, right after signup)
+
+**Learner (B)**
+3. Home: daily check-in + list of entries with status + episode banner
+4. Write: thought, reasons, scenario type
+5. Reflect: original thought + coach's question(s) + rewrite box
+6. Progress: mood/sleep chart, one carefully worded insight card, traps caught alone (plain labels)
+7. Safety: helpline info, coaching paused
+
+**Coach (A)**
+8. Queue: waiting entries (alias, scenario type, waiting time)
+9. Review: B's entry (highlightable) + summary + trap dropdown + "I want B to notice" + private note → Generate question
+10. Approve: question + intent check side by side + match badge → Approve / Edit / Regenerate
+11. Score check: first draft vs rewrite + AI marks → coach confirms or corrects
+12. Learner dashboard: first-draft scores over weeks, scores by scenario type, recurring traps
+13. Trap list (optional): view and add traps
+
+## 13. Measuring improvement
+
+- **Main measure:** first-draft scores over weeks (B's own thinking, before any coaching).
+- **Per-entry measure:** first draft vs rewrite.
+- **Compare within scenario type** (study vs work vs relationship…).
+- **Mood is shown alongside, never as the main measure.**
+- The AI scores and the coach confirms every score.
+- B sees friendly progress ("You caught 2 traps on your own this week"), never raw scores.
+
+## 14. Safety
+
+- Safety check on every entry and rewrite.
+- On crisis: stop coaching, show the Safety screen with a helpline.
+- **Helpline number: TO BE VERIFIED from an official source before building. Do not insert a number from memory.**
+- The coach is told the entry was paused for safety, but doesn't see its content.
+
+## 15. Sample data
+
+- One learner ("B-104", age 22, occupation: student / college) over 3 weeks of check-ins.
+- At least one episode (e.g. exam week).
+- First drafts that improve slowly across weeks (e.g. low total → high total).
+- Relationship output marked `isSample: true`.
+
+## 16. Intent-check test set
+
+- About 20 cases: entry + trap + intendedNotice + question.
+- Include deliberately bad questions: ones that give the answer, comfort only, or drift off target.
+- Record how many bad questions the check catches and how many good ones it wrongly flags.
+
+## 17. Build phases
+
+Build one phase at a time. Test, commit, and add a line to the AI log before moving on.
+
+| Phase | Build | Done when |
+|---|---|---|
+| 1 | Data model + seed script (coach + learner B-104) + login + learner signup | Both roles can log in; a new learner can sign up; no coach signup exists |
+| 2 | B: Write entry | Entry is saved correctly |
+| 3 | A: Queue + Review | A can tag and write the notice line |
+| 4 | AI question + intent check + Approve | The check flags a bad question |
+| 5 | B: Reflect + rewrite | The full loop completes |
+| 6 | Scoring + Score check | Scores are sensible and A can correct them |
+| 7 | Check-in, episodes, weekly summary, coach summary | Summary is clean, with no identity |
+| 8 | Dashboards, Safety screen, Consent, sample data | The full demo runs |
+
+## 18. Out of scope (goes to "next steps" in the writeup)
+
+- Private reflection chatbot (exists in Twin; kept out so it doesn't affect measurement)
+- Prediction and clustering
+- Steps tracking (better read automatically from a phone later)
+- Admin role (an admin panel to vet and approve coaches), multiple coaches, location matching
+- Notifications, mobile app, design polish
+- Real user testing
+- Comparing improvement by occupation (needs many learners)
+
+## 19. Known limits (for the writeup)
+
+1. Improvement can't be proven in a week, so the demo uses sample data.
+2. Relationship discovery is weak with little data, so it's shown as sample output.
+3. The coach must be trained. A wrong judgment means wrong coaching, even if intent is kept.
+4. B is anonymous to A, so there's no personal relationship.
+5. AI scoring can be wrong. The coach confirms every score.
+6. The safety check is basic (keywords + one AI check), not clinical-grade.
+7. 1 coach : 1 learner in the demo.
+
+## 20. AI log (fill in after each phase)
+
+| Phase | What Claude Code did | What I checked | What I changed or rejected |
+|---|---|---|---|
+| 1 | Built Mongoose models for all 13 collections in section 8; `scripts/seed.js` (coach A-1, learner B-104, 6 system traps; repeatable); session login for both roles with role-based redirect and route guards; learner-only signup (fixed occupation dropdowns, age 18+, alias B-105+, auto-assigned to the seeded coach, `role` never read from the request). No coach signup route. Tested with curl and a headless browser. | | |
