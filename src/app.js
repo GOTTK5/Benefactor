@@ -5,6 +5,7 @@ const { MongoStore } = require('connect-mongo');
 const config = require('./config');
 const { loadUser, requireRole, homeFor } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
+const entryRoutes = require('./routes/entries');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const page = (name) => (req, res) => res.sendFile(path.join(PUBLIC, name));
@@ -29,11 +30,13 @@ function createApp({ mongoClient } = {}) {
   app.use(loadUser);
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/entries', entryRoutes);
 
   // Pages
   app.get('/', (req, res) => res.redirect(req.user ? homeFor(req.user) : '/login'));
   app.get('/login', (req, res) => (req.user ? res.redirect(homeFor(req.user)) : page('login.html')(req, res)));
   app.get('/learner', requireRole('learner'), page('learner-home.html'));
+  app.get('/learner/write', requireRole('learner'), page('learner-write.html'));
   app.get('/coach', requireRole('coach'), page('coach-home.html'));
   app.use('/static', express.static(path.join(PUBLIC, 'static')));
 

@@ -11,3 +11,7 @@ button { cursor: pointer; }
 .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .tabs button[aria-selected="true"] { font-weight: 600; text-decoration: underline; }
 [hidden] { display: none !important; }
+textarea { font: inherit; padding: 8px; resize: vertical; }
+a.button { display: inline-block; padding: 8px 12px; border: 1px solid #333; border-radius: 4px; text-decoration: none; color: inherit; }
+.entries { list-style: none; padding: 0; display: grid; gap: 10px; }
+.entries li { border: 1px solid #ddd; border-radius: 4px; padding: 10px; }

@@ -9,8 +9,17 @@
 <body>
   <h1>Learner home</h1>
   <p>Logged in as <strong id="who">…</strong></p>
-  <p class="muted">Phase 1 placeholder. Check-in, entries and progress come in later phases.</p>
+  <p class="muted">Daily check-in and the episode banner come in Phase 7.</p>
+
+  <p><a href="/learner/write" class="button">Write a worrying thought</a></p>
+
+  <h2>Your entries</h2>
+  <p class="error" id="entries-error" role="alert"></p>
+  <p class="muted" id="entries-empty" hidden>No entries yet.</p>
+  <ul id="entries" class="entries"></ul>
+
   <button type="button" id="logout">Log out</button>
   <script src="/static/home.js"></script>
+  <script src="/static/learner-home.js"></script>
 </body>
 </html>

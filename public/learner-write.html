@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Write a thought</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <p><a href="/learner">← Back</a></p>
+  <h1>Write a worrying thought</h1>
+  <p class="muted">Your coach will read this and send you a question to think about. Your coach never learns your name.</p>
+
+  <form id="write-form">
+    <label>What is the thought?
+      <textarea name="thoughtText" rows="3" maxlength="2000" required placeholder="e.g. I failed one test. I always fail."></textarea>
+    </label>
+    <label>Why do you think this?
+      <textarea name="reasonsText" rows="5" maxlength="2000" required placeholder="What happened, and what makes the thought feel true?"></textarea>
+    </label>
+    <label>What is it about?
+      <select name="scenarioType" required>
+        <option value="">Choose one</option>
+        <option value="study">Study</option>
+        <option value="work">Work</option>
+        <option value="relationship">Relationship</option>
+        <option value="money">Money</option>
+        <option value="other">Other</option>
+      </select>
+    </label>
+    <button type="submit">Send to my coach</button>
+    <p class="error" id="write-error" role="alert"></p>
+  </form>
+
+  <script src="/static/learner-write.js"></script>
+</body>
+</html>
