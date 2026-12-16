@@ -4,6 +4,7 @@ const { Entry, User, Trap, CoachReview, Question, Rewrite, Score } = require('..
 const ai = require('../ai/tasks');
 const gemini = require('../ai/gemini');
 const { leakWarnings } = require('../ai/leakCheck');
+const { saveSnapshot } = require('../summary/coachSummary');
 const { requireRole } = require('../middleware/auth');
 
 const router = express.Router();
@@ -96,8 +97,10 @@ router.get('/entries/:id', async (req, res, next) => {
     if (entry.status === 'safety_stop') return res.json({ ...base, pausedForSafety: true });
 
     const review = await CoachReview.findOne({ entryId: entry._id }).lean();
+    const summary = await saveSnapshot(entry);
     res.json({
       ...base,
+      summary: { sections: summary.sections, generatedAt: summary.generatedAt },
       scenarioType: entry.scenarioType,
       thoughtText: entry.thoughtText,
       reasonsText: entry.reasonsText,

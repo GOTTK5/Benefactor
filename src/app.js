@@ -7,6 +7,7 @@ const { loadUser, requireRole, homeFor } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
 const entryRoutes = require('./routes/entries');
 const coachRoutes = require('./routes/coach');
+const checkinRoutes = require('./routes/checkins');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const page = (name) => (req, res) => res.sendFile(path.join(PUBLIC, name));
@@ -33,6 +34,7 @@ function createApp({ mongoClient } = {}) {
   app.use('/api/auth', authRoutes);
   app.use('/api/entries', entryRoutes);
   app.use('/api/coach', coachRoutes);
+  app.use('/api/checkins', checkinRoutes);
 
   // Pages
   app.get('/', (req, res) => res.redirect(req.user ? homeFor(req.user) : '/login'));

@@ -58,6 +58,11 @@ async function load() {
     document.getElementById('paused').hidden = false;
     return;
   }
+  for (const [key, text] of Object.entries(entry.summary.sections)) {
+    const dd = document.getElementById(`s-${key}`);
+    if (dd) dd.textContent = text;
+  }
+  document.getElementById('s-generated').textContent = `Summary as of ${new Date(entry.summary.generatedAt).toLocaleString()}`;
   document.getElementById('entry-meta').textContent =
     `${SCENARIO_LABELS[entry.scenarioType] || entry.scenarioType} · waiting ${waitingTime(entry.createdAt)}`;
 

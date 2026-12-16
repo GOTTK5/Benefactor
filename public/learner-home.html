@@ -9,7 +9,43 @@
 <body>
   <h1>Learner home</h1>
   <p>Logged in as <strong id="who">…</strong></p>
-  <p class="muted">Daily check-in and the episode banner come in Phase 7.</p>
+  <section id="episode" class="banner" hidden>
+    <p><strong>Your mood has been low for <span id="episode-days"></span> days in a row.</strong>
+      Writing down a worrying thought, and looking at it with your coach, can help.</p>
+    <p><a href="/learner/write" class="button">Write a worrying thought</a></p>
+    <label>What has it mostly been about? (optional, your coach sees only this choice)
+      <select id="episode-reason"><option value="">Choose…</option></select>
+    </label>
+    <p class="ok" id="reason-saved" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Today's check-in <span class="muted" id="checkin-date"></span></h2>
+    <form id="checkin-form">
+      <fieldset class="mood">
+        <legend>Mood</legend>
+        <label><input type="radio" name="mood" value="1" required> 1 Very low</label>
+        <label><input type="radio" name="mood" value="2"> 2 Low</label>
+        <label><input type="radio" name="mood" value="3"> 3 Okay</label>
+        <label><input type="radio" name="mood" value="4"> 4 Good</label>
+        <label><input type="radio" name="mood" value="5"> 5 Very good</label>
+      </fieldset>
+      <label>Hours of sleep last night <input name="sleepHours" type="number" min="0" max="24" step="0.5"></label>
+      <label class="inline"><input name="exercised" type="checkbox" id="exercised"> I exercised today</label>
+      <label id="minutes-label" hidden>Minutes <input name="exerciseMinutes" type="number" min="0" max="1440" step="5"></label>
+      <label>Note (optional, private: your coach never reads it)
+        <textarea name="note" rows="2" maxlength="1000"></textarea>
+      </label>
+      <button type="submit" id="checkin-btn">Save check-in</button>
+      <p class="ok" id="checkin-ok" role="status"></p>
+      <p class="error" id="checkin-error" role="alert"></p>
+    </form>
+    <div id="support" class="banner" hidden>
+      <p><strong>It sounds like things may be really hard right now.</strong> This app is for everyday stress and is not a crisis service.
+        If you are in danger, or thinking about hurting yourself or someone else, please call your local emergency number or a crisis helpline now.
+        Talking to someone you trust can also help.</p>
+    </div>
+  </section>
 
   <p><a href="/learner/write" class="button">Write a worrying thought</a></p>
 
@@ -21,5 +57,6 @@
   <button type="button" id="logout">Log out</button>
   <script src="/static/home.js"></script>
   <script src="/static/learner-home.js"></script>
+  <script src="/static/learner-checkin.js"></script>
 </body>
 </html>

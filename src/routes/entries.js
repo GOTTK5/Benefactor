@@ -4,6 +4,7 @@ const { Entry, Question, Rewrite } = require('../models');
 const { SCENARIO_TYPES } = require('../constants/enums');
 const { requireRole } = require('../middleware/auth');
 const { runSafetyCheck } = require('../safety/check');
+const { saveSnapshot } = require('../summary/coachSummary');
 
 const router = express.Router();
 router.use(requireRole('learner'));
@@ -48,6 +49,10 @@ router.post('/', async (req, res, next) => {
       reasonsText,
       status: paused ? 'safety_stop' : 'waiting',
     });
+    // Snapshot of the coach summary as it is when B writes the entry. Never for a paused entry.
+    // If it fails, the Review screen builds it later.
+    if (!paused) await saveSnapshot(entry).catch((err) => console.warn(`[summary] ${err.message}`));
+
     res.status(201).json({
       entry: { id: entry._id, status: entry.status },
       redirect: paused ? '/learner/paused' : '/learner',
