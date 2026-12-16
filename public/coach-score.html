@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Score check</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="wide">
+  <p><a href="/coach">← Queue</a></p>
+  <h1>Score check: <span id="alias">…</span></h1>
+  <p class="muted" id="meta"></p>
+  <p class="error" id="load-error" role="alert"></p>
+  <p class="muted" id="scoring" hidden>The AI is scoring both drafts… this can take a few seconds.</p>
+  <p id="retry-box" hidden><button type="button" id="retry">Try scoring again</button></p>
+
+  <div id="score" hidden>
+    <section class="context">
+      <p><strong>Your trap:</strong> <span id="trap"></span> · <strong>You wanted them to notice:</strong> <span id="notice"></span></p>
+      <p><strong>Question sent:</strong> <span id="question"></span></p>
+    </section>
+
+    <form id="score-form">
+      <div class="side-by-side">
+        <div>
+          <h2>First draft</h2>
+          <p class="muted">Written alone, before coaching</p>
+          <p class="quote" id="first-text"></p>
+          <div id="first-checks"></div>
+        </div>
+        <div>
+          <h2>Rewrite</h2>
+          <p class="muted">Written after your question</p>
+          <p class="quote" id="rewrite-text"></p>
+          <div id="rewrite-checks"></div>
+        </div>
+      </div>
+      <p class="muted">Ticks start at the AI's marks. Change any you disagree with, then confirm. The AI's original marks are kept.</p>
+      <button type="submit" id="confirm">Confirm scores</button>
+      <p class="error" id="save-error" role="alert"></p>
+      <p class="ok" id="saved" role="status"></p>
+    </form>
+  </div>
+
+  <script src="/static/coach-common.js"></script>
+  <script src="/static/coach-score.js"></script>
+</body>
+</html>

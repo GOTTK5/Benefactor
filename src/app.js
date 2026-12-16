@@ -44,6 +44,7 @@ function createApp({ mongoClient } = {}) {
   app.get('/coach', requireRole('coach'), page('coach-queue.html'));
   app.get('/coach/review/:id', requireRole('coach'), page('coach-review.html'));
   app.get('/coach/approve/:id', requireRole('coach'), page('coach-approve.html'));
+  app.get('/coach/score/:id', requireRole('coach'), page('coach-score.html'));
   app.use('/static', express.static(path.join(PUBLIC, 'static')));
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));

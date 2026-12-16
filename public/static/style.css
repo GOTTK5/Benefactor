@@ -35,3 +35,9 @@ mark { background: #ffe58a; }
 button[aria-pressed="true"] { font-weight: 700; outline: 2px solid #333; }
 .entries li.needs-action { border-color: #333; border-width: 2px; }
 a.entry-link { color: inherit; }
+.check { margin: 8px 0; }
+.small { font-size: .8rem; margin-left: 22px; }
+.total { font-weight: 700; }
+.context { background: #f6f6f6; border-radius: 4px; padding: 4px 12px; font-size: .9rem; }
+.check label { display: flex; gap: 8px; align-items: center; }
+.check input { margin: 0; }

@@ -81,3 +81,30 @@ test('leak check: copying 5+ words of the notice or note is flagged, the learner
   const r2 = { intendedNotice: 'I failed one test. I always fail. is not true', privateNote: '' };
   assert.deepEqual(leakWarnings({ questionText: 'You wrote "I failed one test. I always fail." Is that always so?', review: r2, entry, traps }), []);
 });
+
+test('scorer: works out the total itself and accepts true/false as 1/0', async () => {
+  const gemini = require('../src/ai/gemini');
+  const real = gemini.generate;
+  gemini.generate = async () => JSON.stringify({
+    namedTrap: 1, namedTrapReason: 'says "I am judging from one day"', bothSides: true, bothSidesReason: 'r2',
+    balanced: 0, balancedReason: 'r3', total: 3, // wrong total from the model
+  });
+  try {
+    const s = await tasks.scoreDraft({ draftType: 'rewrite', draftText: 'x' });
+    assert.deepEqual({ ...s, reasons: undefined }, { namedTrap: 1, bothSides: 1, balanced: 0, total: 2, reasons: undefined });
+    assert.equal(s.reasons.namedTrap, 'says "I am judging from one day"');
+  } finally {
+    gemini.generate = real;
+  }
+});
+
+test('scorer: a missing or odd mark is an error, not a guess', async () => {
+  const gemini = require('../src/ai/gemini');
+  const real = gemini.generate;
+  gemini.generate = async () => JSON.stringify({ namedTrap: 1, bothSides: 2, balanced: 0 });
+  try {
+    await assert.rejects(tasks.scoreDraft({ draftType: 'first', draftText: 'x' }), tasks.AIReplyError);
+  } finally {
+    gemini.generate = real;
+  }
+});

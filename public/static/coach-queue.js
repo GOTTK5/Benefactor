@@ -8,13 +8,23 @@ function waitingItem(e) {
   return li;
 }
 
+function scoreItem(e) {
+  const li = el('li');
+  const link = el('a', `${e.learnerAlias} · ${SCENARIO_LABELS[e.scenarioType] || e.scenarioType}`);
+  link.href = `/coach/score/${e.id}`;
+  li.append(link, el('div', 'Rewritten · scores to check', 'muted'));
+  return li;
+}
+
 function pausedItem(e) {
   return el('li', `${e.learnerAlias} · Paused for safety · ${waitingTime(e.createdAt)} ago`);
 }
 
 fetch('/api/coach/queue')
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Could not load the queue'))))
-  .then(({ waiting, paused }) => {
+  .then(({ toScore, waiting, paused }) => {
+    document.getElementById('score-section').hidden = toScore.length === 0;
+    document.getElementById('to-score').append(...toScore.map(scoreItem));
     document.getElementById('waiting-empty').hidden = waiting.length > 0;
     document.getElementById('waiting').append(...waiting.map(waitingItem));
     document.getElementById('paused-section').hidden = paused.length === 0;

@@ -2,7 +2,7 @@
 
 Wysa take-home, Problem 1. See `SPEC.md`. The project is built one phase at a time.
 
-**Status: Phases 1–5 are done.** Phases 4–5 are tested against both a fake Gemini server and the real Gemini API. Phase 1: data model, seed script, login for both roles, learner signup. Phase 2: the learner writes an entry (thought, reasons, scenario type) and sees their entries with a status. A keyword safety check runs before every entry is saved (the AI half comes in Phase 4). Phase 3: the coach's Queue and Review screens. The coach highlights a line, picks a trap, writes the notice line and an optional private note, and saves the review. Phase 4: the AI writes 1–2 questions (Prompt 1), a separate call checks the intent (Prompt 2), and the coach approves, edits or regenerates on the Approve screen. The AI safety check (Prompt 4) now runs next to the keyword list; if the AI fails, the entry is paused (fail safe). Phase 5: the learner opens an entry (Reflect screen), sees only the approved question, and writes one rewrite; the rewrite passes the safety check first. The loop now runs from entry to rewrite.
+**Status: Phases 1–6 are done.** Phases 4–6 are tested against both a fake Gemini server and the real Gemini API. Phase 1: data model, seed script, login for both roles, learner signup. Phase 2: the learner writes an entry (thought, reasons, scenario type) and sees their entries with a status. A keyword safety check runs before every entry is saved (the AI half comes in Phase 4). Phase 3: the coach's Queue and Review screens. The coach highlights a line, picks a trap, writes the notice line and an optional private note, and saves the review. Phase 4: the AI writes 1–2 questions (Prompt 1), a separate call checks the intent (Prompt 2), and the coach approves, edits or regenerates on the Approve screen. The AI safety check (Prompt 4) now runs next to the keyword list; if the AI fails, the entry is paused (fail safe). Phase 5: the learner opens an entry (Reflect screen), sees only the approved question, and writes one rewrite; the rewrite passes the safety check first. The loop now runs from entry to rewrite. Phase 6: the AI scores the first draft and the rewrite (Prompt 3, 3 checks of 0/1, a reason each); the coach confirms or corrects every check on the Score check screen. The AI's own marks are kept next to any correction.
 
 ## Stack
 Node 18+ · Express 5 · MongoDB via Mongoose 9 · server sessions stored in MongoDB (`connect-mongo`) · bcrypt passwords · plain HTML/JS pages · Google Gemini over REST, same client as the Twin project (`GEMINI_API_KEY`, `GEMINI_MODEL`, default `gemini-flash-latest`).
@@ -33,11 +33,11 @@ You need a running MongoDB at `MONGODB_URI`. The default is `mongodb://127.0.0.1
 - `src/constants/`: occupation lists (7a), trap list (7), enums
 - `src/routes/auth.js`: `POST /api/auth/login`, `/signup` (learners only), `/logout`, `GET /me`, `GET /meta/occupations`
 - `src/routes/entries.js`: `POST /api/entries`, `GET /api/entries/mine`, `GET /api/entries/:id`, `POST /api/entries/:id/rewrite` (learners only, own entries only)
-- `src/routes/coach.js`: `GET /api/coach/queue`, `/traps`, `/entries/:id`, `PUT /api/coach/entries/:id/review` (coaches only, own entries only)
+- `src/routes/coach.js`: `GET /api/coach/queue`, `/traps`, `/entries/:id`, `PUT /api/coach/entries/:id/review`, question routes, `POST|GET|PUT /api/coach/entries/:id/scores` (coaches only, own entries only)
 - `src/ai/gemini.js`: Gemini client (from Twin); `src/ai/prompts.js`: reads `/prompts/*.md` word for word; `src/ai/tasks.js`: the AI calls + reply checks; `src/ai/leakCheck.js`: warns if a question names a trap or copies 5+ words from the coach
 - `src/safety/keywords.js`: **draft** crisis keyword list (needs owner review); `src/safety/check.js`: the check
 - `tests/safety.test.js`: `npm test`
 - `src/middleware/auth.js`: `requireRole('coach' | 'learner')`
 - `scripts/seed.js`: the only way to create a coach
-- `public/`: login and signup page, learner home with entry list, Write page, Reflect page, coach Queue and Review pages
+- `public/`: login and signup page, learner home with entry list, Write page, Reflect page, coach Queue, Review, Approve and Score check pages
 - `prompts/`: the 4 hand-written prompts (not used until Phase 4)

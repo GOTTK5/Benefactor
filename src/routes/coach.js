@@ -1,6 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { Entry, User, Trap, CoachReview, Question } = require('../models');
+const { Entry, User, Trap, CoachReview, Question, Rewrite, Score } = require('../models');
 const ai = require('../ai/tasks');
 const gemini = require('../ai/gemini');
 const { leakWarnings } = require('../ai/leakCheck');
@@ -49,7 +49,19 @@ router.get('/queue', async (req, res, next) => {
       reviewed: reviewed.has(String(e._id)),
       questionDrafted: drafted.has(String(e._id)),
     });
+    // Rewritten entries: scores to check (Phase 6).
+    const toScore = await Entry.find({ coachId: req.user._id, status: 'rewritten' }, { learnerId: 1, scenarioType: 1, createdAt: 1 })
+      .sort({ createdAt: 1 })
+      .lean();
+    const scoreAliases = await aliasMap(toScore.map((e) => e.learnerId));
+
     res.json({
+      toScore: toScore.map((e) => ({
+        id: e._id,
+        learnerAlias: scoreAliases.get(String(e.learnerId)) || 'Unknown',
+        scenarioType: e.scenarioType,
+        createdAt: e.createdAt,
+      })),
       waiting: entries.filter((e) => e.status === 'waiting').map(item),
       paused: entries
         .filter((e) => e.status === 'safety_stop')
@@ -348,6 +360,127 @@ router.post('/entries/:id/question/approve', async (req, res, next) => {
     question.coachApproved = true;
     question.sentAt = new Date();
     await question.save();
+    res.json({ ok: true, redirect: '/coach' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Phase 6: scoring + score check ----------
+
+// The text the scorer reads for each draft. The first draft is the thought and the reasons,
+// written alone before coaching; the rewrite is what B wrote after the question.
+function draftText(entry, rewrite, draftType) {
+  return draftType === 'first' ? `Thought: ${entry.thoughtText}\nReasons: ${entry.reasonsText}` : rewrite.text;
+}
+
+async function loadForScoring(req, res) {
+  const entry = await findOwnEntry(req);
+  if (!entry) return res.status(404).json({ error: 'Entry not found' }), null;
+  if (entry.status === 'safety_stop') return res.status(409).json({ error: 'This entry is paused for safety' }), null;
+  if (!['rewritten', 'scored'].includes(entry.status)) return res.status(409).json({ error: 'The learner has not rewritten this thought yet' }), null;
+  const rewrite = await Rewrite.findOne({ entryId: entry._id });
+  if (!rewrite) return res.status(409).json({ error: 'No rewrite found for this entry' }), null;
+  return { entry, rewrite };
+}
+
+const scoreView = (s) =>
+  !s ? null : {
+    ai: { namedTrap: s.namedTrap, bothSides: s.bothSides, balanced: s.balanced, total: s.total },
+    reasons: s.reasons,
+    corrected: s.correctedTotal == null ? null : { ...s.corrected, total: s.correctedTotal },
+    finalTotal: Score.finalTotal(s),
+    coachConfirmed: s.coachConfirmed,
+    confirmedAt: s.confirmedAt,
+  };
+
+// Runs the AI scorer (Prompt 3) on any draft that has no score yet: once for the first draft,
+// once for the rewrite. A confirmed score is never re-scored.
+router.post('/entries/:id/scores', async (req, res, next) => {
+  try {
+    const loaded = await loadForScoring(req, res);
+    if (!loaded) return;
+    const { entry, rewrite } = loaded;
+    const existing = await Score.find({ entryId: entry._id }).lean();
+    const missing = ['first', 'rewrite'].filter((d) => !existing.some((s) => s.draftType === d));
+    for (const draftType of missing) {
+      let result;
+      try {
+        result = await ai.scoreDraft({ draftType, draftText: draftText(entry, rewrite, draftType) });
+      } catch (err) {
+        return aiError(res, err);
+      }
+      await Score.updateOne(
+        { entryId: entry._id, draftType },
+        { $setOnInsert: { entryId: entry._id, draftType, ...result, scoredBy: 'ai', scoredAt: new Date() } },
+        { upsert: true, runValidators: true }
+      );
+    }
+    res.json({ ok: true, scored: missing });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Everything the Score check screen shows.
+router.get('/entries/:id/scores', async (req, res, next) => {
+  try {
+    const loaded = await loadForScoring(req, res);
+    if (!loaded) return;
+    const { entry, rewrite } = loaded;
+    const [learner, review, question, scores, traps] = await Promise.all([
+      User.findById(entry.learnerId, { alias: 1 }).lean(),
+      CoachReview.findOne({ entryId: entry._id }).lean(),
+      Question.findOne({ entryId: entry._id }, { finalText: 1 }).lean(),
+      Score.find({ entryId: entry._id }).lean(),
+      Trap.find({}).lean(),
+    ]);
+    const trap = review && traps.find((t) => t.key === review.trapKey);
+    res.json({
+      entryId: entry._id,
+      learnerAlias: learner ? learner.alias : 'Unknown',
+      status: entry.status,
+      scenarioType: entry.scenarioType,
+      first: { thoughtText: entry.thoughtText, reasonsText: entry.reasonsText, score: scoreView(scores.find((s) => s.draftType === 'first')) },
+      rewrite: { text: rewrite.text, score: scoreView(scores.find((s) => s.draftType === 'rewrite')) },
+      question: question ? question.finalText : null,
+      review: review && { trapLabel: trap ? trap.plainLabel : review.trapKey, intendedNotice: review.intendedNotice },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// The coach confirms or corrects both scores in one go. Body: { first: {namedTrap, bothSides, balanced},
+// rewrite: {...} } with the coach's final 0/1 for each check. Changes from the AI are stored as a correction.
+router.put('/entries/:id/scores', async (req, res, next) => {
+  try {
+    const loaded = await loadForScoring(req, res);
+    if (!loaded) return;
+    const { entry } = loaded;
+    const scores = await Score.find({ entryId: entry._id });
+    if (scores.length !== 2) return res.status(409).json({ error: 'Both drafts need an AI score first' });
+
+    const marks = {};
+    for (const draftType of ['first', 'rewrite']) {
+      const given = req.body[draftType] || {};
+      marks[draftType] = {};
+      for (const check of Score.CHECKS) {
+        if (given[check] !== 0 && given[check] !== 1) return res.status(400).json({ error: `Give 0 or 1 for every check (${draftType}: ${check})` });
+        marks[draftType][check] = given[check];
+      }
+    }
+
+    for (const s of scores) {
+      const m = marks[s.draftType];
+      const changed = Score.CHECKS.some((c) => m[c] !== s[c]);
+      s.corrected = changed ? m : { namedTrap: null, bothSides: null, balanced: null };
+      s.correctedTotal = changed ? m.namedTrap + m.bothSides + m.balanced : null;
+      s.coachConfirmed = true;
+      s.confirmedAt = new Date();
+      await s.save();
+    }
+    await Entry.updateOne({ _id: entry._id, status: 'rewritten' }, { $set: { status: 'scored' } });
     res.json({ ok: true, redirect: '/coach' });
   } catch (err) {
     next(err);

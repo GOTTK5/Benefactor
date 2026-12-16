@@ -48,6 +48,22 @@ async function checkIntent({ thoughtText, questionText }) {
   };
 }
 
+// Prompt 3. draftType "first" | "rewrite". → { namedTrap, bothSides, balanced, total, reasons }
+// The total is worked out here from the 3 checks, not taken from the model.
+async function scoreDraft({ draftType, draftText }) {
+  const out = await ask('scorer', { draftType, draftText }, { temperature: 0 });
+  const bit = (v) => (v === 0 || v === 1 ? v : v === true ? 1 : v === false ? 0 : null);
+  const marks = {};
+  const reasons = {};
+  for (const key of ['namedTrap', 'bothSides', 'balanced']) {
+    marks[key] = bit(out && out[key]);
+    if (marks[key] === null) throw new AIReplyError(`The score reply had no 0/1 value for ${key}`);
+    const reason = out[`${key}Reason`];
+    reasons[key] = typeof reason === 'string' ? reason.trim() : '';
+  }
+  return { ...marks, total: marks.namedTrap + marks.bothSides + marks.balanced, reasons };
+}
+
 // Prompt 4. → { status: "safe" | "crisis", reason }
 async function safetyCheck(text) {
   const out = await ask('safetyCheck', { text }, { temperature: 0 });
@@ -61,4 +77,4 @@ function trapMatched(coachTrapKey, guessedTrap) {
   return guessedTrap === coachTrapKey;
 }
 
-module.exports = { writeQuestions, checkIntent, safetyCheck, trapMatched, parseJSON, AIReplyError, INTENT_TRAP_KEYS };
+module.exports = { writeQuestions, checkIntent, scoreDraft, safetyCheck, trapMatched, parseJSON, AIReplyError, INTENT_TRAP_KEYS };
