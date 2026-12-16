@@ -1,5 +1,6 @@
 const express = require('express');
-const { Entry } = require('../models');
+const mongoose = require('mongoose');
+const { Entry, Question, Rewrite } = require('../models');
 const { SCENARIO_TYPES } = require('../constants/enums');
 const { requireRole } = require('../middleware/auth');
 const { runSafetyCheck } = require('../safety/check');
@@ -10,7 +11,7 @@ router.use(requireRole('learner'));
 // What the learner sees for each status. "safety_stop" is never shown by name.
 const LEARNER_STATUS = {
   waiting: 'Waiting for your coach',
-  question_sent: 'Your coach sent a question',
+  question_sent: 'Your coach sent a question: answer it',
   rewritten: 'Rewritten',
   scored: 'Done',
   safety_stop: 'Paused',
@@ -70,6 +71,79 @@ router.get('/mine', async (req, res, next) => {
         createdAt: e.createdAt,
       })),
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Finds one of B's own entries, or null. Bad ids count as not found.
+async function findOwnEntry(req) {
+  if (!mongoose.isValidObjectId(req.params.id)) return null;
+  return Entry.findOne({ _id: req.params.id, learnerId: req.user._id });
+}
+
+// The question B may see: only the approved, sent text. Never the AI draft, the intent check,
+// or anything from the coach's review.
+async function sentQuestions(entryId) {
+  const q = await Question.findOne({ entryId, coachApproved: true, sentAt: { $ne: null } }, { finalText: 1, sentAt: 1 }).lean();
+  return q ? { questions: q.finalText.split('\n').filter(Boolean), sentAt: q.sentAt } : null;
+}
+
+// Reflect screen: B's own entry + the coach's question(s) + B's rewrite, if any.
+router.get('/:id', async (req, res, next) => {
+  try {
+    const entry = await findOwnEntry(req);
+    if (!entry) return res.status(404).json({ error: 'Entry not found' });
+    const base = {
+      id: entry._id,
+      scenarioType: entry.scenarioType,
+      thoughtText: entry.thoughtText,
+      reasonsText: entry.reasonsText,
+      status: entry.status,
+      statusLabel: LEARNER_STATUS[entry.status],
+      createdAt: entry.createdAt,
+    };
+    if (entry.status === 'safety_stop') return res.json({ ...base, paused: true });
+    const [question, rewrite] = await Promise.all([sentQuestions(entry._id), Rewrite.findOne({ entryId: entry._id }).lean()]);
+    res.json({
+      ...base,
+      question,
+      rewrite: rewrite && { text: rewrite.text, createdAt: rewrite.createdAt },
+      canRewrite: entry.status === 'question_sent' && Boolean(question) && !rewrite,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// B writes the rewrite. Safety check first, like every learner text (SPEC section 14).
+router.post('/:id/rewrite', async (req, res, next) => {
+  try {
+    const entry = await findOwnEntry(req);
+    if (!entry) return res.status(404).json({ error: 'Entry not found' });
+    if (entry.status !== 'question_sent') {
+      return res.status(409).json({ error: entry.status === 'waiting' ? 'Your coach has not sent a question yet' : 'You have already rewritten this thought' });
+    }
+
+    const text = clean(req.body.text);
+    if (!text) return res.status(400).json({ error: 'Write your thought again before sending' });
+    if (text.length > Entry.TEXT_MAX) return res.status(400).json({ error: `Keep it under ${Entry.TEXT_MAX} characters` });
+
+    const safety = await runSafetyCheck([text]);
+    const paused = safety.status !== 'safe';
+
+    // The unique index on entryId stops a second rewrite, even if two arrive at once.
+    try {
+      await Rewrite.create({ entryId: entry._id, text });
+    } catch (err) {
+      if (err.code === 11000) return res.status(409).json({ error: 'You have already rewritten this thought' });
+      throw err;
+    }
+    await Entry.updateOne(
+      { _id: entry._id, status: 'question_sent' },
+      { $set: { status: paused ? 'safety_stop' : 'rewritten' } }
+    );
+    res.status(201).json({ status: paused ? 'safety_stop' : 'rewritten', redirect: paused ? '/learner/paused' : `/learner/entry/${entry._id}` });
   } catch (err) {
     next(err);
   }

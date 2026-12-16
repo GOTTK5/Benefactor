@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reflect</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <p><a href="/learner">← Back</a></p>
+  <h1>Reflect</h1>
+  <p class="error" id="load-error" role="alert"></p>
+
+  <div id="reflect" hidden>
+    <p class="muted" id="meta"></p>
+    <h2>What you wrote</h2>
+    <p class="quote" id="thought"></p>
+    <p class="muted">Why you thought this:</p>
+    <p class="quote" id="reasons"></p>
+
+    <section id="waiting" hidden>
+      <p class="muted">Your coach hasn't sent a question yet. Check back later.</p>
+    </section>
+
+    <section id="question-section" hidden>
+      <h2>A question from your coach</h2>
+      <div class="question-box" id="questions"></div>
+    </section>
+
+    <form id="rewrite-form" hidden>
+      <label>Take your time with the question. Then write the thought again, the way you see it now.
+        <textarea name="text" id="rewrite" rows="6" maxlength="2000" required></textarea>
+      </label>
+      <button type="submit">Send my rewrite</button>
+      <p class="error" id="rewrite-error" role="alert"></p>
+    </form>
+
+    <section id="rewrite-section" hidden>
+      <h2>Your rewrite</h2>
+      <p class="quote" id="rewrite-text"></p>
+      <p class="muted">Thanks. Your coach will look at this next.</p>
+    </section>
+  </div>
+
+  <script src="/static/learner-reflect.js"></script>
+</body>
+</html>

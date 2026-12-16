@@ -6,8 +6,13 @@ function entryItem(e) {
   const meta = document.createElement('div');
   meta.className = 'muted';
   meta.textContent = `${SCENARIO_LABELS[e.scenarioType] || e.scenarioType} · ${new Date(e.createdAt).toLocaleString()} · ${e.statusLabel}`;
-  const text = document.createElement('div');
+  const text = document.createElement(e.status === 'safety_stop' ? 'div' : 'a');
   text.textContent = e.thoughtText.length > 140 ? e.thoughtText.slice(0, 140) + '…' : e.thoughtText;
+  if (e.status !== 'safety_stop') {
+    text.href = `/learner/entry/${e.id}`;
+    text.className = 'entry-link';
+  }
+  if (e.status === 'question_sent') li.classList.add('needs-action');
   li.append(text, meta);
   if (e.status === 'safety_stop') {
     const a = document.createElement('a');

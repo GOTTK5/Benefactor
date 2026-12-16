@@ -40,6 +40,7 @@ function createApp({ mongoClient } = {}) {
   app.get('/learner', requireRole('learner'), page('learner-home.html'));
   app.get('/learner/write', requireRole('learner'), page('learner-write.html'));
   app.get('/learner/paused', requireRole('learner'), page('learner-paused.html'));
+  app.get('/learner/entry/:id', requireRole('learner'), page('learner-reflect.html'));
   app.get('/coach', requireRole('coach'), page('coach-queue.html'));
   app.get('/coach/review/:id', requireRole('coach'), page('coach-review.html'));
   app.get('/coach/approve/:id', requireRole('coach'), page('coach-approve.html'));

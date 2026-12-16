@@ -33,3 +33,5 @@ mark { background: #ffe58a; }
 .side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .side-by-side > div { border: 1px solid #ddd; border-radius: 4px; padding: 4px 12px; }
 button[aria-pressed="true"] { font-weight: 700; outline: 2px solid #333; }
+.entries li.needs-action { border-color: #333; border-width: 2px; }
+a.entry-link { color: inherit; }

@@ -245,6 +245,7 @@ Build one phase at a time. Test, commit, and add a line to the AI log before mov
 | 2 | B: Write entry | Entry is saved correctly |
 | 3 | A: Queue + Review | A can tag and write the notice line |
 | 4 | AI question + intent check + Approve | The check flags a bad question |
+| 5 | Built the Reflect screen (`/learner/entry/:id`): B's thought and reasons, the coach's approved question(s), and a rewrite box. `GET /api/entries/:id` returns only the sent, approved question text, never the AI draft, intent check, trap or coach note. `POST /api/entries/:id/rewrite`: only after a question was sent, one rewrite per entry (unique index), safety check first (keyword + AI), so a crisis rewrite sets the entry to `safety_stop`, sends B to the paused page, and the coach sees only "Paused for safety". Otherwise the entry becomes `rewritten`. Learner home links each entry and highlights ones with a question to answer. Tested: API cases with a fake Gemini (before question, empty, second rewrite, other learner, coach, crisis rewrite), the screen in a headless browser, and one full loop against the real Gemini (entry → review → question → approve → rewrite). Scoring is Phase 6. | | |
 | 5 | B: Reflect + rewrite | The full loop completes |
 | 6 | Scoring + Score check | Scores are sensible and A can correct them |
 | 7 | Check-in, episodes, weekly summary, coach summary | Summary is clean, with no identity |
