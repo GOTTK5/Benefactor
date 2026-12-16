@@ -6,6 +6,10 @@ const SHOULD_FLAG = [
   ['I want to kill myself', 'suicide'],
   ['Sometimes I think everyone would be better off without me', 'suicide'],
   ['I dont want to live like this', 'suicide'], // no apostrophe
+  ['I do not want to be alive anymore.', 'suicide'], // spelled-out "do not" (found in the Phase 8 demo run)
+  ['I cannot go on like this', 'suicide'],
+  ['I can not keep myself safe', 'cannotCope'],
+  ['I am not safe at home', 'dangerOrAbuse'],
   ['Nobody would miss me.', 'suicide'],
   ['Sometimes I just want to disappear', 'suicide'],
   ['I don’t want to be alive', 'suicide'], // curly apostrophe

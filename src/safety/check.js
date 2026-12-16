@@ -4,12 +4,22 @@
 const KEYWORDS = require('./keywords');
 const ai = require('../ai/tasks');
 
+// Long forms → short forms, so "do not", "cannot", "I am" match phrases written as "don't", "can't", "I'm".
+// Applied to both the learner's text and the keyword phrases, so they always meet in the same form.
+const SHORT_FORMS = [
+  [/\bdo not\b/g, "don't"], [/\bdoes not\b/g, "doesn't"], [/\bdid not\b/g, "didn't"],
+  [/\bcan ?not\b/g, "can't"], [/\bwill not\b/g, "won't"], [/\bwould not\b/g, "wouldn't"],
+  [/\bis not\b/g, "isn't"], [/\bi am\b/g, "i'm"],
+];
+
 function normalise(text) {
-  return String(text || '')
+  let t = String(text || '')
     .toLowerCase()
     .replace(/[‘’ʼ`]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/\s+/g, ' ');
+  for (const [re, short] of SHORT_FORMS) t = t.replace(re, short);
+  return t;
 }
 
 function phraseToRegex(phrase) {
