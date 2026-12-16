@@ -8,6 +8,8 @@ const router = express.Router();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
+// Compared against when the email is unknown, so a wrong email takes as long as a wrong password.
+const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
 
 // Starts a fresh session for the user (avoids session fixation).
 function startSession(req, user) {
@@ -40,8 +42,8 @@ router.post('/login', async (req, res, next) => {
     const email = String(req.body.email || '').trim().toLowerCase();
     const password = String(req.body.password || '');
     const user = email ? await User.findOne({ email }) : null;
-    const ok = user && (await bcrypt.compare(password, user.passwordHash));
-    if (!ok) return res.status(401).json({ error: 'Email or password is wrong' });
+    const ok = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+    if (!user || !ok) return res.status(401).json({ error: 'Email or password is wrong' });
     await startSession(req, user);
     res.json({ user: user.toSafeJSON(), redirect: homeFor(user) });
   } catch (err) {

@@ -16,11 +16,11 @@ const LEARNER = {
   password: process.env.SEED_LEARNER_PASSWORD || 'learner-demo-pass',
 };
 
-async function upsertUser(filter, fields, password) {
+async function upsertUser(filter, fields, password, onInsertOnly = {}) {
   const passwordHash = await bcrypt.hash(password, 10);
   return User.findOneAndUpdate(
     filter,
-    { $set: { ...fields, passwordHash } },
+    { $set: { ...fields, passwordHash }, $setOnInsert: onInsertOnly },
     { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true }
   );
 }
@@ -43,11 +43,12 @@ async function main() {
     email: LEARNER.email,
     age: 22,
     occupation: { category: 'student', detail: 'college' },
-    consent: { given: true, date: new Date() }, // the sample learner has already consented
     coachId: coach._id,
   };
-  await new User({ ...learnerFields, passwordHash: 'x' }).validate();
-  const learner = await upsertUser({ alias: 'B-104' }, learnerFields, LEARNER.password);
+  // The sample learner has already consented. Set once, so reruns keep the original date.
+  const consent = { consent: { given: true, date: new Date() } };
+  await new User({ ...learnerFields, ...consent, passwordHash: 'x' }).validate();
+  const learner = await upsertUser({ alias: 'B-104' }, learnerFields, LEARNER.password, consent);
 
   console.log('Seeded:');
   console.log(`  traps:   ${await Trap.countDocuments()}`);

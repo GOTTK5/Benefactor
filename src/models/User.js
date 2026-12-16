@@ -35,14 +35,13 @@ userSchema.pre('validate', function () {
 
 // Never send passwordHash or email to the client by accident.
 userSchema.methods.toSafeJSON = function () {
-  return {
-    id: this._id,
-    role: this.role,
-    alias: this.alias,
-    age: this.age,
-    occupation: this.occupation,
-    consent: this.consent,
-  };
+  const safe = { id: this._id, role: this.role, alias: this.alias };
+  if (this.role === 'learner') {
+    safe.age = this.age;
+    safe.occupation = { category: this.occupation.category, detail: this.occupation.detail };
+    safe.consent = { given: this.consent.given, date: this.consent.date };
+  }
+  return safe;
 };
 
 module.exports = mongoose.model('User', userSchema);

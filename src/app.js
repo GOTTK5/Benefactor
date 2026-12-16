@@ -12,6 +12,8 @@ const page = (name) => (req, res) => res.sendFile(path.join(PUBLIC, name));
 function createApp({ mongoClient } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  // Hosts like Render end HTTPS at a proxy. Without this, the secure cookie is never set in production.
+  if (config.isProd) app.set('trust proxy', 1);
   app.use(express.json({ limit: '50kb' }));
 
   app.use(
