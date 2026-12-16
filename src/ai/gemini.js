@@ -14,6 +14,8 @@ function isConfigured() {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isOverloaded = (err) => err.status === 503 || err.status === 500 || err.status === 502;
 const isTimeout = (err) => err.name === 'TimeoutError' || err.name === 'AbortError';
+// Free-tier quotas are per model (e.g. 20 requests/day), so another model may still have room.
+const isQuota = (err) => err.status === 429;
 
 async function request(method, path, body, retries = 2) {
   for (let attempt = 0; ; attempt++) {
@@ -78,12 +80,29 @@ function rankChatModels(models) {
 
 let activeModel = null;
 
-// 404 → switch model permanently; 503/timeout → use another model for this request only.
+// 404 or 429 (quota used up) → switch model for the rest of this run;
+// 503/timeout → use another model for this request only.
 async function withModel(fn) {
   const current = activeModel || config.gemini.model;
   try {
     return await fn(current);
   } catch (err) {
+    if (isQuota(err)) {
+      const ranked = await listModels().then(rankChatModels).catch(() => []);
+      // Lighter models usually have bigger free quotas, so try them first.
+      const order = [...ranked.filter((n) => /lite/.test(n)), ...ranked.filter((n) => !/lite/.test(n))];
+      for (const alt of order.filter((n) => n !== current).slice(0, 3)) {
+        try {
+          const result = await fn(alt);
+          console.warn(`[gemini] "${current}" is out of quota — switching to "${alt}". Set GEMINI_MODEL=${alt} to make this permanent.`);
+          activeModel = alt;
+          return result;
+        } catch (altErr) {
+          if (!isQuota(altErr) && !isOverloaded(altErr) && !isTimeout(altErr) && altErr.status !== 404) throw altErr;
+        }
+      }
+      throw err;
+    }
     if (isOverloaded(err) || isTimeout(err)) {
       let ranked = await listModels().then(rankChatModels).catch(() => []);
       if (isTimeout(err)) ranked = [...ranked.filter((n) => /lite/.test(n)), ...ranked.filter((n) => !/lite/.test(n))];

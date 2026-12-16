@@ -2,7 +2,7 @@
 
 Wysa take-home, Problem 1. See `SPEC.md`. The project is built one phase at a time.
 
-**Status: Phases 1–4 are done.** (Phase 4 is tested against a fake Gemini server; see "Real Gemini" below.) Phase 1: data model, seed script, login for both roles, learner signup. Phase 2: the learner writes an entry (thought, reasons, scenario type) and sees their entries with a status. A keyword safety check runs before every entry is saved (the AI half comes in Phase 4). Phase 3: the coach's Queue and Review screens. The coach highlights a line, picks a trap, writes the notice line and an optional private note, and saves the review. Phase 4: the AI writes 1–2 questions (Prompt 1), a separate call checks the intent (Prompt 2), and the coach approves, edits or regenerates on the Approve screen. The AI safety check (Prompt 4) now runs next to the keyword list; if the AI fails, the entry is paused (fail safe).
+**Status: Phases 1–4 are done.** Phase 4 is tested against both a fake Gemini server and the real Gemini API. Phase 1: data model, seed script, login for both roles, learner signup. Phase 2: the learner writes an entry (thought, reasons, scenario type) and sees their entries with a status. A keyword safety check runs before every entry is saved (the AI half comes in Phase 4). Phase 3: the coach's Queue and Review screens. The coach highlights a line, picks a trap, writes the notice line and an optional private note, and saves the review. Phase 4: the AI writes 1–2 questions (Prompt 1), a separate call checks the intent (Prompt 2), and the coach approves, edits or regenerates on the Approve screen. The AI safety check (Prompt 4) now runs next to the keyword list; if the AI fails, the entry is paused (fail safe).
 
 ## Stack
 Node 18+ · Express 5 · MongoDB via Mongoose 9 · server sessions stored in MongoDB (`connect-mongo`) · bcrypt passwords · plain HTML/JS pages · Google Gemini over REST, same client as the Twin project (`GEMINI_API_KEY`, `GEMINI_MODEL`, default `gemini-flash-latest`).
@@ -10,6 +10,13 @@ Node 18+ · Express 5 · MongoDB via Mongoose 9 · server sessions stored in Mon
 ## Real Gemini
 Set `GEMINI_API_KEY` in `.env`. Without it, question generation shows an error, and every new entry is
 paused for safety, because the AI safety check fails safe (prompts/4_safety_check.md).
+
+Free-tier keys have small per-model daily limits (e.g. 20 requests/day for `gemini-flash-latest`).
+When a model is out of quota, the app switches to another model (lighter ones first) and logs which one.
+Each learner entry uses 1 call, and each Generate/Regenerate/Edit uses 1–2 more.
+
+In a cloud container that routes traffic through a proxy, start Node with `NODE_USE_ENV_PROXY=1`
+(Node's built-in fetch ignores HTTPS_PROXY otherwise). On your own machine this isn't needed.
 
 ## Run
 ```bash

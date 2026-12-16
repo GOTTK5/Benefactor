@@ -1,0 +1,37 @@
+const test = require('node:test');
+const assert = require('node:assert');
+
+process.env.GEMINI_API_KEY = 'test-key';
+process.env.GEMINI_MODEL = 'gemini-busy-quota';
+const gemini = require('../src/ai/gemini');
+
+const json = (status, body) => ({ ok: status < 300, status, json: async () => body, text: async () => JSON.stringify(body) });
+
+test('a model out of quota (429) falls back to another model and stays on it', async () => {
+  const calls = [];
+  const realFetch = global.fetch;
+  global.fetch = async (url) => {
+    calls.push(url);
+    if (url.includes('gemini-busy-quota:generateContent')) return json(429, { error: { message: 'quota' } });
+    if (url.includes('/models?')) return json(200, { models: [
+      { name: 'models/gemini-busy-quota', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-9-flash', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-9-flash-lite', supportedGenerationMethods: ['generateContent'] },
+    ] });
+    if (url.includes('gemini-9-flash-lite:generateContent')) return json(200, { candidates: [{ content: { parts: [{ text: 'from lite' }] } }] });
+    return json(500, {});
+  };
+  try {
+    assert.equal(await gemini.generate({ systemPrompt: 's', message: 'm' }), 'from lite');
+    calls.length = 0;
+    await gemini.generate({ systemPrompt: 's', message: 'again' });
+    assert.equal(calls.length, 1);
+    assert.match(calls[0], /gemini-9-flash-lite:generateContent/);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test('plain-language quota error', () => {
+  assert.match(gemini.describeError(Object.assign(new Error('x'), { status: 429 })), /quota/);
+});
