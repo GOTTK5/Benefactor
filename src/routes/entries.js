@@ -2,12 +2,12 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { Entry, Question, Rewrite } = require('../models');
 const { SCENARIO_TYPES } = require('../constants/enums');
-const { requireRole } = require('../middleware/auth');
+const { requireRole, requireConsent } = require('../middleware/auth');
 const { runSafetyCheck } = require('../safety/check');
 const { saveSnapshot } = require('../summary/coachSummary');
 
 const router = express.Router();
-router.use(requireRole('learner'));
+router.use(requireRole('learner'), requireConsent);
 
 // What the learner sees for each status. "safety_stop" is never shown by name.
 const LEARNER_STATUS = {
@@ -55,7 +55,7 @@ router.post('/', async (req, res, next) => {
 
     res.status(201).json({
       entry: { id: entry._id, status: entry.status },
-      redirect: paused ? '/learner/paused' : '/learner',
+      redirect: paused ? '/learner/safety' : '/learner',
     });
   } catch (err) {
     next(err);
@@ -148,7 +148,7 @@ router.post('/:id/rewrite', async (req, res, next) => {
       { _id: entry._id, status: 'question_sent' },
       { $set: { status: paused ? 'safety_stop' : 'rewritten' } }
     );
-    res.status(201).json({ status: paused ? 'safety_stop' : 'rewritten', redirect: paused ? '/learner/paused' : `/learner/entry/${entry._id}` });
+    res.status(201).json({ status: paused ? 'safety_stop' : 'rewritten', redirect: paused ? '/learner/safety' : `/learner/entry/${entry._id}` });
   } catch (err) {
     next(err);
   }

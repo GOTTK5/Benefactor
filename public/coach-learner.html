@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learner dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="wide">
+  <p><a href="/coach">← Queue</a></p>
+  <h1>Learner dashboard: <span id="alias">…</span></h1>
+  <p class="error" id="load-error" role="alert"></p>
+
+  <div id="dash" hidden>
+    <section class="card">
+      <h2>First-draft score by week</h2>
+      <p class="muted">The main measure: how clearly they think before any coaching (0–3, scores you confirmed). The rewrite is shown for comparison.</p>
+      <div id="score-chart"></div>
+    </section>
+
+    <section class="card">
+      <h2>Mood by week</h2>
+      <p class="muted">Shown alongside, not as a measure of progress.</p>
+      <div id="mood-chart"></div>
+    </section>
+
+    <section class="card">
+      <h2>By scenario type</h2>
+      <table class="data-table" id="scenario-table"></table>
+    </section>
+
+    <section class="card">
+      <h2>Recurring traps</h2>
+      <table class="data-table" id="trap-table"></table>
+    </section>
+
+    <section class="card">
+      <h2>Entries</h2>
+      <p class="muted" id="entries-note"></p>
+      <table class="data-table" id="entry-table"></table>
+    </section>
+  </div>
+
+  <script src="/static/coach-common.js"></script>
+  <script src="/static/chart.js"></script>
+  <script src="/static/coach-learner.js"></script>
+</body>
+</html>

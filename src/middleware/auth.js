@@ -29,8 +29,16 @@ function requireRole(role) {
   };
 }
 
+// A learner who has not given consent goes to the Consent screen first (SPEC section 12, screen 2).
 function homeFor(user) {
-  return user.role === 'coach' ? '/coach' : '/learner';
+  if (user.role === 'coach') return '/coach';
+  return user.consent && user.consent.given ? '/learner' : '/consent';
 }
 
-module.exports = { loadUser, requireRole, homeFor };
+// Learner pages and APIs need consent. Use after requireRole('learner').
+function requireConsent(req, res, next) {
+  if (req.user && req.user.consent && req.user.consent.given) return next();
+  return wantsJson(req) ? res.status(403).json({ error: 'Please read and accept the consent first', redirect: '/consent' }) : res.redirect('/consent');
+}
+
+module.exports = { loadUser, requireRole, requireConsent, homeFor };

@@ -2,13 +2,13 @@ const express = require('express');
 const mongoose = require('mongoose');
 const config = require('../config');
 const { CheckIn, Episode } = require('../models');
-const { requireRole } = require('../middleware/auth');
+const { requireRole, requireConsent } = require('../middleware/auth');
 const { getLocalDateString } = require('../utils/dates');
 const { processCheckIn } = require('../processing/pipeline');
 const { keywordCheck } = require('../safety/check');
 
 const router = express.Router();
-router.use(requireRole('learner'));
+router.use(requireRole('learner'), requireConsent);
 
 const today = () => getLocalDateString(config.timezone);
 

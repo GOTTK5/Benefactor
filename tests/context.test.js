@@ -96,3 +96,13 @@ test('summary: history, missing data and "prefer not to say"', () => {
   assert.match(s.coachingHistory, /One bad event means everything ×2 \(last Tue 8 Dec\)\. Since then, they noticed their own thinking pattern in 1 of 2 first drafts/);
   assert.equal(composeSections({ ...base, episode: null }).whyNow, 'No low-mood streak around this entry. The learner wrote it on their own.');
 });
+
+const { insight } = require('../src/routes/progress');
+const ci = (mood, sleepHours, exercised = false) => ({ mood, sleepHours, exercised });
+
+test('progress insight: careful wording, needs 3+ days on each side and a clear gap', () => {
+  const good = [ci(4, 8), ci(4, 7.5), ci(3, 7), ci(2, 5), ci(2, 5.5), ci(1, 4)];
+  assert.match(insight(good), /^On days after 7 or more hours of sleep, your mood was a little higher on average \(3\.7 vs 1\.7 out of 5\)\. This is a pattern in your check-ins, not proof/);
+  assert.match(insight([ci(4, 8), ci(2, 5)]), /^Keep checking in/); // too few days
+  assert.match(insight([ci(3, 8), ci(3, 8), ci(3, 8), ci(3, 5), ci(3, 5), ci(3, 5)]), /^Keep checking in/); // no gap
+});

@@ -17,6 +17,14 @@ module.exports = {
     lowMoodMax: Number(process.env.EPISODE_LOW_MOOD_MAX) || 2, // mood at or below this is "low"
     minDays: Number(process.env.EPISODE_MIN_DAYS) || 3, // this many low days in a row = an episode
   },
+  // Safety screen helpline. MUST be filled in from an official source (SPEC section 14):
+  // never from memory. Empty = the screen shows general advice and a "not set up" notice.
+  helpline: {
+    get name() { return process.env.HELPLINE_NAME || ''; },
+    get phone() { return process.env.HELPLINE_PHONE || ''; },
+    get url() { return process.env.HELPLINE_URL || ''; },
+    get sourceUrl() { return process.env.HELPLINE_SOURCE_URL || ''; }, // the official page it was checked on
+  },
   lowSleepHours: Number(process.env.LOW_SLEEP_HOURS) || 6, // below this = a low-sleep day
   // Same Gemini setup as the Twin project.
   gemini: {

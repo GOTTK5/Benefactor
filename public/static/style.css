@@ -50,3 +50,21 @@ fieldset.mood label, label.inline { display: flex; gap: 6px; align-items: center
 .summary dt { font-weight: 600; font-size: .9rem; }
 .summary dd { margin: 0; font-size: .9rem; }
 .small-left { font-size: .8rem; }
+/* Charts */
+.viz-root { --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666; --grid: #e6e6e6; }
+.chart-wrap { position: relative; }
+.chart-wrap svg { width: 100%; height: auto; display: block; }
+.chart-wrap .grid { stroke: var(--grid); stroke-width: 1; }
+.chart-wrap .tick { fill: var(--text-secondary); font-size: 11px; }
+.chart-wrap .end-label { fill: var(--text-primary); font-size: 12px; }
+.chart-wrap .cross { stroke: #bbb; stroke-width: 1; }
+.chart-tip { position: absolute; top: 0; min-width: 140px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 6px 8px; font-size: 12px; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.link-button { background: none; border: none; padding: 0; color: #0645ad; text-decoration: underline; cursor: pointer; font-size: .85rem; }
+.data-table { border-collapse: collapse; font-size: .85rem; margin-top: 6px; }
+.data-table th, .data-table td { border-bottom: 1px solid #eee; padding: 3px 10px; text-align: left; }
+.consent-list li { margin: 8px 0; }
+.helpline { font-size: 1.2rem; }
+.highlight-card { border-color: #257de0; }
+nav.row { font-size: .95rem; }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your progress</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="wide">
+  <p><a href="/learner">← Home</a></p>
+  <h1>Your progress</h1>
+  <p class="error" id="load-error" role="alert"></p>
+
+  <section class="card highlight-card" id="caught-card">
+    <h2 id="caught-headline"></h2>
+    <p class="muted" id="caught-sub"></p>
+    <ul id="caught-list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Something we noticed</h2>
+    <p id="insight"></p>
+  </section>
+
+  <section class="card">
+    <h2>Mood, last 3 weeks</h2>
+    <p class="muted">1 = very low, 5 = very good. Gaps are days without a check-in.</p>
+    <div id="mood-chart"></div>
+  </section>
+  <section class="card">
+    <h2>Sleep, last 3 weeks</h2>
+    <p class="muted">Hours of sleep.</p>
+    <div id="sleep-chart"></div>
+  </section>
+
+  <script src="/static/chart.js"></script>
+  <script src="/static/learner-progress.js"></script>
+</body>
+</html>

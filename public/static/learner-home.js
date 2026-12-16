@@ -16,7 +16,7 @@ function entryItem(e) {
   li.append(text, meta);
   if (e.status === 'safety_stop') {
     const a = document.createElement('a');
-    a.href = '/learner/paused';
+    a.href = '/learner/safety';
     a.textContent = 'Why is this paused?';
     li.append(a);
   }

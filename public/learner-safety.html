@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting help</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>Let's pause here</h1>
+  <p>Something you wrote suggests you might need more support than this app can give.
+     This app is for everyday stress. It is not a crisis service. Coaching on this entry has stopped,
+     and your coach will not see what you wrote.</p>
+
+  <section class="banner">
+    <p><strong>If you are in danger right now, or thinking about hurting yourself or someone else,
+       please call your local emergency number.</strong></p>
+    <div id="helpline" hidden>
+      <p>You can also talk to someone now:</p>
+      <p class="helpline"><strong id="hl-name"></strong><br><a id="hl-phone"></a></p>
+      <p id="hl-link-row" hidden><a id="hl-link" target="_blank" rel="noopener">Website</a></p>
+    </div>
+    <p id="helpline-missing" class="warn" hidden>A helpline number has not been set up in this app yet.
+       Please call your local emergency number, or contact a trusted person or doctor.</p>
+  </section>
+
+  <p>Talking to someone you trust (a friend, a family member, a doctor) can also help.</p>
+  <p><a href="/learner">Back to home</a></p>
+  <script src="/static/learner-safety.js"></script>
+</body>
+</html>

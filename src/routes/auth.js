@@ -116,6 +116,19 @@ router.post('/logout', (req, res, next) => {
   });
 });
 
+// Learner consent (first time, right after signup). Declining logs the learner out.
+router.post('/consent', async (req, res, next) => {
+  try {
+    if (!req.user || req.user.role !== 'learner') return res.status(403).json({ error: 'Learners only' });
+    if (req.body.agree !== true) return res.status(400).json({ error: 'Tick the box to agree' });
+    req.user.consent = { given: true, date: new Date() };
+    await req.user.save();
+    res.json({ ok: true, redirect: '/learner' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/me', (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'Not logged in' });
   res.json({ user: req.user.toSafeJSON() });

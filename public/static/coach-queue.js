@@ -20,6 +20,18 @@ function pausedItem(e) {
   return el('li', `${e.learnerAlias} · Paused for safety · ${waitingTime(e.createdAt)} ago`);
 }
 
+fetch('/api/coach/learners').then((r) => r.json()).then((ls) => {
+  const p = document.getElementById('learners');
+  if (!ls.length) return;
+  p.append(document.createTextNode('Learner dashboard: '));
+  ls.forEach((l, i) => {
+    if (i) p.append(document.createTextNode(', '));
+    const a = el('a', l.alias);
+    a.href = `/coach/learner/${l.id}`;
+    p.append(a);
+  });
+});
+
 fetch('/api/coach/queue')
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Could not load the queue'))))
   .then(({ toScore, waiting, paused }) => {

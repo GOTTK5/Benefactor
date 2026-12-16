@@ -7,7 +7,7 @@ async function load() {
   const res = await fetch(`/api/entries/${entryId}`);
   if (!res.ok) throw new Error(res.status === 404 ? 'Entry not found.' : 'Could not load this entry.');
   const e = await res.json();
-  if (e.paused) { location.href = '/learner/paused'; return; }
+  if (e.paused) { location.href = '/learner/safety'; return; }
 
   $('meta').textContent = `${SCENARIO_LABELS[e.scenarioType] || e.scenarioType} · ${new Date(e.createdAt).toLocaleString()} · ${e.statusLabel}`;
   $('thought').textContent = e.thoughtText;
