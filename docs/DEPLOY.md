@@ -81,6 +81,23 @@ $env:MONGODB_URI="<your Atlas string>"; npm run sample
 
 Each push to `main` deploys again automatically.
 
+### If you created a "Web Service" by hand instead of a Blueprint
+That works too, but Render then knows nothing from `render.yaml`. Set these yourself:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm ci --omit=dev` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+| `NODE_ENV` | `production` |
+| `SESSION_SECRET` | a long random string. Use Render's **Generate** button, or run `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `MONGODB_URI` | your Atlas string (ending in `.mongodb.net/coaching`) |
+| `GEMINI_API_KEY` | your Gemini key |
+| `GEMINI_MODEL` | `gemini-flash-latest` (or `gemini-flash-lite-latest` for more free requests) |
+| `APP_TIMEZONE` | `Asia/Kolkata` |
+
+Without `SESSION_SECRET` the app stops at start with "SESSION_SECRET must be set in production".
+
 ## 4. Helpline (before you share the link)
 
 The Safety screen shows a helpline only from settings, and the spec says it must come from an

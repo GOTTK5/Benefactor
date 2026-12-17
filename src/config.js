@@ -3,7 +3,10 @@ require('dotenv').config({ quiet: true });
 const isProd = process.env.NODE_ENV === 'production';
 
 if (isProd && !process.env.SESSION_SECRET) {
-  throw new Error('SESSION_SECRET must be set in production');
+  throw new Error(
+    'SESSION_SECRET must be set in production. Add it as an environment variable: a long random string, e.g. from ' +
+      `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))" (on Render: Environment → Add → Generate).`
+  );
 }
 
 module.exports = {
