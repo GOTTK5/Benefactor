@@ -47,7 +47,7 @@ The "remove the AI" test from the spec still holds: B can never write *to* A, on
 - **Automatic warnings** (badge on the Approve screen): the check guessed a different trap, the question gives the answer, it's comfort only, it names the trap, or it copies 5+ words of A's private notes.
 - **A always has the last word, without typing the question**: send it, ask the AI to reword it (shorter, simpler words, gentler, closer to what B wrote), or have it write a new one. Every version is checked again. An out-of-date question (review changed afterwards) can't be sent.
 - **A can add a thinking tool** (e.g. "Facts or feelings?", "If it's true, what's one small step?"). These are ready-made exercises written into the app, so A's own words still never reach B.
-- **Measured**: a 22-case test set (`eval/intent-check/`) with deliberately bad questions. Latest run: **12 of 12 bad questions caught, 1 of 10 good questions wrongly flagged**. One prompt weakness (off-topic questions slipping through) was found on the real model and fixed.
+- **Measured**: a 22-case test set (`eval/intent-check/`) with deliberately bad questions. Latest run on the default model (`gemini-flash-lite-latest`): **12 of 12 bad questions caught, 1 of 10 good questions wrongly flagged**. One prompt weakness (off-topic questions slipping through) was found on the real model and fixed. A 12-draft scorer set (`eval/scorer/`) scores 11 of 12 exactly as expected.
 
 ## 5. How do you know B's thinking has actually improved?
 - **Main measure: B's first version over weeks**, scored before any coaching on three habits (0–3). If B starts naming their own pattern, weighing both sides and ending balanced *before* being asked, the thinking has changed, not just the rewrite.

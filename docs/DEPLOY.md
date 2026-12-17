@@ -113,10 +113,9 @@ Save. Render restarts the app. Open the Safety screen to check it.
 
 ## 5. Things to know
 
-- **Free Gemini quota is small**: about 20 requests a day for `gemini-flash-latest`. When a model runs
-  out, the app switches to a lighter one and keeps working. If *every* model is out, new entries are
-  paused for safety (the fail-safe rule). For a demo day, you can set `GEMINI_MODEL=gemini-flash-lite-latest`
-  in Render, which usually has more free requests, or use a paid key.
+- **Free Gemini quota is limited**: the app uses `gemini-flash-lite-latest` by default, which is fast and has a
+  bigger free quota than `gemini-flash-latest`. When a model is busy or out of quota, the app switches to another
+  and keeps working. If *every* model is out, new entries are paused for safety (the fail-safe rule).
 - **Each action uses**: a learner entry or rewrite 1 call (safety), Generate question 2 calls,
   each score 1 call per draft.
 - **Render free services sleep** after about 15 minutes idle. The first page load after that takes

@@ -1,77 +1,73 @@
-# SPEC.md — Coaching Without a Conversation
+# Spec: Coaching Without a Conversation
 
-Project brief for the Wysa Technical Product Intern take-home (Problem 1).
-Claude Code: read this file before every phase. Follow it. If something here is unclear or seems wrong, ask instead of guessing.
+My spec for Problem 1 of the Wysa Technical Product Intern take-home. I wrote it before building and kept it up to date as the build changed, so it describes what the app does now. Changes from the first version are called out where they matter.
 
 ---
 
-## 1. The problem (in one line)
+## 1. The problem in one line
 
-Build a platform where a coach (A) helps a learner (B) think better, without A and B ever talking directly. A's meaning must survive the middle layer, and we must be able to tell whether B's thinking improved.
+A coach (A) helps a learner (B) think more clearly, without A and B ever talking directly. A's meaning has to survive whatever sits in between, and we need to be able to tell whether B's thinking improved.
 
 ## 2. Scenario
 
-**Thinking traps (CBT-style).** B writes a worrying thought and the reasons behind it. A spots the thinking trap. B gets an open question (never an answer) and rewrites the thought. Over time, B should learn to catch traps alone.
+Thinking traps, in the style of CBT. B writes a worrying thought and the reasons behind it. A spots the thinking trap. B gets an open question, never an answer, and writes the thought again. If it's still stuck, A can ask a follow-up, up to three questions per thought. Over time, B should learn to catch traps on their own.
 
-## 3. Assumptions (state these in the writeup)
+## 3. Assumptions
 
-1. A is a trained peer coach, not a therapist. Coaches are vetted and added by the team, so they cannot sign up themselves.
-2. B is an adult with everyday stress, not in crisis.
+1. A is a trained peer coach, not a therapist. Coaches are vetted and added by the team; they can't sign themselves up.
+2. B is an adult (18+) dealing with everyday stress, not a crisis.
 3. B knows a human coach reads their entries, but never learns who the coach is.
-4. A never learns B's name, photo or location. A sees only an alias (e.g. "B-104"), age, a broad occupation (category + detail, from fixed lists) and a summary.
-5. B already logs simple daily data (as in my Twin project). In the demo, past weeks are sample data.
-6. 1 coach : 1 learner in the demo.
-7. Coaching is async and happens in rounds, never chat.
+4. A never learns B's name, email, photo or location. A sees an alias (like "B-104"), age, a broad occupation from fixed lists, and a summary.
+5. B logs simple daily data (mood, sleep, movement), as in my Behavioural Twin project. In the demo, past weeks are sample data.
+6. One coach and one learner in the demo (more learners can sign up; they all go to the one coach).
+7. Coaching is asynchronous and happens in rounds, never as a chat.
 
-## 4. Core rules (never break these)
+## 4. Core rules
 
-- **No direct channel.** No chat between A and B, not even through the AI. Test: if you remove the AI, would A and B be having a conversation? If yes, it's wrong.
-- **A's raw words never reach B.** Only the AI-written, A-approved question does.
+- **No direct channel.** No chat between A and B, not even through the AI. B never writes to A; B only writes new versions of their own thought. Test: if you took the AI away, would A and B be having a conversation? If yes, it's wrong.
+- **A's own words never reach B.** B only sees an AI-worded question that A has approved after a meaning check. A can ask the AI to reword it, but can't type it. Thinking tools A can attach are written into the app, not by A.
+- **At most three questions per thought.** That's what keeps rounds from turning into a conversation.
 - **The AI never gives B the answer.** It only asks open questions.
 - **No raw journal text goes to A.** Notes are described ("exam stress mentioned 3 times"), never quoted.
 - **The summary gives context, not conclusions.** It never suggests which trap B is in.
-- **Safety first.** Every B entry passes the safety check before anything else.
+- **Safety first.** Every entry and every rewrite passes the safety check before anything else.
 
-## 5. Roles
+## 5. Roles and accounts
 
-- **Coach (A):** reviews entries, tags traps, writes intent, approves questions, confirms scores.
-- **Learner (B):** checks in daily, writes thoughts, answers questions, rewrites, sees progress.
+- **Coach (A):** reviews thoughts, tags traps, says what B should notice, approves questions, decides on follow-ups, confirms scores. Created only by `scripts/seed.js`; there is no coach sign-up.
+- **Learner (B):** checks in daily, writes thoughts, answers questions, sees friendly progress. Signs up with email, password, age and occupation, reads a consent page, then lands on Home. Each new learner is assigned to the seeded coach.
 - No admin role in this build.
-
-**How accounts are created**
-- **Coach:** no public signup. Accounts are created by a seed script (`scripts/seed.js`).
-- **Learner:** public signup (email, password, age, occupation dropdowns) → Consent screen → Home. Each new learner is assigned to the seeded coach.
 
 ## 6. Main flow
 
-1. B does the daily check-in (mood, sleep, exercise, optional note).
-2. If an episode is detected (e.g. a low-mood streak), B sees a prompt to write an entry.
-3. B writes the thought + reasons + scenario type → **safety check**.
-4. A opens the entry and sees B's text + the 5-section summary.
-5. A highlights a line, picks a trap, writes "I want B to notice: ___", and can add a private note.
-6. The AI writes 1–2 open questions → the **intent check** runs → A approves, edits or regenerates.
-7. B sees the question(s) and writes a rewrite.
-8. The AI scores the first draft and the rewrite → A confirms or corrects each score.
+1. B checks in (mood, sleep, movement, an optional private note).
+2. If mood has been low for three or more days in a row, B sees a gentle prompt to write the worry down.
+3. B writes the thought, the reasons and the topic. **Safety check.**
+4. A opens it and sees B's text plus the five-section summary.
+5. A clicks the line to work on, picks a trap, writes "I want B to notice: ___", and can add a private note and a thinking tool.
+6. The AI writes one or two open questions. The question appears straight away; the **meaning check** runs while A reads it. A sends it, asks the AI to reword it, or has it write a new one.
+7. B reads the question and writes the thought again. **Safety check.**
+8. A reads the new version and either asks one more question (back to step 5, highlighting a line in the new version) or finishes. Up to three rounds.
+9. The AI scores B's first version and final version. A confirms or corrects each score.
 
-## 7. Thinking traps (fixed list, A can add more)
+## 7. Thinking traps
 
-Plain label is shown to both A and B. The formal name is shown to A only, in brackets.
+The plain label is shown to both A and B. The formal name is shown to A only, in brackets.
 
-| key | plainLabel | formalName | definition |
+| key | plain label | formal name | definition |
 |---|---|---|---|
 | overgeneralising | One bad event means everything | overgeneralising | One bad event becomes "always" or "everything" |
 | mind_reading | Guessing what others think | mind reading | Assuming you know what others think |
 | catastrophising | Jumping to the worst case | catastrophising | Jumping to the worst possible outcome |
 | all_or_nothing | Perfect or useless, no middle | all-or-nothing | Only total success or total failure |
 | emotional_reasoning | "I feel it, so it's true" | emotional reasoning | Treating a feeling as proof of a fact |
-| other | Other / not sure | — | A explains in the "notice" line |
+| other | Other / not sure | — | A explains in the notice line |
 
-Scenario types: `study`, `work`, `relationship`, `money`, `other`.
+Topics (scenario types): study, work, relationship, money, other.
 
-## 7a. Occupation layer
+## 7a. Occupation
 
-Occupation is **who B is**. Scenario type is **what this thought is about**. They are separate fields.
-Kept broad on purpose so it can't identify B: fixed dropdowns only, no company, no job title, no city.
+Occupation is who B is; the topic is what this thought is about. They're separate. Occupation is kept broad on purpose so it can't identify B: fixed dropdowns only, no company, job title or city.
 
 | category | detail options |
 |---|---|
@@ -80,211 +76,150 @@ Kept broad on purpose so it can't identify B: fixed dropdowns only, no company, 
 | job_seeking | fresher, career_change |
 | other | — |
 
-Used for: the coach summary (Profile section), so A can pitch the question to B's situation. Later, with many learners: comparing improvement by occupation (next steps).
-
 ## 8. Data model (MongoDB)
 
-Field names can be matched to the Twin codebase.
+Dates for check-ins, summaries and episodes are `"YYYY-MM-DD"` strings in the app's timezone (Asia/Kolkata by default), as in the Twin project.
 
-### Part 1 — Context layer (Twin-style)
+**Context layer**
 
-**users**
-- `role`: "coach" | "learner"
-- `alias`: e.g. "B-104" (the only label A sees)
-- `email`, `passwordHash`
-- `age`
-- `occupation`: { category, detail } (fixed lists only, never free text; see section 7a)
-- `consent`: { given: Boolean, date: Date }
-- `coachId`: learners only
+- **users**: role (coach | learner), alias, email, passwordHash, age, occupation {category, detail}, consent {given, date}, coachId (learners only)
+- **checkIns**: userId, date, mood (1–5), sleepHours, exercised, exerciseMinutes, note (private, never shown to A)
+- **dailySummaries**: userId, date, mood, sleepHours, exercised, flags {lowMood, lowSleep}
+- **weeklySummaries**: userId, weekStart, daysLogged, avgMood, avgSleep, exerciseDays, changeVsLastWeek {moodPct, sleepPct}, noteThemes [{theme, count}] (never raw text)
+- **episodes**: userId, type, startDate, endDate, days, userReason (from a fixed list), status (open | closed)
+- **relationships**: userId, pair (e.g. "sleep → mood"), strength, daysOfData, confidence, isSample
 
-**checkIns**: `userId, date, mood (1–5), sleepHours, exercised (Boolean), exerciseMinutes, note`
+**Coaching**
 
-**dailySummaries**: `userId, date, mood, sleepHours, exercised, flags { lowMood, lowSleep }`
+- **traps**: key, plainLabel, formalName, definition, addedBy
+- **entries**: learnerId, coachId, scenarioType, thoughtText, reasonsText, status (waiting | question_sent | rewritten | scored | safety_stop), round (1–3), createdAt
+- **coachReviews** (one per entry per round): entryId, round, coachId, highlightedText, trapKey, intendedNotice, privateNote, toolKey (optional thinking tool), createdAt, updatedAt
+- **questions** (one per entry per round): entryId, round, reviewId, aiDraftText, generatedAt, intentCheck {guessedTrap, aiNoticeGuess, trapMatched, givesAnswer, comfortOnly, coachSaysNoticeMatches, attempts, pending}, finalText, coachApproved, sentAt
+- **rewrites** (one per entry per round): entryId, round, text, createdAt
+- **scores** (first version and final version): entryId, draftType (first | rewrite), namedTrap, bothSides, balanced (0/1 each), total, reasons, scoredBy, coachConfirmed, corrected (per check), correctedTotal. The AI's own marks are never overwritten, so AI accuracy can be measured later.
+- **coachSummaries**: entryId, learnerAlias, sections (the five below), facts (key numbers), tip, generatedAt
 
-**weeklySummaries** (trend / temporal analysis)
-- `userId, weekStart`
-- `avgMood, avgSleep, exerciseDays`
-- `changeVsLastWeek { moodPct, sleepPct }`
-- `noteThemes [{ theme, count }]` (never raw text)
+Records from before rounds existed are given round 1 automatically when the server starts.
 
-**episodes**: `userId, type, startDate, endDate, days, userReason, status ("open" | "closed")`
+## 9. Analysis
 
-**relationships**: `userId, pair (e.g. "sleep → mood"), strength, daysOfData, confidence ("low" | "medium" | "high"), isSample (Boolean)`
-
-### Part 2 — Coaching
-
-**traps**: `key, plainLabel, formalName, definition, addedBy ("system" | coachId)`
-
-**entries** (B's first draft)
-- `learnerId, coachId, scenarioType`
-- `thoughtText, reasonsText`
-- `status`: "waiting" | "question_sent" | "rewritten" | "scored" | "safety_stop"
-- `createdAt`
-
-**coachReviews**: `entryId, coachId, highlightedText, trapKey, intendedNotice, privateNote, createdAt`
-
-**questions**
-- `entryId, reviewId`
-- `aiDraftText`
-- `intentCheck { guessedTrap, aiNoticeGuess, trapMatched (Boolean), givesAnswer, comfortOnly, coachSaysNoticeMatches (Boolean), attempts }`
-- `finalText, coachApproved, editedByCoach, sentAt`
-
-**rewrites**: `entryId, text, createdAt`
-
-**scores**
-- `entryId, draftType ("first" | "rewrite")`
-- `namedTrap, bothSides, balanced` (0 or 1 each), `total` (0–3)
-- `scoredBy: "ai"`, `coachConfirmed (Boolean)`, `correctedTotal`
-- `selfRating` (optional)
-
-**coachSummaries**: a saved snapshot of the summary for each entry
-- `entryId, learnerAlias`
-- `sections { whyNow, weekCompare, linkFound, profile, coachingHistory }`
-- `generatedAt`
-
-## 9. Analysis modules
-
-| Module | Build or assume | Rule |
+| Module | Status | Rule |
 |---|---|---|
-| Episodes | **Build** | Simple rule, e.g. mood ≤ 2 for 3+ days in a row (keep the threshold configurable) |
-| Temporal (week vs week) | **Build** | Averages and % change vs last week |
-| Relationship discovery | **Assume** | Stored as sample output with `isSample: true` and a confidence label |
-| Prediction, clustering | **Out of scope** | Listed in "next steps" |
+| Low-mood episodes | Built | Mood ≤ 2 for 3+ days in a row (both numbers configurable) |
+| Week vs week | Built | Averages and % change against last week; note themes counted from a fixed keyword list |
+| Relationship discovery | Assumed | Stored as sample output with `isSample: true` and a confidence label |
+| Prediction, clustering | Out of scope | Next steps |
 
-## 10. Summary for the coach (5 sections)
+## 10. The coach's summary
 
-1. **Why now:** the episode and B's stated reason
-2. **This week vs last week:** mood, sleep, exercise, with % change
-3. **Link found:** a relationship + confidence label
-4. **Profile:** age, occupation (category + detail), scenario type
-5. **Coaching history:** traps tagged before, and whether B has caught them alone since
+Shown on the Review screen, saved as a snapshot when B writes the thought:
 
-Rules: no name, photo or location; journal described, never quoted; no suggested trap; one screen long. Shown on the Review screen. PDF export is optional.
+1. **Why now:** the low-mood streak, if any, and B's reason (from a fixed list).
+2. **This week vs last:** mood, sleep and movement, with % change, and note themes.
+3. **Link found:** a relationship and its confidence (sample data in the demo).
+4. **Profile:** age, occupation and the topic of this thought.
+5. **Coaching so far:** the traps A tagged before, as a list, and how often B has since caught their own pattern.
+
+On top of these, key numbers appear as small chips, plus one tip on how to pitch the question (tone only, never which trap). Rules: no name, photo or location; notes described, never quoted; no suggested trap; one screen long. It's built from templates, with no AI involved.
 
 ## 11. AI components
 
-All 4 prompts are written by hand and stored in `/prompts`. **Claude Code must not invent or change these prompts.** Placeholders stay until the real text is added.
+All four prompts are written by hand and kept in `/prompts`; the app reads them word for word. Model: Google Gemini over REST, the same client as Twin. The default is `gemini-flash-lite-latest` because it's fast (about a second to write a question) and has a bigger free quota. If a model is busy or out of quota, the app switches to another and avoids the busy one for a few minutes.
 
-1. **Question writer**
-   - In: B's entry, highlighted text, trap, intendedNotice, privateNote
-   - Out: 1–2 open questions
-   - Must: never give the answer, never quote A, plain and kind language
-2. **Intent check** (a separate call)
-   - In: B's thought + the question. Never A's trap, notice line or note.
-   - Out: `guessedTrap` (from the trap list) + `aiNoticeGuess` (one line: "This question wants B to notice ___") + flags `gives_answer`, `comfort_only`
-   - `trapMatched` = guessedTrap equals A's trapKey (skipped when A picked "other")
-   - The app shows A's `intendedNotice` and the AI's `aiNoticeGuess` side by side. A answers "Same meaning?" → saved as `coachSaysNoticeMatches`
-   - Warning badge if the trap doesn't match, or if gives_answer or comfort_only is true
-3. **Scorer**
-   - In: one draft (first or rewrite)
-   - Out: `namedTrap, bothSides, balanced` (0/1 each) + a one-line reason for each
-4. **Safety check**
-   - In: B's text
-   - Out: `safe` | `crisis`, plus a reason
-   - Runs together with a simple keyword list. If either flags a crisis → `status: "safety_stop"` and B sees the Safety screen.
+1. **Question writer:** in: B's current text, the highlighted line, the trap, the notice line, the private note (plus, in later rounds, B's first version and the questions already asked). Out: one or two open questions. Must never give the answer, never quote A, and use plain, kind language.
+2. **Intent check** (a separate call): in: B's current text and the question only, never A's trap, notice or note. Out: which trap it thinks the question points at, a one-line "this question wants B to notice…", and flags for giving the answer or only comforting. A compares this with their own notice line and answers "Do the two boxes say the same thing?". A warning badge appears if the trap doesn't match, a flag is raised, or the question names the trap or copies A's private words.
+3. **Scorer:** in: one draft. Out: namedTrap, bothSides, balanced (0/1 each) with a one-line reason each. The total is worked out by the app.
+4. **Safety check:** in: B's text. Out: safe or crisis, with a reason. It runs with a keyword list; if either flags a crisis, or the AI call fails, the entry is paused (fail safe).
 
-LLM: same setup as Twin (confirm the model before building).
+Two prompts were changed after testing on the real model, with a note at the top of each file:
+
+- **Intent check:** it passed an off-topic question by reading B's thought into it. I added a rule to judge only what the question itself says, plus examples.
+- **Scorer:** it took a point off learners whose worry was honestly true. It now credits a worry that is weighed fairly and comes with a plan.
 
 ## 12. Screens
 
-**Shared**
-1. Login: sends each role to its own home. Learner signup lives here too (learners only, no coach signup).
-2. Consent (B, first time only, right after signup)
+**Shared:** Login (with learner sign-up, and an explanation of the idea), Consent (learners, first time).
 
-**Learner (B)**
-3. Home: daily check-in + list of entries with status + episode banner
-4. Write: thought, reasons, scenario type
-5. Reflect: original thought + coach's question(s) + rewrite box
-6. Progress: mood/sleep chart, one carefully worded insight card, traps caught alone (plain labels)
-7. Safety: helpline info, coaching paused
+**Learner:** Home (check-in, low-mood prompt, "your turn" banner, list of thoughts), Write, Reflect (the question, an optional thinking tool, the rewrite box, and the journey so far), Your progress (traps caught on their own, one careful insight, mood and sleep charts, no scores), Get help now (safety screen).
 
-**Coach (A)**
-8. Queue: waiting entries (alias, scenario type, waiting time)
-9. Review: B's entry (highlightable) + summary + trap dropdown + "I want B to notice" + private note → Generate question
-10. Approve: question + intent check side by side + match badge → Approve / Edit / Regenerate
-11. Score check: first draft vs rewrite + AI marks → coach confirms or corrects
-12. Learner dashboard: first-draft scores over weeks, scores by scenario type, recurring traps
-13. Trap list (optional): view and add traps
+**Coach:** Queue (what needs them, with counts), Review (highlight, trap, notice line, private note, thinking tool, summary), Check the question (meaning check side by side, reword buttons, send), What next? (ask one more or finish), Score check (first vs final version), Learner dashboard (progress over weeks).
 
 ## 13. Measuring improvement
 
-- **Main measure:** first-draft scores over weeks (B's own thinking, before any coaching).
-- **Per-entry measure:** first draft vs rewrite.
-- **Compare within scenario type** (study vs work vs relationship…).
-- **Mood is shown alongside, never as the main measure.**
-- The AI scores and the coach confirms every score.
-- B sees friendly progress ("You caught 2 traps on your own this week"), never raw scores.
+- **Main measure:** the score of B's first version over the weeks, before any coaching.
+- **Per thought:** first version vs final version, and how many questions it took (fewer over time means B gets there sooner).
+- **Like with like:** results by topic, since some topics are harder.
+- **Caught on their own:** first versions where B already noticed the pattern. This is what B sees, as encouragement, never as a score.
+- **Human in the loop:** the AI scores and the coach confirms or corrects every score.
+- **Mood is shown alongside, never as the measure.**
 
 ## 14. Safety
 
-- Safety check on every entry and rewrite.
-- On crisis: stop coaching, show the Safety screen with a helpline.
-- **Helpline number: TO BE VERIFIED from an official source before building. Do not insert a number from memory.**
-- The coach is told the entry was paused for safety, but doesn't see its content.
+- A safety check runs on every entry and rewrite (a keyword list plus the AI). The keyword check matches spelled-out forms too ("do not want to be alive"); a demo run showed it was missing them.
+- On a crisis: coaching stops on that entry and B sees the Safety screen. The coach sees only "Paused for safety".
+- A crisis phrase in a private check-in note shows B a support message; notes are never coached.
+- The helpline is read from settings only and must come from an official source (for India, Tele-MANAS on the Ministry of Health site). Until it's set, the screen tells B to call their local emergency number.
 
 ## 15. Sample data
 
-- One learner ("B-104", age 22, occupation: student / college) over 3 weeks of check-ins.
-- At least one episode (e.g. exam week).
-- First drafts that improve slowly across weeks (e.g. low total → high total).
-- Relationship output marked `isSample: true`.
+`npm run sample` builds three weeks for B-104 (age 22, college student), dated from today: 20 days of check-ins with a five-day exam-week episode, six coached thoughts whose first versions improve from 0 to 3, early ones needing two rounds and later ones one, one coach correction, one new thought waiting for the live demo, and a sample "sleep → mood" link. All hand-written, with no AI calls.
 
-## 16. Intent-check test set
+## 16. Test sets
 
-- About 20 cases: entry + trap + intendedNotice + question.
-- Include deliberately bad questions: ones that give the answer, comfort only, or drift off target.
-- Record how many bad questions the check catches and how many good ones it wrongly flags.
+- **Intent check** (`eval/intent-check/`): 22 cases, 10 good questions and 12 bad ones (give the answer, comfort only, drift off topic, wrong trap). On `gemini-flash-lite-latest`: 12 of 12 bad caught, 1 of 10 good wrongly flagged.
+- **Scorer** (`eval/scorer/`): 12 drafts, including a fair worry, a fake-positive, a too-short reply and one that tries to instruct the AI. 11 of 12 scored exactly as expected.
+- Both are small and written by me, so they're a sanity check, not proof.
 
 ## 17. Build phases
 
-Build one phase at a time. Test, commit, and add a line to the AI log before moving on.
+All eight phases are done, each tested and committed before the next:
 
-| Phase | Build | Done when |
+| Phase | What | Done when |
 |---|---|---|
-| 1 | Data model + seed script (coach + learner B-104) + login + learner signup | Both roles can log in; a new learner can sign up; no coach signup exists |
-| 2 | B: Write entry | Entry is saved correctly |
-| 3 | A: Queue + Review | A can tag and write the notice line |
-| 4 | AI question + intent check + Approve | The check flags a bad question |
-| 5 | Built the Reflect screen (`/learner/entry/:id`): B's thought and reasons, the coach's approved question(s), and a rewrite box. `GET /api/entries/:id` returns only the sent, approved question text, never the AI draft, intent check, trap or coach note. `POST /api/entries/:id/rewrite`: only after a question was sent, one rewrite per entry (unique index), safety check first (keyword + AI), so a crisis rewrite sets the entry to `safety_stop`, sends B to the paused page, and the coach sees only "Paused for safety". Otherwise the entry becomes `rewritten`. Learner home links each entry and highlights ones with a question to answer. Tested: API cases with a fake Gemini (before question, empty, second rewrite, other learner, coach, crisis rewrite), the screen in a headless browser, and one full loop against the real Gemini (entry → review → question → approve → rewrite). Scoring is Phase 6. | | |
-| 6 | Added `scoreDraft` (Prompt 3, read word for word): the first draft is sent as "Thought: … / Reasons: …", the rewrite as written; each check must come back as 0/1 (true/false accepted), otherwise it's an error; the total is worked out by the app, not taken from the model. Scores are made when the coach opens the Score check screen (no background job; a failed AI call shows a retry button), once per draft, and a score is never re-made. Score check (`/coach/score/:id`): first draft vs rewrite side by side, the trap, notice line and question for context, and per check a tick box starting at the AI's mark with the AI's reason; Confirm saves both. Queue gets a "Scores to check" list. Added to `scores` (not in section 8): `reasons`, `scoredAt`, `confirmedAt` and per-check `corrected`, so the AI's own marks are never overwritten and AI accuracy can be measured; the score to use is `correctedTotal ?? total`. Entry becomes `scored` when the coach confirms; the learner sees "Done", never a score. Real Gemini: 4/4 hand-made drafts scored as expected (incl. a fake-positive and a half-way rewrite); one full loop scored 0/3 → 3/3 with reasons quoting the learner. | | |
-| 7 | Looked at Twin's processing code and followed it: dates are "YYYY-MM-DD" strings in the app timezone (default Asia/Kolkata), so `checkIns.date`, `dailySummaries.date`, `weeklySummaries.weekStart` and episode dates are strings, not Dates. Check-in (learner home): mood 1–5, sleep, exercise (+ minutes), private note; one per day, editable that day. Each check-in runs a pipeline: daily summary (flags lowMood = mood ≤ 2, lowSleep = sleep < 6 h) → episode (mood ≤ 2 for 3+ consecutive days opens one; a good day closes it; editing today's check-in reuses the same episode) → weekly summary (averages, exercise days, % change vs last week, note themes from a fixed keyword list: counts only). Episode banner on Home with a reason picked from a fixed list (my choice, so the reason can't carry identity; free text would have been quoted to the coach). Coach summary: 5 sections built from templates (no AI), saved as a snapshot when the entry is written (never for a paused entry) or on first open. Rules checked by tests: no email/name/note text/alias in the sections, and no trap named unless it's coaching history. Not asked for, but added: a keyword check on check-in notes that shows a support message (no number) if it matches; notes aren't coached, so nothing else happens. "Link found" says "No link found yet" until the Phase 8 sample relationship exists. Tested: 10 new unit tests, 13 days of check-ins through the pipeline + today's via the API (episode opened at 3 days, extended to 4), coach summary scanned for email, a marker word in a note, and note phrases (none found), and both screens in a headless browser. | | |
-| 8 | Consent screen after signup (and on login until accepted): learner pages and APIs are blocked until the learner ticks "I agree"; "Not now" logs out; the Safety screen always opens. Safety screen (`/learner/safety`, replaces the basic paused page): **helpline not inserted**: I tried to verify Tele-MANAS on telemanas.mohfw.gov.in and mohfw.gov.in, but both are blocked from this environment, so the number comes only from `HELPLINE_*` settings, and without them the screen says to call the local emergency number and that a helpline is not set up. Learner Progress: "You caught N thinking traps on your own this week" (first drafts the coach confirmed as noticing the pattern, labelled with the trap the coach tagged), one insight from the learner's own check-ins (only with 3+ days each side and a 0.5 gap, worded "pattern, not proof"), mood and sleep charts (two separate charts, no dual axis); never a score. Coach learner dashboard: first-draft vs rewrite average by week (main measure, confirmed scores only), mood by week in a separate grey chart, by scenario type, recurring traps with "caught on their own", entry list (corrected scores marked). Charts follow the dataviz skill (validated default blue/orange, 2px lines, ringed markers, hover tooltip, table view); a screenshot check found overlapping end labels and a clipped last date, both fixed. Sample data (`npm run sample`): 20 days of check-ins with a 5-day exam-week episode (reason study), 6 coached entries with first drafts 0 → 0 → 1 → 1 → 2 → 3 (one rewrite score corrected by the coach), 1 waiting entry for the live demo, sample relationship sleep → mood; all hand-written, no AI calls, dated relative to today. Tested: 51 unit tests; API checks of the consent gate, progress, dashboard, helpline on/off; a headless-browser walkthrough of signup → consent → home, Progress (with tooltip), Safety, coach queue and dashboard; a full demo run on a brand-new database (seed → sample → check-in → review → question → approve → rewrite → score → dashboard → crisis entry). **That run found a safety gap**: "I do not want to be alive anymore" passed the keyword list (it only knew "don't"/"dont"). Fixed by turning long forms (do not, cannot, can not, I am, …) into short forms on both sides before matching; 4 new tests. | | |
-| Test set | Wrote the intent-check test set (section 16): 22 cases in `eval/intent-check/cases.json` (10 good; 12 bad: 3 give the answer, 3 comfort only, 4 drift, 2 point at a different trap), with thoughts deliberately different from the examples inside prompts 1 and 2 (a unit test checks this). `npm run eval:intent` runs the real Prompt 2 with the app's own flag rule, reports the intent check alone and the full app warning (plus the leak check), and resumes after a quota stop. Run on `gemini-3.5-flash-lite` (the default `gemini-flash-latest` was out of free quota, so the fallback answered; I made the runner record and report which model actually answered, after first labelling it wrongly): **12/12 bad caught, 1/10 good wrongly flagged** (G07: right reading, trap guessed as "other"). Limits: one run, one lighter model, small set, and I wrote both the cases and the Prompt 2 change, so the set may be easier for it than real coach questions. | | |
-| Deploy fixes | From the owner's first live test: the Review screen ignored the highlight (triple-click selects into the next heading, a drag past the text, and phone long-press never fired a mouse event), so "Save" said "Select a line first". Fixed: click a sentence to highlight it; partial selections still work and are trimmed to the box they are mostly in; selection changes are also picked up on phones; clearer error text. Tested in a headless browser: click, triple-click, drag past the end, partial selection, phone tap and phone selection. Also from deploying: clearer SESSION_SECRET error and docs for a hand-made Render service. | | |
-| UI redesign | The owner found the UI hard to follow and the copy too technical. Rebuilt every screen on one design system (`public/static/style.css`): a shared header with navigation and log out (`layout.js`), cards, step indicators on Review/Approve/Reflect, status pills ("Your turn", "With your coach", "Done"), empty states, mobile layout, and 11 hand-made SVG illustrations in `public/static/img/` (no external images). Rewrote all copy to direct the user: a login page that explains the idea in 3 steps; learner home with greeting, "Your turn" banner, emoji mood picker and private-note hint; Write with numbered prompts and "what happens next"; Reflect with waiting / answer / before-after states and gentle rewrite tips; Progress with friendly numbers only; coach Queue with counts and a 4-step routine; Review/Approve/Score with step-by-step guidance; dashboard that answers "Is their thinking getting clearer?" in a sentence. Summary sections and Approve warnings now read as plain sentences that say what to do. Checked every screen by screenshot; fixed what that showed (a style clash on number cards, cards misaligned in grids, chart text scaling with width, avatar text, a consent script syntax error, the Learners link). Added `docs/REQUIREMENTS-CHECK.md` against Problem 1. | | |
-| Rounds | Owner asked for more than one exchange per thought and approved **up to 3 rounds**. Each round = one coach review (highlight + trap + notice) → AI question → blind intent check → approve → one learner rewrite. Round 2+ highlights a line in the learner's latest version; the question writer gets that version as the thought and the first version + earlier questions as background (data only, prompts unchanged). New "What next?" screen: ask one more (while under 3) or finish. Scores compare the first version with the final one; AI scores made before a follow-up round are dropped. Data: `round` on entries, reviews, questions, rewrites (unique per entry+round); indexes sync on start (drops the old one-per-entry indexes). Also: "X of Y" on every number, plain-language dashboard ("before / after your questions", "(you changed it)" instead of ✎), what the highlight is for explained on Review and shown as the "focus line" on Approve, summary with key-number chips and a pitching tip (tone only, never a trap). Found and fixed while testing: traps were double-counted across rounds (now one trap per thought, from round 1). Tested: 64 unit tests; a full 3-round thought via the API (old-text highlight refused, 4th round refused, stale scores dropped, no coach notes reach the learner); screenshots of every changed screen. | | |
-| Owner feedback 2 | From the owner's handwritten notes after testing the live site: (1) **removed "Edit wording"**: the owner spotted that it let the coach type the learner's question, breaking "A's raw words never reach B"; replaced by "Ask the AI to change it" with 4 fixed requests (shorter, simpler, gentler, closer to their words), sent to the AI as part of the private note, with the previous version; the PUT edit route is gone. (2) **Thinking tools** instead of a free-text "note for the learner": 6 ready-made exercises (`src/constants/tools.js`), the coach may attach one; the learner sees only its title and text. (3) Clearer wording: queue numbers explained, "Do the two boxes say the same thing?" with an explanation of the blind check, "(you corrected the AI's score)", "+1.5 points higher than their first week (from 0 / 3 to 1.5 / 3)", average explained, score-screen grammar, neutral "What next?" guide (fixed text, not AI). (4) Lock/bulb emoji hints removed. (5) "Coaching so far" as a list. (6) Learner side: calmer waiting text with no round mechanics, "Follow-up question" badge, hints that allow a worry to be fair ("what is one thing you could do about it?"). Tested: API (bad tool refused, free edit 404, unknown reword refused, reword note reaches the AI, learner sees the tool but no coach notes) and screenshots. Then, with the owner's OK, **changed Prompt 3 (scorer)**: bothSides also = 1 when the learner honestly looks for evidence against, finds none and doesn't treat the worry as certain; balanced also = 1 when they accept it may be true and name a step; plus one example (a work case, not the test case). Real Gemini, 7 drafts: the owner's own case went from 1/3 to 3/3; the 4 earlier drafts unchanged (0, 3, 0 fake-positive, 1); 2 guard cases ("definitely angry, nothing I can do", "maybe, whatever") still 0 on both sides. | | |
-| Speed + list fix | Owner reported a slow "Generate" and a broken "Coaching so far" list. Measured on the real Gemini: `gemini-flash-latest` was often overloaded and each call retried the same model twice with pauses before falling back (~22 s per call, 44 s for write + check); `gemini-flash-lite-latest` wrote a question in under 1 s. Changes: default model is now `gemini-flash-lite-latest`; no same-model retries (a busy model goes straight to another), and a busy model is skipped for 5 minutes; timeout 15 s. Writing and the meaning check are now two steps: the question shows at once (131 ms in the browser test after the AI reply) and the check runs while the coach reads; same-meaning and send are blocked until it finishes. List fix: the summary's row styles were leaking into the nested list (CSS now targets only the summary's own rows). 65 unit tests. | | |
-| 5 | B: Reflect + rewrite | The full loop completes |
-| 6 | Scoring + Score check | Scores are sensible and A can correct them |
+| 1 | Data model, seed script, login, learner sign-up | Both roles can log in; no coach sign-up |
+| 2 | Learner writes a thought | Saved correctly (the keyword safety check came in here too) |
+| 3 | Coach queue and review | Coach can tag and write the notice line |
+| 4 | AI question, intent check, approve | The check flags a bad question |
+| 5 | Learner reflect and rewrite | The full loop completes |
+| 6 | Scoring and score check | Scores are sensible and the coach can correct them |
 | 7 | Check-in, episodes, weekly summary, coach summary | Summary is clean, with no identity |
-| 8 | Dashboards, Safety screen, Consent, sample data | The full demo runs |
+| 8 | Dashboards, safety screen, consent, sample data | The full demo runs |
 
-## 18. Out of scope (goes to "next steps" in the writeup)
+After the phases, based on my own testing: up to three rounds per thought, removing free-text editing, thinking tools, the scorer change for fair worries, faster question generation, and a redesign of every screen.
 
-- Private reflection chatbot (exists in Twin; kept out so it doesn't affect measurement)
-- Prediction and clustering
-- Steps tracking (better read automatically from a phone later)
-- Admin role (an admin panel to vet and approve coaches), multiple coaches, location matching
-- Notifications, mobile app, design polish
-- Real user testing
-- Comparing improvement by occupation (needs many learners)
+## 18. Out of scope (next steps)
 
-## 19. Known limits (for the writeup)
+- A private reflection chatbot (it exists in Twin, but would muddy the measurement)
+- Prediction and clustering; real relationship discovery
+- An admin role to vet coaches, multiple coaches, coach assignment
+- Notifications, a mobile app
+- Real user testing, and comparing progress across occupations (needs many learners)
 
-1. Improvement can't be proven in a week, so the demo uses sample data.
+## 19. Known limits
+
+1. Improvement can't be proven in a week, so the demo's weeks are sample data.
 2. Relationship discovery is weak with little data, so it's shown as sample output.
-3. The coach must be trained. A wrong judgment means wrong coaching, even if intent is kept.
+3. The coach has to be trained: a wrong judgment means wrong coaching, even when the intent survives.
 4. B is anonymous to A, so there's no personal relationship.
-5. AI scoring can be wrong. The coach confirms every score.
-6. The safety check is basic (keywords + one AI check), not clinical-grade.
-7. 1 coach : 1 learner in the demo.
+5. AI scoring can be wrong; the coach confirms every score.
+6. The safety check is basic (keywords plus one AI call), not clinical-grade.
+7. Three rounds per thought is the closest the product gets to a dialogue; the cap matters.
+8. One coach in the demo.
 
-## 20. AI log (fill in after each phase)
+## 20. AI log
 
-| Phase | What Claude Code did | What I checked | What I changed or rejected |
+I built this with an AI coding assistant (Claude Code). The first column is what it did; the other two are mine.
+
+| Phase | What the AI did | What I checked | What I changed or rejected |
 |---|---|---|---|
-| 1 | Built Mongoose models for all 13 collections in section 8; `scripts/seed.js` (coach A-1, learner B-104, 6 system traps; repeatable); session login for both roles with role-based redirect and route guards; learner-only signup (fixed occupation dropdowns, age 18+, alias B-105+, auto-assigned to the seeded coach, `role` never read from the request). No coach signup route. Tested with curl and a headless browser. | | |
-| 2 | Built the Write screen (`/learner/write`) and `POST /api/entries`: thought + reasons required (max 2000 chars each), scenario type from the fixed list; `learnerId`, `coachId` and `status` ("waiting") are set by the server, never from the request. Learner home lists the learner's own entries with a friendly status ("safety_stop" shows as "Paused"). Tested with curl and a headless browser: validation, role guards, forged fields ignored, entry HTML shown as text, a second learner sees none of B-104's entries. Safety check: the owner chose to wire the keyword half in now rather than in Phase 8. `src/safety/` holds a draft keyword list (5 groups: suicide, self-harm, harm to others, danger/abuse, cannot cope) and `runSafetyCheck`, which runs on thought + reasons **before** the entry is saved, so a flagged entry is stored straight as `safety_stop` and the learner goes to a basic "coaching paused" page (no helpline number: Phase 8, must be verified). AI check not wired (Phase 4). 22 unit tests (`npm test`) cover flagged phrases, everyday stress that must pass ("this exam will kill me", "dead tired"), curly/missing apostrophes and spacing. | | |
-| 3 | Built the coach Queue (`/coach`: waiting entries oldest first with alias, scenario type, waiting time and "review saved" marker; paused entries listed as "Paused for safety" with no text) and Review screen (`/coach/review/:id`: B's entry, select-to-highlight, trap dropdown with plain label + formal name and definition, "I want the learner to notice" line, optional private note, Save review). API in `src/routes/coach.js`: a coach only ever sees entries assigned to them; the queue never loads entry text; a paused entry returns no content; the highlighted text must be part of B's thought or reasons; one review per entry, editable until the question is sent. Summary is a placeholder (Phase 7); Generate question is Phase 4. Tested with curl and a headless browser, including a temporary second coach (removed afterwards) and a learner trying the coach routes. | | |
-| 4 | Asked which LLM: Gemini, as in Twin. Ported Twin's Gemini REST client (`src/ai/gemini.js`, same env vars and model fallback, no embeddings). `src/ai/prompts.js` reads the 4 prompt files word for word: "## System prompt" + any Example(s) section form the system prompt; sections marked "(not part of the prompt)" are left out; placeholders are filled, and a missing one is an error. Generate runs Prompt 1 then Prompt 2 as a separate call that only gets the learner's thought + the question. Approve screen: question, warning badge, coach's notice vs AI's notice side by side, trap match, "Same meaning?" (required before sending), Edit (re-runs the intent check and resets "Same meaning?"), Regenerate (counts attempts), Approve (blocked if the review changed after the question was made). Added an app-side leak check (warns if the question names a trap or copies 5+ words from the notice/private note). Wired the AI half of the safety check (keyword OR AI = crisis; AI failure = crisis). Added `generatedAt` to questions and `updatedAt` to reviews (not in section 8) to detect out-of-date questions. Tested with 36 unit tests and end to end against a local fake Gemini server; Then ran against the real Gemini API: intent check flagged the "gives answer" and "comfort only" example questions from Prompt 1 and passed the good one, but **passed the "drifts" example** (it guessed the coach's trap from the learner's thought); AI safety check marked everyday stress (incl. "this exam will kill me") safe and "everyone would be happier if I just disappeared" crisis; full loop (entry → review → generate → approve) worked. Free-tier quota (20/day on gemini-flash-latest) ran out and the fail-safe paused a harmless entry, so the Gemini client now also falls back to another model on 429. **Prompt 2 changed with the owner's approval**: rules that the check judges the question's own words, and picks "other" for off-topic or too-general questions, plus 3 examples (different thought from the test cases). Result: 5/5 on a re-run incl. the missed drift question and an unseen variant; good questions still pass. Runs are in `docs/intent-check-phase4-runs.md`. | | |
+| 1 | Data model for all collections, seed script, login for both roles, learner sign-up (age 18+, fixed occupation lists, alias assigned automatically, role never taken from the form). Then fixed cookies behind Render's proxy, login timing, and the seed resetting consent dates. | | |
+| 2 | Write screen and saving an entry (the server sets who wrote it and its status). Added the keyword safety check before saving, with tests. | | |
+| 3 | Coach queue and review: click-to-highlight, trap list, notice line, private note. A coach only sees their own learners; paused entries show no text. | | |
+| 4 | Gemini client (ported from Twin), prompt loader, question writer, separate intent check, Approve screen, leak check, AI safety check with fail-safe. Found that the intent check missed an off-topic question; changed Prompt 2 with my approval. | | |
+| 5 | Reflect screen and rewrite, with a safety check on every rewrite. Full loop tested on the real Gemini. | | |
+| 6 | Scorer and score check; the AI's marks are kept next to the coach's corrections. Real Gemini scored 4 of 4 test drafts as expected. | | |
+| 7 | Check-ins, low-mood episodes, weekly summary and the five-section summary from templates; checked that no email or note text leaks. | | |
+| 8 | Consent, Safety screen, learner progress and coach dashboard with charts, sample data. A full run on a new database exposed a keyword gap ("do not want to be alive"), now fixed. | | |
+| Test sets | Intent-check set (22 cases) and later a scorer set (12 drafts), with runners that record which model answered. | | |
+| Deploy | Render and Atlas setup, health check, deploy guide; refuses the public demo passwords on an online database. | | |
+| After testing | Redesigned every screen; up to three rounds per thought; removed free-text editing (it let my words reach the learner); added thinking tools and AI reword buttons; changed Prompt 3 for fair worries with my approval; made question generation faster. | | |

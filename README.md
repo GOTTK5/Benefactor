@@ -1,94 +1,71 @@
-# Coaching Without a Conversation
+# Benefactor: coaching without a conversation
 
-Wysa take-home, Problem 1. See `SPEC.md`. The project is built one phase at a time.
+This is my submission for Problem 1 of the Wysa Technical Product Intern take-home. The brief: let a coach (A) help a learner (B) think more clearly, without A and B ever talking to each other, make sure A's meaning survives whatever sits in between, and show whether B's thinking actually improves.
 
-**Status: all 8 phases are done.** Phases 4–6 are tested against both a fake Gemini server and the real Gemini API. Phase 1: data model, seed script, login for both roles, learner signup. Phase 2: the learner writes an entry (thought, reasons, scenario type) and sees their entries with a status. A keyword safety check runs before every entry is saved (the AI half comes in Phase 4). Phase 3: the coach's Queue and Review screens. The coach highlights a line, picks a trap, writes the notice line and an optional private note, and saves the review. Phase 4: the AI writes 1–2 questions (Prompt 1), a separate call checks the intent (Prompt 2), and the coach approves, edits or regenerates on the Approve screen. The AI safety check (Prompt 4) now runs next to the keyword list; if the AI fails, the entry is paused (fail safe). Phase 5: the learner opens an entry (Reflect screen), sees only the approved question, and writes one rewrite; the rewrite passes the safety check first. The loop now runs from entry to rewrite. Phase 6: the AI scores the first draft and the rewrite (Prompt 3, 3 checks of 0/1, a reason each); the coach confirms or corrects every check on the Score check screen. The AI's own marks are kept next to any correction. Phase 7: daily check-in (mood 1–5, sleep, exercise, private note), daily and weekly summaries, low-mood episodes (mood ≤ 2 for 3+ days in a row, configurable) with an episode banner, and the 5-section coach summary on the Review screen (plain templates, no AI; saved as a snapshot per entry). Phase 8: Consent screen (learners, first time), Safety screen with a helpline from settings, learner Progress (mood/sleep charts, one insight, traps caught on their own; never scores), coach learner dashboard (first-draft score by week, mood alongside, by scenario, recurring traps), and sample data for B-104.
+Live demo: https://benefactor-56jr.onrender.com (the demo logins are shared separately; the free server sleeps, so the first load can take about 30 seconds).
 
-## Stack
-Node 18+ · Express 5 · MongoDB via Mongoose 9 · server sessions stored in MongoDB (`connect-mongo`) · bcrypt passwords · plain HTML/JS pages · Google Gemini over REST, same client as the Twin project (`GEMINI_API_KEY`, `GEMINI_MODEL`, default `gemini-flash-latest`).
+## How it works
 
-## Real Gemini
-Set `GEMINI_API_KEY` in `.env`. Without it, question generation shows an error, and every new entry is
-paused for safety, because the AI safety check fails safe (prompts/4_safety_check.md).
+B writes down a worrying thought and why it feels true. A coach reads it, but only ever sees an alias like "B-104", an age, a broad occupation and a short summary built from B's check-ins. B's notes are never quoted to the coach.
 
-Free-tier keys have small per-model daily limits (e.g. 20 requests/day for `gemini-flash-latest`).
-When a model is out of quota, the app switches to another model (lighter ones first) and logs which one.
-Each learner entry uses 1 call, and each Generate/Regenerate/Edit uses 1–2 more.
+The coach clicks the line where the thinking goes off track, picks the thinking trap (for example "Guessing what others think"), and writes one private sentence: what they want B to notice. An AI turns that into a single open question. A second AI call, which never sees the coach's notes, reads the question cold and says what it thinks the question is pointing at. The coach compares the two, and only sends the question if the meaning came through. The coach can ask the AI to reword it (shorter, simpler, gentler, closer to B's words) but can't type the question themselves, so their own words never reach B. They can also attach a ready-made thinking tool, such as "Facts or feelings?".
 
-In a cloud container that routes traffic through a proxy, start Node with `NODE_USE_ENV_PROXY=1`
-(Node's built-in fetch ignores HTTPS_PROXY otherwise). On your own machine this isn't needed.
+B answers by writing the thought again. If it's still stuck, the coach can ask one more question, up to three per thought. B never writes to the coach, only new versions of their own thought, so it stays coaching in rounds rather than a chat.
 
-## Run
+At the end, the AI scores B's first version and final version on three habits (noticing their own pattern, looking at both sides, ending with a fair view), and the coach confirms or corrects every score. The main measure of progress is B's first version over the weeks: if B starts catching traps before anyone asks, their thinking has changed, not just the rewrite.
+
+Every learner text goes through a safety check first (a keyword list plus an AI check). If either flags a crisis, coaching stops on that entry and B sees where to get help; the coach only sees "Paused for safety".
+
+## Run it locally
+
+You need Node 22 and MongoDB (local, or a free Atlas cluster).
+
 ```bash
 npm install
-cp .env.example .env        # then edit SESSION_SECRET and the seed passwords
-npm run seed                # coach A-1, learner B-104, 6 system traps (safe to rerun)
+cp .env.example .env        # add SESSION_SECRET and GEMINI_API_KEY
+npm run seed                # creates the coach (A-1), learner B-104 and the trap list
+npm run sample              # three weeks of demo data for B-104, dated from today
 npm start                   # http://localhost:3000
-npm run sample              # demo data for B-104 (3 weeks, dated relative to today; rebuilds B-104's data)
-npm test                    # unit tests (no database or API key needed)
 ```
 
-## Does it answer the brief?
-**[docs/REQUIREMENTS-CHECK.md](docs/REQUIREMENTS-CHECK.md)** maps each question in Problem 1 to the screens and
-features that answer it, with the honest gaps.
+The demo logins and passwords for a local setup are in `.env.example`. For a deployed copy, the seed script makes you pick your own passwords. Deploying to Render with Atlas is written up step by step in [docs/DEPLOY.md](docs/DEPLOY.md).
 
-## Deploy
-Render (app) + MongoDB Atlas (database), both free, same as Twin: `render.yaml` sets up the service, and
-**[docs/DEPLOY.md](docs/DEPLOY.md)** has every step, including putting the demo data in Atlas and the
-helpline. Health check: `/api/health`.
+Other commands:
 
-## Demo walkthrough
-After `npm run seed` and `npm run sample` (demo logins and passwords are in `.env.example`):
+```bash
+npm test                    # unit tests (no database or API key needed)
+npm run eval:intent         # intent-check test set against the real model
+npm run eval:scorer         # scorer test set against the real model
+```
 
-1. **Learner (B-104):** log in → Home shows today's check-in (do it) and the entry list. "Your progress" shows
-   traps caught on their own, one insight and the mood/sleep charts. No scores are ever shown to the learner.
-2. **Coach:** log in → Queue shows one new entry from B-104 (the friend who didn't reply). Open it: the entry
-   and the 5-section summary. Highlight "She must be angry with me.", pick "Guessing what others think", write the
-   notice line → **Save and generate question** (needs `GEMINI_API_KEY`).
-3. **Approve:** compare your notice line with the AI's reading, answer "Same meaning?", approve.
-4. **Learner:** open the entry → read the question → write the new version.
-5. **Coach:** Queue → "They rewrote it: what next?" → read how it moved → **Ask one more question** (round 2,
-   highlight a line in their new version) or **Finish and check the scores**. Up to 3 rounds per thought.
-6. **Scores:** the AI marks the first version and the final version → confirm or correct.
-7. **Coach:** Learners → B-104 → scores before your questions rising over the weeks, fewer rounds needed, mood alongside.
-8. **Safety:** as the learner, write an entry with a crisis phrase (e.g. "I don't want to be alive") → the Safety
-   screen; the coach sees only "Paused for safety". A new learner who signs up sees the Consent screen first.
+## What's where
 
-The sample entries, questions, rewrites and scores are hand-written (score reasons start with "Sample:"),
-not AI output. The "sleep → mood" link is sample output (`isSample: true`).
+- `src/routes/`: the API (auth, learner entries and check-ins, coach queue/review/question/scores, dashboards)
+- `src/ai/`: the Gemini client, the prompt loader, the four AI tasks and the leak check
+- `src/coaching/rounds.js`: the rules for up to three rounds per thought
+- `src/summary/`: the coach's summary (built from templates, no AI)
+- `src/safety/`: the keyword list and the safety check
+- `prompts/`: the four prompts, written by hand
+- `public/`: the pages (plain HTML, CSS and JavaScript)
+- `eval/`: the two test sets and their results
+- `docs/`: deploy guide and a point-by-point check against the brief
 
-## Intent-check test set (SPEC section 16)
-`eval/intent-check/cases.json` holds 22 hand-written cases: 10 good questions and 12 deliberately bad ones
-(3 give the answer, 3 comfort only, 4 drift off target, 2 point at a different trap than the coach chose).
-`npm run eval:intent` runs the real intent check (Prompt 2) on each and writes
-`eval/intent-check/REPORT-<model>.md`: bad questions caught, good questions wrongly flagged, and every case with the
-AI's reading next to the coach's notice line. It resumes where it stopped if the free-tier quota runs out
-(`-- --fresh` starts over).
+Stack: Node, Express, MongoDB with Mongoose, server sessions, and Google Gemini over REST, the same setup as my earlier Behavioural Twin project.
 
-Latest run (`gemini-3.5-flash-lite`): **12 of 12 bad questions caught; 1 of 10 good questions wrongly flagged**
-(G07: the AI read the question exactly as the coach meant it, but guessed the trap as "other").
+## The AI parts, and how I tested them
 
-## Before a real demo: the helpline
-The Safety screen shows a helpline **only** from `HELPLINE_NAME`, `HELPLINE_PHONE` (and optionally `HELPLINE_URL`)
-in `.env`. Fill them in from an official source page and record that page in `HELPLINE_SOURCE_URL`.
-Until then the screen tells the learner to call their local emergency number and says a helpline is not set up.
-You need a running MongoDB at `MONGODB_URI`. The default is `mongodb://127.0.0.1:27017/coaching`.
+There are four prompts, all in `/prompts`, loaded word for word: a question writer, an intent check, a scorer and a safety check. Two were changed after testing on the real model, both noted at the top of the file:
 
-## Layout
-- `src/models/`: all 13 collections from SPEC section 8
-- `src/constants/`: occupation lists (7a), trap list (7), enums
-- `src/routes/auth.js`: `POST /api/auth/login`, `/signup` (learners only), `/logout`, `GET /me`, `GET /meta/occupations`
-- `src/routes/entries.js`: `POST /api/entries`, `GET /api/entries/mine`, `GET /api/entries/:id`, `POST /api/entries/:id/rewrite` (learners only, own entries only)
-- `src/routes/coach.js`: `GET /api/coach/queue`, `/traps`, `/entries/:id`, `PUT /api/coach/entries/:id/review`, question routes, `POST|GET|PUT /api/coach/entries/:id/scores` (coaches only, own entries only)
-- `src/ai/gemini.js`: Gemini client (from Twin); `src/ai/prompts.js`: reads `/prompts/*.md` word for word; `src/ai/tasks.js`: the AI calls + reply checks; `src/ai/leakCheck.js`: warns if a question names a trap or copies 5+ words from the coach
-- `src/routes/progress.js`: learner Progress (`GET /api/progress`); `src/routes/dashboard.js`: coach learner dashboard (`GET /api/coach/learners`, `/:id`)
-- `scripts/sample-data.js`: `npm run sample`; `scripts/eval-intent-check.js`: `npm run eval:intent`
-- `public/static/chart.js`: small SVG line chart (hover tooltip + table view)
-- `src/routes/checkins.js`: `GET /api/checkins/today`, `POST /api/checkins`, `PUT /api/checkins/episodes/:id/reason` (learners only)
-- `src/processing/`: check-in pipeline (daily → episodes → weekly) and note themes; `src/summary/coachSummary.js`: the 5 sections
-- `src/safety/keywords.js`: **draft** crisis keyword list (needs owner review); `src/safety/check.js`: the check
-- `tests/safety.test.js`: `npm test`
-- `src/middleware/auth.js`: `requireRole('coach' | 'learner')`
-- `scripts/seed.js`: the only way to create a coach
-- `public/`: login and signup page, learner home with entry list, Write page, Reflect page, coach Queue, Review, Approve and Score check pages
-- `prompts/`: the 4 hand-written prompts (not used until Phase 4)
+- The intent check let an off-topic question through ("What else is going on in your life?") by reading the learner's thought into it. I added a rule to judge only what the question itself says.
+- The scorer took a point off learners whose worry was honestly true (for example "last time she did get angry about this"). It now credits a worry that is weighed fairly, with a plan, while still scoring "whatever" or "definitely" as 0.
+
+Results on the default model (`gemini-flash-lite-latest`):
+
+- **Intent check** (22 hand-written cases): caught 12 of 12 bad questions (ones that give the answer, only comfort, drift off topic, or point at the wrong trap) and wrongly flagged 1 of 10 good ones. See `eval/intent-check/`.
+- **Scorer** (12 drafts): 11 of 12 scored exactly as expected. The one disagreement is a judgment call explained in the report. See `eval/scorer/`.
+
+These sets are small and I wrote them myself, so they're a sanity check rather than proof.
+
+## What I'd do next
+
+The honest gaps are listed in [docs/REQUIREMENTS-CHECK.md](docs/REQUIREMENTS-CHECK.md). In short: the demo has one coach; the weeks of improvement come from sample data; the safety check is basic and the helpline has to be filled in from an official source before real use; and the test sets should be bigger and written by someone other than me. With more time I'd add coach assignment and vetting, real relationship discovery from check-in data, and compare progress across learners.

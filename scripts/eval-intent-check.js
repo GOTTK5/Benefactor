@@ -19,7 +19,7 @@ const { cases } = JSON.parse(fs.readFileSync(path.join(DIR, 'cases.json'), 'utf8
 const model = config.gemini.model;
 const resultsFile = path.join(DIR, 'results', `${model}.json`);
 const reportFile = path.join(DIR, `REPORT-${model}.md`);
-const PAUSE_MS = 4500; // stay under free-tier per-minute limits
+const PAUSE_MS = 7000; // stay under free-tier per-minute limits
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const plain = (key) => SYSTEM_TRAPS.find((t) => t.key === key)?.plainLabel || key;
 
