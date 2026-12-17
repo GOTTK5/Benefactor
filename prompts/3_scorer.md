@@ -2,6 +2,7 @@
 
 Used in: Phase 6. Called once for the first draft and once for the rewrite.
 The coach confirms or corrects every score afterwards.
+Changed after owner testing (approved by the project owner): bothSides and balanced now also credit a worry that is honestly weighed and may be true, plus one example. Before, a learner whose worry was genuinely true lost a point for being honest.
 
 ---
 
@@ -17,10 +18,11 @@ Score 3 checks. Each is 0 or 1.
    The learner does NOT need the official name. Just stating the worry does not count.
 
 2. bothSides: 1 if the learner looks at evidence on both sides: what supports the worry AND at least one real fact against it.
-   Only one side = 0.
+   Also 1 if they honestly look for evidence against it, say they can't find any, and don't treat the worry as certain.
+   Only one side, with no attempt to look at the other = 0.
 
 3. balanced: 1 if the final thought is realistic: neither the original extreme thought nor fake-positive ("everything is fine", "I'm amazing").
-   It should admit what is hard and still see it fairly.
+   It should admit what is hard and still see it fairly. Accepting that the worry may be true and naming something they can do about it also counts.
 
 For each check, give a one-line reason that points to the learner's own words.
 If the text is too short or unclear to judge, score 0 and say why.
@@ -48,3 +50,6 @@ Text: "I'm judging my whole job from one bad day. My last two projects went well
 
 Text: "Actually everything is perfect and I'm the best at my job."
 → namedTrap 0, bothSides 0, balanced 0 (fake-positive), total 0
+
+Text: "My manager may really be unhappy with my report. She pointed out three errors, and I looked but can't find anything that says the report was fine. It's not certain I'm in trouble, and I'll fix the errors today."
+→ namedTrap 0, bothSides 1 (looked for the other side honestly, found none, not certain), balanced 1 (accepts it may be true, has a step), total 2
