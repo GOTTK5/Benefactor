@@ -3,6 +3,7 @@
 // Sample check-ins, episodes and entries are Phase 8 and are NOT created here.
 require('dotenv').config({ quiet: true });
 const bcrypt = require('bcryptjs');
+const config = require('../src/config');
 const { connect, mongoose } = require('../src/db');
 const { User, Trap } = require('../src/models');
 const SYSTEM_TRAPS = require('../src/constants/traps');
@@ -15,6 +16,16 @@ const LEARNER = {
   email: process.env.SEED_LEARNER_EMAIL || 'b104@demo.local',
   password: process.env.SEED_LEARNER_PASSWORD || 'learner-demo-pass',
 };
+
+// The demo passwords are public (in .env.example). On any database that isn't on this machine
+// (e.g. MongoDB Atlas for a deployed demo), real passwords must be set.
+const DEMO_PASSWORDS = ['coach-demo-pass', 'learner-demo-pass'];
+const isLocalDb = /^mongodb:\/\/(127\.0\.0\.1|localhost)(:|\/)/.test(config.mongoUri);
+if (!isLocalDb && [COACH.password, LEARNER.password].some((p) => DEMO_PASSWORDS.includes(p) || p.length < 10)) {
+  console.error('Seed refused: this is not a local database, so set SEED_COACH_PASSWORD and SEED_LEARNER_PASSWORD');
+  console.error('to your own passwords (10+ characters, not the demo ones from .env.example).');
+  process.exit(1);
+}
 
 async function upsertUser(filter, fields, password, onInsertOnly = {}) {
   const passwordHash = await bcrypt.hash(password, 10);

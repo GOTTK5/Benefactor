@@ -5,6 +5,12 @@ const { createApp } = require('./app');
 async function main() {
   const conn = await connect();
   const app = createApp({ mongoClient: conn.getClient() });
+  if (!config.gemini.apiKey) {
+    console.warn('[config] GEMINI_API_KEY is not set: questions and scores cannot be made, and every new entry is paused for safety (fail safe).');
+  }
+  if (!config.helpline.name || !config.helpline.phone) {
+    console.warn('[config] HELPLINE_NAME / HELPLINE_PHONE are not set: the Safety screen shows only general advice. Fill them in from an official source.');
+  }
   app.listen(config.port, () => console.log(`Listening on http://localhost:${config.port}`));
 }
 

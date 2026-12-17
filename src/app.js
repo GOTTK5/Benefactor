@@ -33,6 +33,12 @@ function createApp({ mongoClient } = {}) {
   );
   app.use(loadUser);
 
+  // For Render's health check: is the server up and the database connected?
+  app.get('/api/health', (req, res) => {
+    const db = require('mongoose').connection.readyState === 1;
+    res.status(db ? 200 : 503).json({ ok: db, db: db ? 'connected' : 'not connected' });
+  });
+
   app.use('/api/auth', authRoutes);
   app.use('/api/entries', entryRoutes);
   app.use('/api/coach', coachRoutes);

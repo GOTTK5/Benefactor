@@ -1,0 +1,33 @@
+# One-click deploy on Render (https://render.com): free web service, same setup as the Twin project.
+# Render → New → Blueprint → pick this repository. Then fill in the values marked "sync: false"
+# in the Render dashboard (see docs/DEPLOY.md).
+services:
+  - type: web
+    name: coaching-without-a-conversation
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      # Safety screen helpline: fill in only from an official source page (SPEC section 14).
+      - key: HELPLINE_NAME
+        sync: false
+      - key: HELPLINE_PHONE
+        sync: false
+      - key: HELPLINE_URL
+        sync: false
+      - key: HELPLINE_SOURCE_URL
+        sync: false
