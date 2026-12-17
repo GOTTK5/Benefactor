@@ -23,13 +23,13 @@ function insight(checkIns) {
   };
   const sleep = split((c) => c.sleepHours >= 7, (c) => c.sleepHours);
   if (sleep && sleep.yes - sleep.no >= 0.5) {
-    return `On days after 7 or more hours of sleep, your mood was a little higher on average (${sleep.yes} vs ${sleep.no} out of 5). This is a pattern in your check-ins, not proof that one causes the other.`;
+    return `Your mood tends to be a little better after a good night's sleep: ${sleep.yes} out of 5 on average after 7 or more hours, and ${sleep.no} after less. It's a pattern in your own check-ins, not proof that one causes the other.`;
   }
   const move = split((c) => c.exercised, (c) => c.exercised);
   if (move && move.yes - move.no >= 0.5) {
-    return `On days you exercised, your mood was a little higher on average (${move.yes} vs ${move.no} out of 5). This is a pattern in your check-ins, not proof that one causes the other.`;
+    return `Your mood tends to be a little better on days you move your body: ${move.yes} out of 5 on average, and ${move.no} on other days. It's a pattern in your own check-ins, not proof that one causes the other.`;
   }
-  return 'Keep checking in. After a few more days, you may start to see a pattern here.';
+  return "Keep checking in each day. After a few more days, you may start to see what tends to lift your mood.";
 }
 
 router.get('/', async (req, res, next) => {

@@ -28,6 +28,10 @@ npm run sample              # demo data for B-104 (3 weeks, dated relative to to
 npm test                    # unit tests (no database or API key needed)
 ```
 
+## Does it answer the brief?
+**[docs/REQUIREMENTS-CHECK.md](docs/REQUIREMENTS-CHECK.md)** maps each question in Problem 1 to the screens and
+features that answer it, with the honest gaps.
+
 ## Deploy
 Render (app) + MongoDB Atlas (database), both free, same as Twin: `render.yaml` sets up the service, and
 **[docs/DEPLOY.md](docs/DEPLOY.md)** has every step, including putting the demo data in Atlas and the

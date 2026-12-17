@@ -1,6 +1,7 @@
 const LABELS = {
-  student: 'Student', working: 'Working', job_seeking: 'Job seeking', other: 'Other',
-  college: 'College', postgraduate: 'Postgraduate', fresher: 'Fresher', career_change: 'Career change',
+  student: 'Studying', working: 'Working', job_seeking: 'Looking for work', other: 'Something else',
+  college: 'College', postgraduate: 'Postgraduate', fresher: 'First job (fresher)', career_change: 'Changing career',
+  IT: 'IT', healthcare: 'Healthcare', education: 'Education', business: 'Business', government: 'Government',
 };
 const label = (v) => LABELS[v] || v;
 
@@ -37,13 +38,13 @@ const catSel = document.getElementById('occ-category');
 const detSel = document.getElementById('occ-detail');
 function fillDetails() {
   const details = occupations[catSel.value] || [];
-  detSel.innerHTML = details.map((d) => `<option value="${d}">${label(d)}</option>`).join('');
+  detSel.replaceChildren(...details.map((d) => { const o = document.createElement('option'); o.value = d; o.textContent = label(d); return o; }));
   document.getElementById('occ-detail-label').hidden = details.length === 0;
   detSel.required = details.length > 0;
 }
 fetch('/api/auth/meta/occupations').then((r) => r.json()).then((data) => {
   occupations = data;
-  catSel.innerHTML = Object.keys(data).map((c) => `<option value="${c}">${label(c)}</option>`).join('');
+  catSel.replaceChildren(...Object.keys(data).map((c) => { const o = document.createElement('option'); o.value = c; o.textContent = label(c); return o; }));
   fillDetails();
 });
 catSel.onchange = fillDetails;

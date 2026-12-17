@@ -3,34 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Queue</title>
+  <title>Queue · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h1>Queue</h1>
-  <p>Logged in as <strong id="who">…</strong></p>
-  <p id="learners"></p>
-
-  <section id="score-section" hidden>
-    <h2>Scores to check</h2>
-    <p class="muted">The learner has rewritten these. Check the AI's scores.</p>
-    <ul id="to-score" class="entries"></ul>
-  </section>
-
-  <h2>Waiting entries</h2>
+<header class="app-header" data-nav="coach" data-active="queue"></header>
+<main class="page">
+  <div class="page-head">
+    <div class="text">
+      <h1 id="greeting">Your queue</h1>
+      <p class="lead" id="lead">Here's what needs you today. Oldest first.</p>
+    </div>
+  </div>
   <p class="error" id="queue-error" role="alert"></p>
-  <p class="muted" id="waiting-empty" hidden>Nothing is waiting.</p>
-  <ul id="waiting" class="entries"></ul>
 
-  <section id="paused-section" hidden>
-    <h2>Paused for safety</h2>
-    <p class="muted">The safety check stopped coaching on these entries. You can't see their content.</p>
-    <ul id="paused" class="entries"></ul>
-  </section>
+  <div class="stats">
+    <div class="stat hl"><div class="num" id="n-waiting">–</div><div class="lbl">waiting for a question</div></div>
+    <div class="stat"><div class="num" id="n-score">–</div><div class="lbl">scores to check</div></div>
+    <div class="stat"><div class="num" id="n-oldest">–</div><div class="lbl">longest wait</div></div>
+    <div class="stat"><div class="num" id="n-paused">–</div><div class="lbl">paused for safety</div></div>
+  </div>
 
-  <button type="button" id="logout">Log out</button>
-  <script src="/static/home.js"></script>
-  <script src="/static/coach-common.js"></script>
-  <script src="/static/coach-queue.js"></script>
+  <div class="grid-main">
+    <div class="stack">
+      <section class="card">
+        <div class="card-title"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><div><h2 style="margin:0">Write a question</h2><span class="card-sub">Read the thought, choose what they should notice, and send one question.</span></div></div>
+        <ul id="waiting" class="entry-list" style="margin-top:12px"></ul>
+        <div id="waiting-empty" class="empty" hidden><img src="/static/img/calm.svg" alt=""><b>All caught up</b>No thoughts are waiting for a question right now.</div>
+      </section>
+
+      <section class="card" id="score-section">
+        <div class="card-title"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><div><h2 style="margin:0">Check scores</h2><span class="card-sub">The learner has rewritten their thought. Confirm or correct the AI's marks.</span></div></div>
+        <ul id="to-score" class="entry-list" style="margin-top:12px"></ul>
+        <div id="score-empty" class="empty" hidden><b>Nothing to check</b>Scores appear here after a learner rewrites a thought.</div>
+      </section>
+
+      <section class="card rose flat" id="paused-section" hidden>
+        <div class="card-title"><span class="icon" style="background:#fff;color:#be123c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg></span><div><h2 style="margin:0">Paused for safety</h2><span class="card-sub">The safety check stopped coaching on these and showed the learner where to get help. You don't see what they wrote, and there's nothing for you to do.</span></div></div>
+        <ul id="paused" class="entry-list" style="margin-top:12px"></ul>
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="card tinted">
+        <h2>How each thought works</h2>
+        <ol class="how" style="margin-top:12px">
+          <li><b>Read and highlight</b><span>Pick the line where the thinking goes off track.</span></li>
+          <li><b>Say what they should notice</b><span>Choose the trap and write it in your own words. Only you see this.</span></li>
+          <li><b>Check the AI's question</b><span>It turns your intent into an open question. You approve, edit or regenerate it.</span></li>
+          <li><b>Confirm the scores</b><span>After they rewrite, check how clearly they thought it through.</span></li>
+        </ol>
+      </section>
+      <section class="card" id="learners">
+        <div class="card-title"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg></span><h2 style="margin:0">Your learners</h2></div>
+        <p class="card-sub">See whether their thinking is improving over time.</p>
+        <ul id="learner-list" class="entry-list" style="margin-top:10px"></ul>
+      </section>
+    </aside>
+  </div>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/coach-queue.js"></script>
 </body>
 </html>

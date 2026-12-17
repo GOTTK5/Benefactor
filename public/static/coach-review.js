@@ -42,9 +42,25 @@ function setHighlight(text) {
   renderField('thoughtText');
   renderField('reasonsText');
   const box = document.getElementById('highlighted');
-  box.textContent = text || 'Nothing selected yet.';
-  box.classList.toggle('muted', !text);
-  document.getElementById('clear-highlight').hidden = !text;
+  box.textContent = text ? `“${text}”` : 'No line highlighted yet.';
+  box.classList.toggle('empty-hl', !text);
+  document.getElementById('clear-highlight').hidden = !text || !canEdit();
+  updateSteps();
+}
+
+// The step indicator follows what the coach has filled in.
+function updateSteps() {
+  const done = {
+    highlight: Boolean(highlighted),
+    trap: Boolean(document.getElementById('trap').value),
+    notice: Boolean(document.getElementById('notice').value.trim()),
+    generate: Boolean(entry && (entry.hasQuestion || entry.status !== 'waiting')),
+  };
+  let currentSet = false;
+  for (const li of document.querySelectorAll('#steps li')) {
+    const isDone = done[li.dataset.step];
+    li.className = isDone ? 'done' : !currentSet ? (currentSet = true, 'current') : '';
+  }
 }
 
 // The part of the current selection that lies inside one field's text ('' if none).
@@ -90,7 +106,10 @@ function clickSentence(e) {
 
 function showTrapDefinition() {
   const t = traps.find((x) => x.key === document.getElementById('trap').value);
-  document.getElementById('trap-definition').textContent = t ? t.definition : '';
+  document.getElementById('trap-definition').textContent = t
+    ? `${t.definition}.`
+    : 'Pick the pattern you see in the highlighted line.';
+  updateSteps();
 }
 
 async function load() {
@@ -100,18 +119,20 @@ async function load() {
   traps = await trapRes.json();
 
   document.getElementById('alias').textContent = entry.learnerAlias;
-  document.title = `Review ${entry.learnerAlias}`;
+  for (const n of document.querySelectorAll('.alias-copy')) n.textContent = entry.learnerAlias;
+  document.title = `Review ${entry.learnerAlias} · Benefactor`;
   if (entry.pausedForSafety) {
     document.getElementById('paused').hidden = false;
+    document.getElementById('entry-meta').textContent = 'This thought was paused by the safety check.';
     return;
   }
   for (const [key, text] of Object.entries(entry.summary.sections)) {
     const dd = document.getElementById(`s-${key}`);
     if (dd) dd.textContent = text;
   }
-  document.getElementById('s-generated').textContent = `Summary as of ${new Date(entry.summary.generatedAt).toLocaleString()}`;
+  document.getElementById('s-generated').textContent = `As of ${new Date(entry.summary.generatedAt).toLocaleString()}, when they wrote this.`;
   document.getElementById('entry-meta').textContent =
-    `${SCENARIO_LABELS[entry.scenarioType] || entry.scenarioType} · waiting ${waitingTime(entry.createdAt)}`;
+    `About ${(SCENARIO_LABELS[entry.scenarioType] || entry.scenarioType).toLowerCase()} · waiting ${waitingTime(entry.createdAt)}. Find the line where the thinking goes off track, then tell the AI what you want them to notice.`;
 
   const select = document.getElementById('trap');
   for (const t of traps) {
@@ -127,18 +148,20 @@ async function load() {
     document.getElementById('note').value = entry.review.privateNote || '';
   }
   setHighlight(entry.review ? entry.review.highlightedText : '');
-  if (entry.hasQuestion) {
+  if (entry.hasQuestion && entry.status === 'waiting') {
     document.getElementById('open-question').hidden = false;
     document.getElementById('open-question-link').href = `/coach/approve/${entryId}`;
-    document.getElementById('generate').textContent = 'Save and regenerate question';
+    document.getElementById('generate').textContent = '4. Write a new question';
   }
   showTrapDefinition();
 
   if (entry.status !== 'waiting') {
     for (const c of document.getElementById('review-form').elements) c.disabled = true;
-    document.getElementById('save-ok').textContent = 'The question for this entry has been sent. The review can no longer change.';
+    document.getElementById('sent-banner').hidden = false;
+    document.getElementById('sent-link').href = `/coach/approve/${entryId}`;
   }
   document.getElementById('review').hidden = false;
+  updateSteps();
 }
 
 document.addEventListener('mouseup', captureSelection);
@@ -150,6 +173,7 @@ document.addEventListener('selectionchange', () => { clearTimeout(selTimer); sel
 document.addEventListener('click', clickSentence);
 document.getElementById('clear-highlight').onclick = () => setHighlight('');
 document.getElementById('trap').onchange = showTrapDefinition;
+document.getElementById('notice').addEventListener('input', updateSteps);
 
 document.getElementById('review-form').onsubmit = async (e) => {
   e.preventDefault();
@@ -169,7 +193,7 @@ document.getElementById('review-form').onsubmit = async (e) => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Could not save the review');
-    ok.textContent = 'Review saved.';
+    ok.textContent = generate ? '' : 'Saved. You can come back to it from the queue.';
     if (generate) {
       document.getElementById('generating').hidden = false;
       const gen = await fetch(`/api/coach/entries/${entryId}/question`, { method: 'POST' });

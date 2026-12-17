@@ -3,29 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Getting help</title>
+  <title>Get help now · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h1>Let's pause here</h1>
-  <p>Something you wrote suggests you might need more support than this app can give.
-     This app is for everyday stress. It is not a crisis service. Coaching on this entry has stopped,
-     and your coach will not see what you wrote.</p>
-
-  <section class="banner">
-    <p><strong>If you are in danger right now, or thinking about hurting yourself or someone else,
-       please call your local emergency number.</strong></p>
-    <div id="helpline" hidden>
-      <p>You can also talk to someone now:</p>
-      <p class="helpline"><strong id="hl-name"></strong><br><a id="hl-phone"></a></p>
-      <p id="hl-link-row" hidden><a id="hl-link" target="_blank" rel="noopener">Website</a></p>
+<header class="app-header" data-nav="learner" data-active="help"></header>
+<main class="page narrow">
+  <div class="page-head">
+    <div class="text">
+      <h1>You don't have to handle this alone</h1>
+      <p class="lead">Something you wrote suggests you might need more support than this app can give. We've paused coaching on it, and your coach won't see what you wrote.</p>
     </div>
-    <p id="helpline-missing" class="warn" hidden>A helpline number has not been set up in this app yet.
-       Please call your local emergency number, or contact a trusted person or doctor.</p>
+    <img src="/static/img/care.svg" alt="">
+  </div>
+
+  <section class="card rose">
+    <h2>If you're in danger right now</h2>
+    <p>If you are thinking about hurting yourself or someone else, or you're not safe where you are, <b>call your local emergency number now.</b></p>
+
+    <div id="helpline" class="helpline-box" hidden>
+      <p class="muted small" style="margin:0 0 4px">Talk to someone now, free and confidential:</p>
+      <p style="margin:0"><b id="hl-name"></b></p>
+      <a id="hl-phone" class="phone"></a>
+      <p id="hl-link-row" class="small" style="margin:6px 0 0" hidden><a id="hl-link" target="_blank" rel="noopener">Visit their website</a></p>
+    </div>
+    <p id="helpline-missing" class="helpline-box small" hidden>A helpline number hasn't been added to this app yet. Please call your local emergency number, or reach out to a doctor or someone you trust.</p>
   </section>
 
-  <p>Talking to someone you trust (a friend, a family member, a doctor) can also help.</p>
-  <p><a href="/learner">Back to home</a></p>
-  <script src="/static/learner-safety.js"></script>
+  <section class="card">
+    <h2>Other things that can help</h2>
+    <ul style="padding-left:18px;margin:0">
+      <li>Tell someone you trust how you're feeling: a friend, a family member, a teacher or a doctor.</li>
+      <li>If you can, don't stay alone right now.</li>
+      <li>This app is for everyday stress. It isn't a crisis service, and your coach can't reply to you directly.</li>
+    </ul>
+    <div class="actions"><a class="btn btn-secondary" href="/learner">Back to home</a></div>
+  </section>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/learner-safety.js"></script>
 </body>
 </html>

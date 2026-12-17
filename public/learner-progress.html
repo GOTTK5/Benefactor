@@ -3,37 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your progress</title>
+  <title>Your progress · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="wide">
-  <p><a href="/learner">← Home</a></p>
-  <h1>Your progress</h1>
+<body>
+<header class="app-header" data-nav="learner" data-active="progress"></header>
+<main class="page">
+  <div class="page-head">
+    <div class="text">
+      <h1 id="caught-headline">Your progress</h1>
+      <p class="lead" id="caught-sub">The goal is to spot thinking traps on your own, before anyone asks. Here's how that's going.</p>
+    </div>
+    <img src="/static/img/growth.svg" alt="">
+  </div>
   <p class="error" id="load-error" role="alert"></p>
 
-  <section class="card highlight-card" id="caught-card">
-    <h2 id="caught-headline"></h2>
-    <p class="muted" id="caught-sub"></p>
-    <ul id="caught-list"></ul>
-  </section>
+  <div class="stats">
+    <div class="stat hl"><div class="num" id="stat-week">–</div><div class="lbl">traps you caught on your own this week</div></div>
+    <div class="stat"><div class="num" id="stat-total">–</div><div class="lbl">caught on your own in total</div></div>
+    <div class="stat"><div class="num" id="stat-thoughts">–</div><div class="lbl">thoughts you've worked through</div></div>
+    <div class="stat"><div class="num" id="stat-checkins">–</div><div class="lbl">check-ins in the last 3 weeks</div></div>
+  </div>
 
-  <section class="card">
-    <h2>Something we noticed</h2>
-    <p id="insight"></p>
-  </section>
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-title"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><h2 style="margin:0">Traps you caught on your own</h2></div>
+      <p class="card-sub">Times you noticed a thinking trap in your first version, before your coach asked anything.</p>
+      <ul id="caught-list" class="entry-list"></ul>
+      <div id="caught-empty" class="empty" hidden><b>None yet, and that's normal</b>Next time you write a thought, ask yourself: "Is this a fact, or is it how it feels?"</div>
+    </section>
+    <section class="card indigo">
+      <div class="card-title"><span class="icon" style="background:#fff;color:#4f46e5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2 style="margin:0">Something we noticed</h2></div>
+      <p id="insight" style="font-size:1.02rem;margin-top:10px"></p>
+      <p class="note small">Based on your own check-ins. Keep checking in daily to make this more useful.</p>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Mood, last 3 weeks</h2>
-    <p class="muted">1 = very low, 5 = very good. Gaps are days without a check-in.</p>
-    <div id="mood-chart"></div>
-  </section>
-  <section class="card">
-    <h2>Sleep, last 3 weeks</h2>
-    <p class="muted">Hours of sleep.</p>
-    <div id="sleep-chart"></div>
-  </section>
-
-  <script src="/static/chart.js"></script>
-  <script src="/static/learner-progress.js"></script>
+  <div class="grid-2" style="margin-top:18px">
+    <section class="card">
+      <h2>Your mood</h2>
+      <p class="card-sub">Last 3 weeks · 1 = very low, 5 = very good · gaps are days without a check-in</p>
+      <div id="mood-chart"></div>
+    </section>
+    <section class="card">
+      <h2>Your sleep</h2>
+      <p class="card-sub">Last 3 weeks · hours per night</p>
+      <div id="sleep-chart"></div>
+    </section>
+  </div>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/chart.js"></script>
+<script src="/static/learner-progress.js"></script>
 </body>
 </html>

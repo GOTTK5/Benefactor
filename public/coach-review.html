@@ -3,72 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Review entry</title>
+  <title>Review · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="wide">
-  <p><a href="/coach">← Queue</a></p>
-  <h1>Review <span id="alias">…</span></h1>
-  <p class="muted" id="entry-meta"></p>
+<body>
+<header class="app-header" data-nav="coach" data-active="queue"></header>
+<main class="page">
+  <a class="back" href="/coach">‹ Back to queue</a>
+  <div class="page-head">
+    <div class="text">
+      <h1>Review <span id="alias">…</span>'s thought</h1>
+      <p class="lead" id="entry-meta">Find the line where the thinking goes off track, then tell the AI what you want them to notice.</p>
+    </div>
+    <img src="/static/img/review.svg" alt="">
+  </div>
   <p class="error" id="load-error" role="alert"></p>
 
-  <section id="paused" hidden>
-    <p><strong>Paused for safety.</strong> The safety check stopped coaching on this entry. You can't see its content.</p>
+  <section id="paused" class="banner rose" hidden>
+    <img src="/static/img/care.svg" alt="">
+    <div class="text"><h2>Paused for safety</h2><p class="muted" style="margin:0">The safety check stopped coaching on this thought and showed the learner where to get help. Its content is hidden from you, and there's nothing you need to do.</p></div>
   </section>
 
   <div id="review" hidden>
-    <section>
-      <h2>Entry</h2>
-      <p class="muted"><strong>Click a sentence</strong> to highlight it, or select part of one with the mouse. The learner never sees what you write on this page.</p>
-      <div class="entry-text">
-        <h3>Thought</h3>
-        <p data-field="thoughtText" id="thoughtText"></p>
-        <h3>Reasons</h3>
-        <p data-field="reasonsText" id="reasonsText"></p>
-      </div>
-    </section>
+    <ol class="steps" id="steps">
+      <li data-step="highlight">Highlight a line</li>
+      <li data-step="trap">Choose the trap</li>
+      <li data-step="notice">Say what they should notice</li>
+      <li data-step="generate">Generate the question</li>
+    </ol>
 
-    <section class="summary">
-      <h2>Summary</h2>
-      <dl>
-        <dt>Why now</dt><dd id="s-whyNow"></dd>
-        <dt>This week vs last week</dt><dd id="s-weekCompare"></dd>
-        <dt>Link found</dt><dd id="s-linkFound"></dd>
-        <dt>Profile</dt><dd id="s-profile"></dd>
-        <dt>Coaching history</dt><dd id="s-coachingHistory"></dd>
-      </dl>
-      <p class="muted small-left" id="s-generated"></p>
-    </section>
+    <div id="sent-banner" class="banner indigo" hidden>
+      <div class="text"><h2>Question already sent</h2><p class="muted" style="margin:0">This review is locked now. You can still look at what was sent.</p></div>
+      <a class="btn btn-secondary" id="sent-link" href="#">See the question</a>
+    </div>
 
-    <form id="review-form">
-      <div>
-        <strong>Highlighted line</strong>
-        <p id="highlighted" class="highlighted muted">Nothing selected yet.</p>
-        <button type="button" id="clear-highlight" hidden>Clear</button>
+    <div class="grid-main">
+      <div class="stack">
+        <section class="card">
+          <h2>1. Highlight the line to work on</h2>
+          <p class="card-sub"><b>Click a sentence</b> to highlight it, or select part of one with your mouse.</p>
+          <div class="entry-text" style="margin-top:10px">
+            <h3>Thought</h3>
+            <p data-field="thoughtText" id="thoughtText"></p>
+            <h3>Why they think it</h3>
+            <p data-field="reasonsText" id="reasonsText"></p>
+          </div>
+          <div style="margin-top:12px">
+            <p id="highlighted" class="highlighted empty-hl">No line highlighted yet.</p>
+            <button type="button" id="clear-highlight" class="link-button" hidden>Clear highlight</button>
+          </div>
+        </section>
+
+        <form id="review-form" class="card">
+          <label class="field">
+            <span class="label">2. Which thinking trap is it?</span>
+            <select name="trapKey" id="trap" required><option value="">Choose a trap…</option></select>
+            <span class="hint" id="trap-definition">Pick the pattern you see in the highlighted line.</span>
+          </label>
+          <label class="field">
+            <span class="label">3. What do you want them to notice?</span>
+            <textarea name="intendedNotice" id="notice" rows="2" maxlength="300" required placeholder="e.g. they're guessing her feelings; there could be other reasons she hasn't replied" style="min-height:64px"></textarea>
+            <span class="hint">One plain sentence. 🔒 Only you see this: the AI turns it into a question and must never copy your words.</span>
+          </label>
+          <label class="field">
+            <span class="label">Private note <span class="muted" style="font-weight:400">(optional)</span></span>
+            <textarea name="privateNote" id="note" rows="2" maxlength="1000" placeholder="Anything else the AI should keep in mind"></textarea>
+            <span class="hint">🔒 Only you see this too.</span>
+          </label>
+          <div class="actions">
+            <button type="submit" name="action" value="generate" id="generate" class="btn btn-primary btn-lg">4. Generate the question</button>
+            <button type="submit" name="action" value="save" class="btn btn-ghost">Save for later</button>
+          </div>
+          <p class="loading" id="generating" hidden><span class="spinner"></span> Writing the question and checking it… this takes a few seconds.</p>
+          <p id="open-question" hidden><a href="#" id="open-question-link" class="btn btn-secondary btn-sm">Open the drafted question ›</a></p>
+          <p class="error" id="save-error" role="alert"></p>
+          <p class="ok" id="save-ok" role="status"></p>
+        </form>
       </div>
-      <label>Thinking trap
-        <select name="trapKey" id="trap" required><option value="">Choose one</option></select>
-      </label>
-      <p class="muted" id="trap-definition"></p>
-      <label>I want the learner to notice:
-        <input name="intendedNotice" id="notice" maxlength="300" required
-               placeholder="e.g. one test result doesn't decide every future test">
-      </label>
-      <label>Private note (optional, only you see it)
-        <textarea name="privateNote" id="note" rows="3" maxlength="1000"></textarea>
-      </label>
-      <div class="row">
-        <button type="submit" name="action" value="save">Save review</button>
-        <button type="submit" name="action" value="generate" id="generate">Save and generate question</button>
-      </div>
-      <p class="muted" id="generating" hidden>Writing the question and checking it… this can take a few seconds.</p>
-      <p id="open-question" hidden><a href="#" id="open-question-link">Open the drafted question →</a></p>
-      <p class="error" id="save-error" role="alert"></p>
-      <p class="ok" id="save-ok" role="status"></p>
-    </form>
+
+      <aside class="card">
+        <h2>What's going on for <span class="alias-copy"></span></h2>
+        <p class="card-sub">Context to help you pitch the question. No name or contact details, and their notes are summarised, never quoted.</p>
+        <ul class="summary-list" style="margin-top:12px">
+          <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Why now</b><p id="s-whyNow"></p></div></li>
+          <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg></span><div><b>This week vs last</b><p id="s-weekCompare"></p></div></li>
+          <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><div><b>Link found</b><p id="s-linkFound"></p></div></li>
+          <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><div><b>Profile</b><p id="s-profile"></p></div></li>
+          <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/></svg></span><div><b>Coaching so far</b><p id="s-coachingHistory"></p></div></li>
+        </ul>
+        <p class="note small" id="s-generated" style="margin-top:8px"></p>
+      </aside>
+    </div>
   </div>
-
-  <script src="/static/coach-common.js"></script>
-  <script src="/static/coach-review.js"></script>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/coach-review.js"></script>
 </body>
 </html>

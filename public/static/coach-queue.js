@@ -1,45 +1,83 @@
-function waitingItem(e) {
-  const li = el('li');
-  const link = el('a', `${e.learnerAlias} · ${SCENARIO_LABELS[e.scenarioType] || e.scenarioType}`);
-  link.href = `/coach/review/${e.id}`;
-  const state = e.questionDrafted ? ' · question drafted' : e.reviewed ? ' · review saved' : '';
-  const meta = el('div', `Waiting ${waitingTime(e.createdAt)}${state}`, 'muted');
-  li.append(link, meta);
-  return li;
+function greet() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }
-
-function scoreItem(e) {
-  const li = el('li');
-  const link = el('a', `${e.learnerAlias} · ${SCENARIO_LABELS[e.scenarioType] || e.scenarioType}`);
-  link.href = `/coach/score/${e.id}`;
-  li.append(link, el('div', 'Rewritten · scores to check', 'muted'));
-  return li;
-}
-
-function pausedItem(e) {
-  return el('li', `${e.learnerAlias} · Paused for safety · ${waitingTime(e.createdAt)} ago`);
-}
-
-fetch('/api/coach/learners').then((r) => r.json()).then((ls) => {
-  const p = document.getElementById('learners');
-  if (!ls.length) return;
-  p.append(document.createTextNode('Learner dashboard: '));
-  ls.forEach((l, i) => {
-    if (i) p.append(document.createTextNode(', '));
-    const a = el('a', l.alias);
-    a.href = `/coach/learner/${l.id}`;
-    p.append(a);
-  });
+document.addEventListener('user-ready', (e) => {
+  document.getElementById('greeting').textContent = `${greet()}, ${e.detail.alias}`;
 });
 
-fetch('/api/coach/queue')
-  .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Could not load the queue'))))
-  .then(({ toScore, waiting, paused }) => {
-    document.getElementById('score-section').hidden = toScore.length === 0;
-    document.getElementById('to-score').append(...toScore.map(scoreItem));
-    document.getElementById('waiting-empty').hidden = waiting.length > 0;
-    document.getElementById('waiting').append(...waiting.map(waitingItem));
-    document.getElementById('paused-section').hidden = paused.length === 0;
-    document.getElementById('paused').append(...paused.map(pausedItem));
-  })
-  .catch((err) => { document.getElementById('queue-error').textContent = err.message; });
+function item({ href, title, meta, pill, pillClass, cta }) {
+  const li = el('li');
+  const a = el(href ? 'a' : 'div', null, 'entry-item');
+  if (href) a.href = href;
+  const main = el('div', null, 'main');
+  main.append(el('div', title, 'title'));
+  main.append(meta);
+  a.append(el('span', avatarText(title), 'avatar'), main);
+  if (pill) a.append(el('span', pill, `pill ${pillClass}`));
+  if (cta) a.append(el('span', cta, 'btn btn-secondary btn-sm'));
+  li.append(a);
+  return li;
+}
+
+function metaLine(e, extra) {
+  const m = el('div', null, 'meta');
+  m.append(scenarioTag(e.scenarioType), document.createTextNode(` · ${extra}`));
+  return m;
+}
+
+api('GET', '/api/coach/queue').then(({ toScore, waiting, paused }) => {
+  document.getElementById('n-waiting').textContent = waiting.length;
+  document.getElementById('n-score').textContent = toScore.length;
+  document.getElementById('n-paused').textContent = paused.length;
+  document.getElementById('n-oldest').textContent = waiting.length ? waitingTime(waiting[0].createdAt) : '—';
+  const todo = waiting.length + toScore.length;
+  document.getElementById('lead').textContent = todo
+    ? `${todo} thing${todo === 1 ? '' : 's'} need${todo === 1 ? 's' : ''} you today. Start with the oldest.`
+    : "You're all caught up. Nothing needs you right now.";
+
+  document.getElementById('waiting-empty').hidden = waiting.length > 0;
+  document.getElementById('waiting').replaceChildren(...waiting.map((e) => item({
+    href: e.questionDrafted ? `/coach/approve/${e.id}` : `/coach/review/${e.id}`,
+    title: e.learnerAlias,
+    meta: metaLine(e, `waiting ${waitingTime(e.createdAt)}`),
+    pill: e.questionDrafted ? 'Question drafted' : e.reviewed ? 'Review saved' : 'New',
+    pillClass: e.questionDrafted ? 'pill-info' : e.reviewed ? 'pill-wait' : 'pill-turn',
+    cta: e.questionDrafted ? 'Check question' : 'Review',
+  })));
+
+  document.getElementById('score-empty').hidden = toScore.length > 0;
+  document.getElementById('to-score').replaceChildren(...toScore.map((e) => item({
+    href: `/coach/score/${e.id}`, title: e.learnerAlias, meta: metaLine(e, `written ${niceDate(e.createdAt)}`),
+    pill: 'Rewritten', pillClass: 'pill-info', cta: 'Check scores',
+  })));
+
+  document.getElementById('paused-section').hidden = paused.length === 0;
+  document.getElementById('paused').replaceChildren(...paused.map((e) => {
+    const m = el('div', `Paused ${waitingTime(e.createdAt)} ago`, 'meta');
+    return item({ title: e.learnerAlias, meta: m, pill: 'Paused for safety', pillClass: 'pill-paused' });
+  }));
+}).catch((err) => { document.getElementById('queue-error').textContent = err.message; });
+
+api('GET', '/api/coach/learners').then((ls) => {
+  const list = document.getElementById('learner-list');
+  if (!ls.length) { list.replaceWith(el('p', 'No learners yet.', 'muted small')); return; }
+  const SHOW = 5;
+  const render = (all) => list.replaceChildren(...(all ? ls : ls.slice(0, SHOW)).map((l) => {
+    const li = el('li');
+    const a = el('a', null, 'entry-item');
+    a.style.padding = '9px 12px';
+    a.href = `/coach/learner/${l.id}`;
+    a.append(el('span', avatarText(l.alias), 'avatar'), el('span', l.alias, 'main title'), el('span', 'Progress ›', 'small muted'));
+    li.append(a);
+    return li;
+  }));
+  render(false);
+  if (ls.length > SHOW) {
+    const more = el('button', `Show all ${ls.length} learners`, 'link-button');
+    more.type = 'button';
+    more.style.marginTop = '10px';
+    more.onclick = () => { render(true); more.remove(); };
+    list.after(more);
+  }
+}).catch(() => {});

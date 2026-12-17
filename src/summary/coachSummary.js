@@ -9,20 +9,33 @@ const REASON_LABELS = {
   study: 'study', work: 'work', relationship: 'a relationship', money: 'money', health: 'health',
   other: 'something else', prefer_not_to_say: null,
 };
-const OCCUPATION_LABELS = {
-  student: 'student', working: 'working', job_seeking: 'job seeking', other: 'other',
-  college: 'college', postgraduate: 'postgraduate', fresher: 'fresher', career_change: 'career change',
+// "22, a college student." Fixed lists only (SPEC 7a), so nothing here can identify anyone.
+const OCCUPATION_PHRASES = {
+  'student/college': 'a college student', 'student/postgraduate': 'a postgraduate student',
+  'job_seeking/fresher': 'looking for their first job', 'job_seeking/career_change': 'changing careers',
 };
-const occ = (v) => OCCUPATION_LABELS[v] || v;
-const pct = (n) => (n == null ? null : `${n > 0 ? 'up' : n < 0 ? 'down' : 'no change,'} ${Math.abs(Math.round(n))}%`);
+const TOPIC_PHRASES = { study: 'studying', work: 'work', relationship: 'a relationship', money: 'money', other: 'something else' };
+const pct = (n) => (n == null ? null : n === 0 ? 'same as last week' : `${n > 0 ? 'up' : 'down'} ${Math.abs(Math.round(n))}% on last week`);
+
+function occupationPhrase(occupation) {
+  if (!occupation?.category) return null;
+  const key = `${occupation.category}/${occupation.detail}`;
+  if (OCCUPATION_PHRASES[key]) return OCCUPATION_PHRASES[key];
+  if (occupation.category === 'working') return occupation.detail && occupation.detail !== 'other' ? `working in ${occupation.detail}` : 'working';
+  if (occupation.category === 'student') return 'a student';
+  if (occupation.category === 'job_seeking') return 'looking for work';
+  return null;
+}
 
 function whyNow({ episode, entryDate }) {
-  if (!episode) return 'No low-mood streak around this entry. The learner wrote it on their own.';
+  if (!episode) return 'No recent dip in mood. They chose to write this on their own.';
   const ongoing = episode.status === 'open' || episode.endDate >= entryDate;
   const reason = episode.userReason ? REASON_LABELS[episode.userReason] : undefined;
   const reasonText =
-    reason === undefined ? 'They have not said why.' : reason === null ? 'They chose not to say why.' : `They said it is mostly about ${reason}.`;
-  return `${ongoing ? 'In' : 'Just after'} a low-mood streak: ${episode.days} days in a row (from ${shortDate(episode.startDate)}). ${reasonText}`;
+    reason === undefined ? "They haven't said why." : reason === null ? 'They chose not to say why.' : `They say it's mostly about ${reason}.`;
+  return ongoing
+    ? `Mood has been low ${episode.days} days in a row (since ${shortDate(episode.startDate)}). ${reasonText}`
+    : `Written just after a low-mood stretch of ${episode.days} days (from ${shortDate(episode.startDate)}). ${reasonText}`;
 }
 
 function weekCompare({ week, prevWeek }) {
@@ -30,39 +43,38 @@ function weekCompare({ week, prevWeek }) {
   const parts = [];
   if (week.avgMood != null) {
     const ch = pct(week.changeVsLastWeek?.moodPct);
-    parts.push(`mood ${week.avgMood}/5${ch ? ` (${ch} vs last week)` : ''}`);
+    parts.push(`Mood ${week.avgMood}/5${ch ? `, ${ch}` : ''}.`);
   }
   if (week.avgSleep != null) {
     const ch = pct(week.changeVsLastWeek?.sleepPct);
-    parts.push(`sleep ${week.avgSleep} h${ch ? ` (${ch})` : ''}`);
+    parts.push(`Sleep ${week.avgSleep} h a night${ch ? `, ${ch}` : ''}.`);
   }
-  parts.push(`exercise on ${week.exerciseDays} of ${week.daysLogged} days${prevWeek?.daysLogged ? ` (last week ${prevWeek.exerciseDays} of ${prevWeek.daysLogged})` : ''}`);
-  let text = `This week (${week.daysLogged} check-ins): ${parts.join(', ')}.`;
-  if (!prevWeek?.daysLogged) text += ' No check-ins last week to compare.';
+  parts.push(`Exercised ${week.exerciseDays} of ${week.daysLogged} days${prevWeek?.daysLogged ? ` (last week ${prevWeek.exerciseDays} of ${prevWeek.daysLogged})` : ''}.`);
+  if (!prevWeek?.daysLogged) parts.push('No check-ins last week to compare with.');
   const themes = (week.noteThemes || []).slice(0, 3);
-  if (themes.length) text += ` Notes mention ${themes.map((t) => `${t.theme} ${t.count}×`).join(', ')}.`;
-  return text;
+  if (themes.length) parts.push(`Their notes mention ${themes.map((t) => `${t.theme} (${t.count}×)`).join(', ')}.`);
+  return parts.join(' ');
 }
 
 function linkFound({ relationship }) {
-  if (!relationship) return 'No link found yet.';
-  const sample = relationship.isSample ? ' Sample data, for the demo.' : '';
-  return `${relationship.pair} (${relationship.confidence} confidence, ${relationship.daysOfData} days of data).${sample}`;
+  if (!relationship) return 'No clear link in their data yet.';
+  const sample = relationship.isSample ? ' (Sample data for the demo.)' : '';
+  return `${relationship.pair}: in their check-ins these tend to move together. ${relationship.confidence[0].toUpperCase()}${relationship.confidence.slice(1)} confidence, from ${relationship.daysOfData} days of data.${sample}`;
 }
 
 function profile({ age, occupation, scenarioType }) {
-  const job = occupation?.category ? `${occ(occupation.category)}${occupation.detail ? ` / ${occ(occupation.detail)}` : ''}` : 'occupation not given';
-  return `Age ${age ?? 'not given'} · ${job} · this entry is about ${scenarioType}.`;
+  const who = [age != null ? `${age}` : null, occupationPhrase(occupation)].filter(Boolean).join(', ');
+  return `${who ? `${who[0].toUpperCase()}${who.slice(1)}. ` : ''}This thought is about ${TOPIC_PHRASES[scenarioType] || scenarioType}.`;
 }
 
 // history: { tagged: [{ trapLabel, count, lastDate }], caughtAlone: { caught, of } | null }
 function coachingHistory({ history }) {
-  if (!history.tagged.length) return 'No earlier coaching. This is the first entry you are reviewing for this learner.';
-  const list = history.tagged.map((t) => `${t.trapLabel} ×${t.count} (last ${shortDate(t.lastDate)})`).join('; ');
+  if (!history.tagged.length) return "This is the first thought you're reviewing for them.";
+  const list = history.tagged.map((t) => `${t.trapLabel} (${t.count}×, last ${shortDate(t.lastDate)})`).join('; ');
   const since = history.caughtAlone && history.caughtAlone.of
-    ? ` Since then, they noticed their own thinking pattern in ${history.caughtAlone.caught} of ${history.caughtAlone.of} first drafts (scores you confirmed).`
-    : ' No confirmed first-draft scores since then yet.';
-  return `Traps you tagged before: ${list}.${since}`;
+    ? ` Since you started, they spotted their own pattern in ${history.caughtAlone.caught} of ${history.caughtAlone.of} first versions.`
+    : ' No confirmed scores since then yet.';
+  return `You've tagged: ${list}.${since}`;
 }
 
 // Pure: takes only the fields it needs, so nothing else (name, email, notes…) can end up in it.

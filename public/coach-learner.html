@@ -3,46 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learner dashboard</title>
+  <title>Learner progress · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="wide">
-  <p><a href="/coach">← Queue</a></p>
-  <h1>Learner dashboard: <span id="alias">…</span></h1>
+<body>
+<header class="app-header" data-nav="coach" data-active="learners"></header>
+<main class="page">
+  <a class="back" href="/coach">‹ Back to queue</a>
+  <div class="page-head">
+    <div class="text">
+      <h1>Is <span id="alias">…</span>'s thinking getting clearer?</h1>
+      <p class="lead" id="headline">Looking at their first versions, written before any coaching, week by week.</p>
+    </div>
+    <img src="/static/img/growth.svg" alt="">
+  </div>
   <p class="error" id="load-error" role="alert"></p>
 
   <div id="dash" hidden>
-    <section class="card">
-      <h2>First-draft score by week</h2>
-      <p class="muted">The main measure: how clearly they think before any coaching (0–3, scores you confirmed). The rewrite is shown for comparison.</p>
-      <div id="score-chart"></div>
-    </section>
+    <div class="stats">
+      <div class="stat hl"><div class="num" id="st-latest">–</div><div class="lbl">first-version score, latest week (out of 3)</div></div>
+      <div class="stat"><div class="num" id="st-change">–</div><div class="lbl">change since their first week</div></div>
+      <div class="stat"><div class="num" id="st-caught">–</div><div class="lbl">traps caught on their own</div></div>
+      <div class="stat"><div class="num" id="st-coached">–</div><div class="lbl">thoughts coached and scored</div></div>
+    </div>
 
     <section class="card">
-      <h2>Mood by week</h2>
-      <p class="muted">Shown alongside, not as a measure of progress.</p>
-      <div id="mood-chart"></div>
+      <h2>First version vs rewrite, by week</h2>
+      <p class="card-sub">The <b>first version</b> is the main measure: how clearly they think before you ask anything. The rewrite shows what one question can do. Average of scores you confirmed, out of 3.</p>
+      <div id="score-chart" style="margin-top:10px"></div>
     </section>
 
-    <section class="card">
-      <h2>By scenario type</h2>
-      <table class="data-table" id="scenario-table"></table>
-    </section>
+    <div class="grid-2" style="margin-top:18px">
+      <section class="card">
+        <h2>Mood, alongside</h2>
+        <p class="card-sub">Weekly average from check-ins. For context only: mood isn't a measure of thinking.</p>
+        <div id="mood-chart"></div>
+      </section>
+      <section class="card">
+        <h2>Traps that keep coming up</h2>
+        <p class="card-sub">How often you tagged each one, and how often they caught it on their own first.</p>
+        <table class="data-table" id="trap-table"></table>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Recurring traps</h2>
-      <table class="data-table" id="trap-table"></table>
-    </section>
-
-    <section class="card">
-      <h2>Entries</h2>
-      <p class="muted" id="entries-note"></p>
-      <table class="data-table" id="entry-table"></table>
-    </section>
+    <div class="grid-2" style="margin-top:18px">
+      <section class="card">
+        <h2>By topic</h2>
+        <p class="card-sub">Compare like with like: some topics are harder for them than others.</p>
+        <table class="data-table" id="scenario-table"></table>
+      </section>
+      <section class="card">
+        <h2>Every thought</h2>
+        <p class="card-sub" id="entries-note">Newest first. Scores are out of 3.</p>
+        <table class="data-table" id="entry-table"></table>
+      </section>
+    </div>
   </div>
-
-  <script src="/static/coach-common.js"></script>
-  <script src="/static/chart.js"></script>
-  <script src="/static/coach-learner.js"></script>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/chart.js"></script>
+<script src="/static/coach-learner.js"></script>
 </body>
 </html>

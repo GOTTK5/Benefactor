@@ -1,51 +1,47 @@
 const entryId = location.pathname.split('/').pop();
-const api = `/api/coach/entries/${entryId}/scores`;
+const base = `/api/coach/entries/${entryId}/scores`;
 const $ = (id) => document.getElementById(id);
 const CHECKS = [
-  ['namedTrap', 'Notices own thinking pattern'],
-  ['bothSides', 'Looks at evidence on both sides'],
-  ['balanced', 'Ends with a balanced thought'],
+  ['namedTrap', 'Notices their own thinking pattern', 'In any words, e.g. "I\'m assuming the worst".'],
+  ['bothSides', 'Looks at evidence on both sides', 'What supports the worry, and at least one real fact against it.'],
+  ['balanced', 'Ends with a balanced thought', 'Realistic: not the original extreme, not fake-positive.'],
 ];
 
-async function call(method, body) {
-  const res = await fetch(api, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
-  const out = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(out.error || 'Something went wrong');
-  return out;
-}
-
-// One block of 3 checkboxes for a draft, ticked from the coach's correction if any, else the AI.
 function renderChecks(draftType, score) {
   const box = $(`${draftType}-checks`);
   box.replaceChildren();
   const current = score.corrected || score.ai;
-  for (const [key, label] of CHECKS) {
-    const row = el('div', null, 'check');
-    const lab = el('label');
+  for (const [key, label, explain] of CHECKS) {
+    const row = el('label', null, 'check');
     const input = el('input');
     input.type = 'checkbox';
     input.name = `${draftType}.${key}`;
     input.checked = current[key] === 1;
-    input.onchange = () => updateTotal(draftType);
-    lab.append(input, document.createTextNode(` ${label}`));
-    const ai = el('div', `AI: ${score.ai[key]} · ${score.reasons[key] || 'no reason given'}`, 'muted small');
-    row.append(lab, ai);
+    const text = el('div');
+    const what = el('div', label, 'what');
+    const mark = el('span', '', 'ai-mark');
+    what.append(mark);
+    text.append(what, el('div', score.reasons[key] || explain, 'why'));
+    const sync = () => {
+      const changed = (input.checked ? 1 : 0) !== score.ai[key];
+      row.classList.toggle('changed', changed);
+      mark.textContent = changed ? `AI said ${score.ai[key] ? 'yes' : 'no'}, you changed it` : `AI: ${score.ai[key] ? 'yes' : 'no'}`;
+      updateTotal(draftType);
+    };
+    input.onchange = sync;
+    row.append(input, text);
     box.append(row);
+    sync();
   }
-  const total = el('p', null, 'total');
-  total.id = `${draftType}-total`;
-  box.append(total);
-  updateTotal(draftType);
 }
 
 function updateTotal(draftType) {
-  const n = CHECKS.filter(([k]) => document.querySelector(`[name="${draftType}.${k}"]`).checked).length;
-  $(`${draftType}-total`).textContent = `Total: ${n} / 3`;
+  const n = CHECKS.filter(([k]) => document.querySelector(`[name="${draftType}.${k}"]`)?.checked).length;
+  $(`${draftType}-total`).replaceChildren(document.createTextNode(String(n)), el('small', ' / 3'));
 }
 
 function render(d) {
   $('alias').textContent = d.learnerAlias;
-  $('meta').textContent = `${SCENARIO_LABELS[d.scenarioType] || d.scenarioType} · ${d.status === 'scored' ? 'scores confirmed' : 'scores to check'}`;
   $('trap').textContent = d.review ? d.review.trapLabel : '—';
   $('notice').textContent = d.review ? d.review.intendedNotice : '—';
   $('question').textContent = d.question || '—';
@@ -55,22 +51,18 @@ function render(d) {
   renderChecks('rewrite', d.rewrite.score);
   const confirmed = d.first.score.coachConfirmed && d.rewrite.score.coachConfirmed;
   $('confirm').textContent = confirmed ? 'Update scores' : 'Confirm scores';
-  $('saved').textContent = confirmed ? `Confirmed${d.first.score.corrected || d.rewrite.score.corrected ? ' (with your corrections)' : ''}.` : '';
+  $('saved').textContent = confirmed ? `✓ Confirmed${d.first.score.corrected || d.rewrite.score.corrected ? ', with your corrections' : ''}.` : '';
   $('score').hidden = false;
 }
 
 async function load() {
   $('load-error').textContent = '';
   $('retry-box').hidden = true;
-  let d = await call('GET');
+  let d = await api('GET', base);
   if (!d.first.score || !d.rewrite.score) {
     $('scoring').hidden = false;
-    try {
-      await call('POST');
-    } finally {
-      $('scoring').hidden = true;
-    }
-    d = await call('GET');
+    try { await api('POST', base); } finally { $('scoring').hidden = true; }
+    d = await api('GET', base);
   }
   render(d);
 }
@@ -86,7 +78,7 @@ $('score-form').onsubmit = async (e) => {
     for (const [key] of CHECKS) body[draftType][key] = document.querySelector(`[name="${draftType}.${key}"]`).checked ? 1 : 0;
   }
   try {
-    const out = await call('PUT', body);
+    const out = await api('PUT', base, body);
     location.href = out.redirect;
   } catch (ex) {
     $('save-error').textContent = ex.message;

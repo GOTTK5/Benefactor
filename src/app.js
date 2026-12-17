@@ -67,6 +67,16 @@ function createApp({ mongoClient } = {}) {
   app.get('/coach/approve/:id', requireRole('coach'), page('coach-approve.html'));
   app.get('/coach/score/:id', requireRole('coach'), page('coach-score.html'));
   app.get('/coach/learner/:id', requireRole('coach'), page('coach-learner.html'));
+  // "Learners" in the coach's header: straight to the dashboard when there's one learner, else the list.
+  app.get('/coach/learners', requireRole('coach'), async (req, res, next) => {
+    try {
+      const { User } = require('./models');
+      const learners = await User.find({ role: 'learner', coachId: req.user._id }, { _id: 1 }).limit(2).lean();
+      res.redirect(learners.length === 1 ? `/coach/learner/${learners[0]._id}` : '/coach#learners');
+    } catch (err) {
+      next(err);
+    }
+  });
   app.use('/static', express.static(path.join(PUBLIC, 'static')));
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));

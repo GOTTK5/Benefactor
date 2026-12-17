@@ -64,11 +64,11 @@ const base = {
 test('summary: all 5 sections, readable', () => {
   const s = composeSections(base);
   assert.deepEqual(Object.keys(s), ['whyNow', 'weekCompare', 'linkFound', 'profile', 'coachingHistory']);
-  assert.match(s.whyNow, /4 days in a row \(from Mon 14 Dec\)\. They said it is mostly about study\./);
-  assert.match(s.weekCompare, /mood 1\.8\/5 \(down 44% vs last week\), sleep 5\.4 h \(down 22%\), exercise on 1 of 4 days \(last week 4 of 7\)/);
-  assert.match(s.weekCompare, /Notes mention exam or study stress 3×/);
-  assert.match(s.linkFound, /sleep → mood \(medium confidence, 21 days of data\)\. Sample data/);
-  assert.equal(s.profile, 'Age 22 · student / college · this entry is about study.');
+  assert.match(s.whyNow, /^Mood has been low 4 days in a row \(since Mon 14 Dec\)\. They say it's mostly about study\.$/);
+  assert.match(s.weekCompare, /^Mood 1\.8\/5, down 44% on last week\. Sleep 5\.4 h a night, down 22% on last week\. Exercised 1 of 4 days \(last week 4 of 7\)\./);
+  assert.match(s.weekCompare, /Their notes mention exam or study stress \(3×\)\.$/);
+  assert.match(s.linkFound, /^sleep → mood: in their check-ins these tend to move together\. Medium confidence, from 21 days of data\. \(Sample data for the demo\.\)$/);
+  assert.equal(s.profile, '22, a college student. This thought is about studying.');
 });
 
 test('summary: no identity, no note text', () => {
@@ -92,9 +92,10 @@ test('summary: history, missing data and "prefer not to say"', () => {
   });
   assert.match(s.whyNow, /They chose not to say why\./);
   assert.equal(s.weekCompare, 'No check-ins this week yet.');
-  assert.equal(s.linkFound, 'No link found yet.');
-  assert.match(s.coachingHistory, /One bad event means everything ×2 \(last Tue 8 Dec\)\. Since then, they noticed their own thinking pattern in 1 of 2 first drafts/);
-  assert.equal(composeSections({ ...base, episode: null }).whyNow, 'No low-mood streak around this entry. The learner wrote it on their own.');
+  assert.equal(s.linkFound, 'No clear link in their data yet.');
+  assert.match(s.coachingHistory, /^You've tagged: One bad event means everything \(2×, last Tue 8 Dec\)\. Since you started, they spotted their own pattern in 1 of 2 first versions\.$/);
+  assert.equal(composeSections({ ...base, episode: null }).whyNow, 'No recent dip in mood. They chose to write this on their own.');
+  assert.equal(composeSections({ ...base, occupation: { category: 'working', detail: 'IT' }, scenarioType: 'relationship' }).profile, '22, working in IT. This thought is about a relationship.');
 });
 
 const { insight } = require('../src/routes/progress');
@@ -102,7 +103,7 @@ const ci = (mood, sleepHours, exercised = false) => ({ mood, sleepHours, exercis
 
 test('progress insight: careful wording, needs 3+ days on each side and a clear gap', () => {
   const good = [ci(4, 8), ci(4, 7.5), ci(3, 7), ci(2, 5), ci(2, 5.5), ci(1, 4)];
-  assert.match(insight(good), /^On days after 7 or more hours of sleep, your mood was a little higher on average \(3\.7 vs 1\.7 out of 5\)\. This is a pattern in your check-ins, not proof/);
+  assert.match(insight(good), /^Your mood tends to be a little better after a good night's sleep: 3\.7 out of 5 on average after 7 or more hours, and 1\.7 after less\. It's a pattern in your own check-ins, not proof/);
   assert.match(insight([ci(4, 8), ci(2, 5)]), /^Keep checking in/); // too few days
   assert.match(insight([ci(3, 8), ci(3, 8), ci(3, 8), ci(3, 5), ci(3, 5), ci(3, 5)]), /^Keep checking in/); // no gap
 });

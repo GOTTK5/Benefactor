@@ -6,7 +6,8 @@ const CHART_COLORS = { blue: '#257de0', orange: '#f47230', gray: '#8a8a8a' };
 
 function lineChart(root, { labels, series, yMin, yMax, yTicks, yFormat = (v) => v, height = 200, ariaLabel }) {
   const NS = 'http://www.w3.org/2000/svg';
-  const W = 640, H = height, M = { top: 12, right: series.length > 1 ? 86 : 24, bottom: 28, left: 34 };
+  const W = Math.max(300, Math.round(root.getBoundingClientRect().width) || 640);
+  const H = height, M = { top: 12, right: series.length > 1 ? 96 : 24, bottom: 28, left: 40 };
   const iw = W - M.left - M.right, ih = H - M.top - M.bottom;
   const x = (i) => M.left + (labels.length === 1 ? iw / 2 : (i * iw) / (labels.length - 1));
   const y = (v) => M.top + ih - ((v - yMin) / (yMax - yMin)) * ih;
@@ -33,7 +34,7 @@ function lineChart(root, { labels, series, yMin, yMax, yTicks, yFormat = (v) => 
   // x labels: thin out so they never collide
   // Every `step`-th label, plus the last one when there is room for it (>= 80px from the previous).
   // The first label is left-aligned and the last right-aligned, so neither is cut off at the edge.
-  const step = Math.ceil(labels.length / 7);
+  const step = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 90)));
   const last = labels.length - 1;
   const shown = labels.map((_, i) => i).filter((i) => i % step === 0);
   if (shown[shown.length - 1] !== last) {

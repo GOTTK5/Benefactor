@@ -3,35 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Write a thought</title>
+  <title>Write a thought · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <p><a href="/learner">← Back</a></p>
-  <h1>Write a worrying thought</h1>
-  <p class="muted">Your coach will read this and send you a question to think about. Your coach never learns your name.</p>
+<header class="app-header" data-nav="learner" data-active="write"></header>
+<main class="page">
+  <a class="back" href="/learner">‹ Back to home</a>
+  <div class="page-head">
+    <div class="text">
+      <h1>Write down what's worrying you</h1>
+      <p class="lead">Write it the way it sounds in your head. Don't tidy it up: the raw version is the one worth looking at.</p>
+    </div>
+    <img src="/static/img/journal.svg" alt="">
+  </div>
 
-  <form id="write-form">
-    <label>What is the thought?
-      <textarea name="thoughtText" rows="3" maxlength="2000" required placeholder="e.g. I failed one test. I always fail."></textarea>
-    </label>
-    <label>Why do you think this?
-      <textarea name="reasonsText" rows="5" maxlength="2000" required placeholder="What happened, and what makes the thought feel true?"></textarea>
-    </label>
-    <label>What is it about?
-      <select name="scenarioType" required>
-        <option value="">Choose one</option>
-        <option value="study">Study</option>
-        <option value="work">Work</option>
-        <option value="relationship">Relationship</option>
-        <option value="money">Money</option>
-        <option value="other">Other</option>
-      </select>
-    </label>
-    <button type="submit">Send to my coach</button>
-    <p class="error" id="write-error" role="alert"></p>
-  </form>
+  <div class="grid-main">
+    <form id="write-form" class="card">
+      <label class="field">
+        <span class="label">1. What's the thought?</span>
+        <textarea name="thoughtText" id="thought" rows="3" maxlength="2000" required placeholder="e.g. I messed up my presentation. I'm bad at my job."></textarea>
+        <span class="counter" data-for="thought"></span>
+      </label>
+      <label class="field">
+        <span class="label">2. Why does it feel true?</span>
+        <span class="hint" style="margin:-2px 0 6px">What happened? What makes you believe it?</span>
+        <textarea name="reasonsText" id="reasons" rows="5" maxlength="2000" required placeholder="e.g. I forgot a slide and my manager looked at her phone."></textarea>
+        <span class="counter" data-for="reasons"></span>
+      </label>
+      <div class="field">
+        <span class="label">3. What's it mostly about?</span>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="scenarioType" value="study" required><span>📚 Study</span></label>
+          <label class="chip"><input type="radio" name="scenarioType" value="work"><span>💼 Work</span></label>
+          <label class="chip"><input type="radio" name="scenarioType" value="relationship"><span>💬 Relationships</span></label>
+          <label class="chip"><input type="radio" name="scenarioType" value="money"><span>💰 Money</span></label>
+          <label class="chip"><input type="radio" name="scenarioType" value="other"><span>✨ Something else</span></label>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary btn-lg">Send to my coach</button>
+        <a href="/learner" class="btn btn-ghost">Cancel</a>
+      </div>
+      <p class="error" id="write-error" role="alert"></p>
+    </form>
 
-  <script src="/static/learner-write.js"></script>
+    <aside class="stack">
+      <section class="card indigo flat">
+        <h2>What happens next</h2>
+        <ol class="how" style="margin-top:12px">
+          <li><b>Your coach reads it</b><span>They see an alias, not your name, and decide what might help you see it more clearly.</span></li>
+          <li><b>You get one question</b><span>Not advice and not a chat. Just one open question to think about. It shows up on your home page.</span></li>
+          <li><b>You write it again</b><span>In your own words, the way you see it after thinking it through.</span></li>
+        </ol>
+      </section>
+      <section class="card flat">
+        <p class="small muted" style="margin:0">💛 If you're having thoughts of harming yourself or someone else, please don't wait for a coach. <a href="/learner/safety">Get help now</a>.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/learner-write.js"></script>
 </body>
 </html>

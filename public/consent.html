@@ -3,28 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Before you start</title>
+  <title>Before you start · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h1>Before you start</h1>
-  <p>Please read this. It explains how the app works and what happens to what you write.</p>
-  <ul class="consent-list">
-    <li><strong>A human coach reads your entries.</strong> When you write a worrying thought and its reasons, a trained peer coach reads them. The coach is not a therapist.</li>
-    <li><strong>Your coach never learns who you are.</strong> They see an alias (like "B-104"), your age, your broad occupation and a short summary. They never see your name, email, photo or location, and you never learn who they are.</li>
-    <li><strong>You never chat.</strong> Your coach chooses what they want you to think about. An AI turns that into a question for you, and the coach checks it before you see it.</li>
-    <li><strong>AI helps behind the scenes.</strong> What you write is sent to Google's Gemini AI to write questions, score how clearly a thought is worked through, and check for safety.</li>
-    <li><strong>Your daily notes stay private.</strong> Your coach never reads your check-in notes. They only see things like "exam stress mentioned 3 times".</li>
-    <li><strong>This is not a crisis service.</strong> If something you write suggests you may be in danger, coaching stops for that entry and you'll see where to get help.</li>
+<header class="app-header"><div class="bar"><span class="brand"><img src="/static/img/logo.svg" alt=""><span>Benefactor<small>Coaching without a conversation</small></span></span></div></header>
+<main class="page narrow">
+  <div class="page-head">
+    <div class="text">
+      <h1>Before you start</h1>
+      <p class="lead">Here's exactly how this works and what happens to what you write. It takes a minute to read.</p>
+    </div>
+    <img src="/static/img/shield.svg" alt="">
+  </div>
+
+  <ul class="consent-points">
+    <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <div><b>A trained coach reads what you write</b><span>When you write down a worrying thought and why you think it, a peer coach reads it. They are trained, but they are not a therapist.</span></div></li>
+    <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7c3-2 15-2 18 0 0 7-4 11-9 11S3 14 3 7z"/><path d="M8 11h.01M16 11h.01"/></svg></span>
+      <div><b>Your coach never learns who you are</b><span>They see an alias (like "B-104"), your age, your type of work or study, and a short summary. Never your name, email, photo or location. You won't learn who they are either.</span></div></li>
+    <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/><path d="M5 5l14 14"/></svg></span>
+      <div><b>You never chat</b><span>Your coach decides what might help you see the thought more clearly. You receive one open question, never advice, and you rewrite the thought yourself.</span></div></li>
+    <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span>
+      <div><b>AI helps behind the scenes</b><span>What you write is sent to Google's Gemini AI to word the question, to check your writing for safety, and to help your coach see how your thinking changes. Your coach checks the AI's work.</span></div></li>
+    <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <div><b>Your daily notes stay private</b><span>Your coach never reads your check-in notes. At most they see something like "exam stress mentioned 3 times".</span></div></li>
+    <li><span class="icon" style="background:#fff1f2;color:#be123c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg></span>
+      <div><b>This is not a crisis service</b><span>It's for everyday stress. If something you write suggests you may be in danger, we pause coaching on it and show you where to get help right away.</span></div></li>
   </ul>
-  <form id="consent-form">
-    <label class="inline"><input type="checkbox" id="agree"> I have read this and I agree</label>
-    <div class="row">
-      <button type="submit">Continue</button>
-      <button type="button" id="decline">Not now (log out)</button>
+
+  <form id="consent-form" class="card">
+    <label class="check-row"><input type="checkbox" id="agree"> I've read this, and I'm happy to start.</label>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary btn-lg">Agree and continue</button>
+      <button type="button" id="decline" class="btn btn-ghost">Not now (log out)</button>
     </div>
     <p class="error" id="consent-error" role="alert"></p>
   </form>
-  <script src="/static/consent.js"></script>
+</main>
+<script src="/static/consent.js"></script>
 </body>
 </html>

@@ -3,69 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Approve question</title>
+  <title>Check the question · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="wide">
-  <p><a href="/coach">← Queue</a> · <a href="#" id="back-review">Back to review</a></p>
-  <h1>Approve question for <span id="alias">…</span></h1>
+<body>
+<header class="app-header" data-nav="coach" data-active="queue"></header>
+<main class="page">
+  <a class="back" href="#" id="back-review">‹ Back to the review</a>
+  <div class="page-head">
+    <div class="text">
+      <h1>Check the question before <span id="alias">…</span> sees it</h1>
+      <p class="lead">The AI wrote this from your notes. A separate check, which never saw your notes, says what it thinks the question points at. If that matches what you meant, send it.</p>
+    </div>
+    <img src="/static/img/question.svg" alt="">
+  </div>
   <p class="error" id="load-error" role="alert"></p>
 
   <div id="approve" hidden>
-    <section>
-      <h2>Learner's thought</h2>
-      <p class="quote" id="thought"></p>
-    </section>
+    <ol class="steps"><li class="done">Highlight a line</li><li class="done">Choose the trap</li><li class="done">Say what they should notice</li><li class="current">Check and send</li></ol>
 
-    <section>
-      <h2>Question the learner will see <span id="badge" class="badge"></span></h2>
-      <div class="question-box" id="question"></div>
-      <p class="muted" id="question-meta"></p>
-      <ul class="warnings" id="warnings"></ul>
-      <p class="warn" id="stale" hidden>You changed the review after this question was made. Regenerate it before sending.</p>
+    <p id="sent" class="banner indigo" hidden></p>
 
-      <div id="edit-box" hidden>
-        <label>Edit the question (one question per line)
-          <textarea id="edit-text" rows="3" maxlength="600"></textarea>
-        </label>
-        <div class="row">
-          <button type="button" id="save-edit">Save edit and re-check</button>
-          <button type="button" id="cancel-edit">Cancel</button>
+    <div class="grid-main">
+      <div class="stack">
+        <section class="card">
+          <div class="card-title" style="justify-content:space-between"><h2 style="margin:0">The question they'll see</h2><span id="badge" class="pill"></span></div>
+          <p class="card-sub" id="question-meta"></p>
+          <div class="question-box" id="question" style="margin-top:10px"></div>
+          <ul class="warnings" id="warnings"></ul>
+          <p class="warnings" id="stale" hidden><span style="display:block;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px">⚠ You changed your review after this question was written. Write a new one before sending.</span></p>
+
+          <div id="edit-box" hidden style="margin-top:14px">
+            <label class="field"><span class="label">Edit the wording</span>
+              <textarea id="edit-text" rows="3" maxlength="600"></textarea>
+              <span class="hint">One question per line. Keep it open: ask, don't tell. Your edit gets checked again too.</span>
+            </label>
+            <div class="actions" style="margin-top:0">
+              <button type="button" id="save-edit" class="btn btn-primary btn-sm">Save and re-check</button>
+              <button type="button" id="cancel-edit" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Did your meaning survive?</h2>
+          <div class="compare" style="margin-top:10px">
+            <div class="you"><h3>You wanted them to notice</h3><p id="intended"></p><p class="small muted" id="coach-trap"></p></div>
+            <div class="ai"><h3>The check read the question as</h3><p id="ai-notice"></p><p class="small muted" id="ai-trap"></p></div>
+          </div>
+          <div class="verdict">
+            <strong>Do these mean the same thing?</strong>
+            <button type="button" class="btn btn-secondary btn-sm toggle-btn choice" data-match="true">Yes, same meaning</button>
+            <button type="button" class="btn btn-secondary btn-sm toggle-btn choice" data-match="false">No, it drifted</button>
+          </div>
+        </section>
+
+        <div class="actions" id="actions">
+          <button type="button" id="approve-btn" class="btn btn-primary btn-lg">Send it</button>
+          <button type="button" id="edit-btn" class="btn btn-secondary">Edit wording</button>
+          <button type="button" id="regen-btn" class="btn btn-ghost">Write a new one</button>
         </div>
+        <p class="loading" id="busy" hidden><span class="spinner"></span> Working… this takes a few seconds.</p>
+        <p class="error" id="action-error" role="alert"></p>
       </div>
-    </section>
 
-    <section>
-      <h2>Intent check</h2>
-      <div class="side-by-side">
-        <div>
-          <h3>You wanted the learner to notice</h3>
-          <p id="intended"></p>
-          <p class="muted" id="coach-trap"></p>
-        </div>
-        <div>
-          <h3>The AI read the question as</h3>
-          <p id="ai-notice"></p>
-          <p class="muted" id="ai-trap"></p>
-        </div>
-      </div>
-      <p><strong>Same meaning?</strong>
-        <button type="button" class="choice" data-match="true">Yes</button>
-        <button type="button" class="choice" data-match="false">No</button>
-      </p>
-    </section>
-
-    <div class="row" id="actions">
-      <button type="button" id="approve-btn">Approve and send</button>
-      <button type="button" id="edit-btn">Edit</button>
-      <button type="button" id="regen-btn">Regenerate</button>
+      <aside class="stack">
+        <section class="card flat">
+          <h3 class="muted" style="text-transform:uppercase;letter-spacing:.05em;font-size:.75rem">Their thought</h3>
+          <p class="quote" id="thought"></p>
+        </section>
+        <section class="card tinted flat">
+          <h2>What makes a good question</h2>
+          <ul class="small" style="padding-left:18px;margin:0">
+            <li>It <b>asks</b>; it never gives the answer.</li>
+            <li>It points at <b>your</b> notice line, and nothing else.</li>
+            <li>It uses their own words and situation.</li>
+            <li>It doesn't name the trap, and doesn't just reassure.</li>
+          </ul>
+          <p class="note small" style="margin:10px 0 0">🔒 They'll see only this question. Never your notes, the trap or these checks.</p>
+        </section>
+      </aside>
     </div>
-    <p class="muted" id="busy" hidden>Working… this can take a few seconds.</p>
-    <p class="error" id="action-error" role="alert"></p>
-    <p class="ok" id="sent" hidden></p>
   </div>
-
-  <script src="/static/coach-common.js"></script>
-  <script src="/static/coach-approve.js"></script>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/coach-approve.js"></script>
 </body>
 </html>

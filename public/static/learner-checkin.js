@@ -1,14 +1,13 @@
 // Daily check-in + low-mood episode banner on the learner home.
 const REASON_LABELS = {
   study: 'Study', work: 'Work', relationship: 'A relationship', money: 'Money', health: 'Health',
-  other: 'Something else', prefer_not_to_say: 'Prefer not to say',
+  other: 'Something else', prefer_not_to_say: "I'd rather not say",
 };
 const form = document.getElementById('checkin-form');
 let episodeId = null;
 
 function showEpisode(ep) {
-  const box = document.getElementById('episode');
-  box.hidden = !ep;
+  document.getElementById('episode').hidden = !ep;
   if (!ep) return;
   episodeId = ep.id;
   document.getElementById('episode-days').textContent = ep.days;
@@ -25,24 +24,24 @@ function fill(checkIn) {
   form.note.value = checkIn.note || '';
   document.getElementById('minutes-label').hidden = !checkIn.exercised;
   document.getElementById('checkin-btn').textContent = 'Update check-in';
+  document.getElementById('checkin-ok').textContent = "You've checked in today. Change anything and save again if you like.";
 }
 
 document.getElementById('exercised').onchange = (e) => {
   document.getElementById('minutes-label').hidden = !e.target.checked;
 };
 
-fetch('/api/checkins/today').then((r) => r.json()).then((d) => {
-  document.getElementById('checkin-date').textContent = d.date;
+api('GET', '/api/checkins/today').then((d) => {
+  document.getElementById('checkin-date').textContent = new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
   const select = document.getElementById('episode-reason');
   for (const r of d.episodeReasons) {
-    const o = document.createElement('option');
+    const o = el('option', REASON_LABELS[r] || r);
     o.value = r;
-    o.textContent = REASON_LABELS[r] || r;
     select.append(o);
   }
   fill(d.checkIn);
   showEpisode(d.episode);
-});
+}).catch(() => {});
 
 form.onsubmit = async (e) => {
   e.preventDefault();
@@ -50,6 +49,7 @@ form.onsubmit = async (e) => {
   const err = document.getElementById('checkin-error');
   ok.textContent = ''; err.textContent = '';
   const f = new FormData(form);
+  if (!f.get('mood')) { err.textContent = 'Pick how you feel today first.'; return; }
   const body = {
     mood: Number(f.get('mood')),
     sleepHours: f.get('sleepHours') === '' ? null : Number(f.get('sleepHours')),
@@ -58,10 +58,8 @@ form.onsubmit = async (e) => {
     note: f.get('note'),
   };
   try {
-    const res = await fetch('/api/checkins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Could not save your check-in');
-    ok.textContent = 'Saved. Thanks for checking in.';
+    const data = await api('POST', '/api/checkins', body);
+    ok.textContent = 'Saved. Thanks for checking in, see you tomorrow.';
     document.getElementById('checkin-btn').textContent = 'Update check-in';
     document.getElementById('support').hidden = !data.support;
     showEpisode(data.episode);
@@ -72,8 +70,10 @@ form.onsubmit = async (e) => {
 
 document.getElementById('episode-reason').onchange = async (e) => {
   if (!episodeId || !e.target.value) return;
-  const res = await fetch(`/api/checkins/episodes/${episodeId}/reason`, {
-    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: e.target.value }),
-  });
-  document.getElementById('reason-saved').textContent = res.ok ? 'Thanks, saved.' : 'Could not save that.';
+  try {
+    await api('PUT', `/api/checkins/episodes/${episodeId}/reason`, { reason: e.target.value });
+    document.getElementById('reason-saved').textContent = 'Thanks.';
+  } catch {
+    document.getElementById('reason-saved').textContent = '';
+  }
 };

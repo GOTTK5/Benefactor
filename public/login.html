@@ -3,44 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log in</title>
+  <title>Benefactor: coaching without a conversation</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h1>Coaching Without a Conversation</h1>
-
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tab-login" aria-selected="true">Log in</button>
-    <button type="button" role="tab" id="tab-signup" aria-selected="false">Sign up (learners)</button>
-  </div>
-
-  <section id="login-panel">
-    <form id="login-form">
-      <label>Email <input name="email" type="email" required autocomplete="username"></label>
-      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
-      <button type="submit">Log in</button>
-      <p class="error" id="login-error" role="alert"></p>
-    </form>
-    <p class="muted">Coaches: your account is created by the team. There is no coach signup.</p>
+<div class="auth">
+  <section class="auth-side">
+    <div class="brand"><img src="/static/img/logo.svg" alt="" width="34" height="34"><span>Benefactor<small>Coaching without a conversation</small></span></div>
+    <h1>Untangle a worrying thought, with a coach in your corner.</h1>
+    <p class="lead">You never chat. You never get told what to think. You get one good question, and you work it out yourself.</p>
+    <img class="hero" src="/static/img/hero-bridge.svg" alt="A coach and a learner on either side, with a question travelling between them through a helper in the middle, and no direct chat.">
+    <ol class="how">
+      <li><b>Write down what's worrying you</b><span>The thought, and why it feels true.</span></li>
+      <li><b>A trained coach reads it</b><span>They never learn who you are. They decide what might help you see it more clearly.</span></li>
+      <li><b>You get one open question</b><span>Worded with AI help and checked by your coach. You rewrite the thought your way.</span></li>
+    </ol>
   </section>
 
-  <section id="signup-panel" hidden>
-    <form id="signup-form">
-      <label>Email <input name="email" type="email" required autocomplete="username"></label>
-      <label>Password (8+ characters) <input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
-      <label>Age <input name="age" type="number" min="18" max="120" required></label>
-      <label>Occupation
-        <select name="occupationCategory" id="occ-category" required></select>
-      </label>
-      <label id="occ-detail-label">Detail
-        <select name="occupationDetail" id="occ-detail"></select>
-      </label>
-      <button type="submit">Create account</button>
-      <p class="error" id="signup-error" role="alert"></p>
-    </form>
-    <p class="muted">Your coach never sees your name, email, photo or location. They see an alias, your age and your broad occupation.</p>
-  </section>
+  <main class="auth-main">
+    <div class="auth-card card">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-login" aria-selected="true">Log in</button>
+        <button type="button" role="tab" id="tab-signup" aria-selected="false">Create account</button>
+      </div>
 
-  <script src="/static/login.js"></script>
+      <section id="login-panel">
+        <h2>Welcome back</h2>
+        <p class="muted small">Learners and coaches log in here.</p>
+        <form id="login-form">
+          <label class="field"><span class="label">Email</span><input name="email" type="email" required autocomplete="username"></label>
+          <label class="field"><span class="label">Password</span><input name="password" type="password" required autocomplete="current-password"></label>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Log in</button>
+          <p class="error" id="login-error" role="alert"></p>
+        </form>
+        <p class="note small" style="margin-top:16px">Coach accounts are set up by the team, so there's no coach sign-up.</p>
+      </section>
+
+      <section id="signup-panel" hidden>
+        <h2>Create your learner account</h2>
+        <p class="muted small">It takes a minute. Your coach will only ever see an alias (like "B-105"), your age and your type of work or study.</p>
+        <form id="signup-form">
+          <label class="field"><span class="label">Email</span><input name="email" type="email" required autocomplete="username"><span class="hint">Only used to log in. Your coach never sees it.</span></label>
+          <label class="field"><span class="label">Password</span><input name="password" type="password" minlength="8" required autocomplete="new-password"><span class="hint">At least 8 characters.</span></label>
+          <label class="field"><span class="label">Age</span><input name="age" type="number" min="18" max="120" required><span class="hint">You need to be 18 or older.</span></label>
+          <div class="grid-2">
+            <label class="field"><span class="label">I'm currently…</span><select name="occupationCategory" id="occ-category" required></select></label>
+            <label class="field" id="occ-detail-label"><span class="label">More precisely</span><select name="occupationDetail" id="occ-detail"></select></label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
+          <p class="error" id="signup-error" role="alert"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="/static/login.js"></script>
 </body>
 </html>

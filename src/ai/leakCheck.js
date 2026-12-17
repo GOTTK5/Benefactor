@@ -29,7 +29,7 @@ function leakWarnings({ questionText, review, entry, traps }) {
   const named = traps.filter(
     (t) => t.key !== 'other' && [t.formalName, t.plainLabel, t.key.replace(/_/g, ' ')].some((n) => contains(questionText, n))
   );
-  if (named.length) warnings.push(`It names a thinking trap (${named.map((t) => t.plainLabel).join(', ')}).`);
+  if (named.length) warnings.push(`It names the trap (${named.map((t) => t.plainLabel).join(', ')}). Let them notice it themselves: edit the wording.`);
 
   // The learner's own words are fine to repeat. A run is excused when its first or last
   // 4 words are the learner's (e.g. the coach quoted "I always fail" and added one word).
@@ -40,8 +40,8 @@ function leakWarnings({ questionText, review, entry, traps }) {
   };
   const questionRuns = shingles(words(questionText));
   const copied = (text) => [...shingles(words(text))].some((s) => questionRuns.has(s) && !isLearners(s));
-  if (copied(review.intendedNotice)) warnings.push('It repeats words from your notice line.');
-  if (copied(review.privateNote)) warnings.push('It repeats words from your private note.');
+  if (copied(review.intendedNotice)) warnings.push('It copies words from your private notice line. Reword it so your notes stay private.');
+  if (copied(review.privateNote)) warnings.push('It copies words from your private note. Reword it so your notes stay private.');
 
   return warnings;
 }

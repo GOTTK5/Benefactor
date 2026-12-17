@@ -3,45 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reflect</title>
+  <title>Your thought · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <p><a href="/learner">← Back</a></p>
-  <h1>Reflect</h1>
+<header class="app-header" data-nav="learner" data-active="home"></header>
+<main class="page">
+  <a class="back" href="/learner">‹ Back to home</a>
   <p class="error" id="load-error" role="alert"></p>
+  <p class="loading" id="loading"><span class="spinner"></span> Loading…</p>
 
   <div id="reflect" hidden>
-    <p class="muted" id="meta"></p>
-    <h2>What you wrote</h2>
-    <p class="quote" id="thought"></p>
-    <p class="muted">Why you thought this:</p>
-    <p class="quote" id="reasons"></p>
-
-    <section id="waiting" hidden>
-      <p class="muted">Your coach hasn't sent a question yet. Check back later.</p>
+    <!-- Waiting for the coach -->
+    <section id="waiting" class="banner teal" hidden>
+      <img src="/static/img/waiting.svg" alt="">
+      <div class="text"><h2>Your coach is reading this</h2><p class="muted" style="margin:0">When they send you a question, it will show up here and on your home page.</p></div>
     </section>
 
-    <section id="question-section" hidden>
-      <h2>A question from your coach</h2>
-      <div class="question-box" id="questions"></div>
-    </section>
+    <!-- Question received: answer it -->
+    <div id="answer" hidden>
+      <ol class="steps"><li class="done">Read the question</li><li class="current">Think it over</li><li>Write the thought again</li></ol>
+      <div class="grid-main">
+        <div class="stack">
+          <section class="card">
+            <div class="card-title"><h2 style="margin:0">A question from your coach</h2></div>
+            <p class="card-sub">Take your time. There's no right answer, and nobody is checking how fast you reply.</p>
+            <div class="question-box" id="questions"></div>
+          </section>
+          <form id="rewrite-form" class="card">
+            <label class="field">
+              <span class="label">Now write your thought again, the way you see it after thinking about the question</span>
+              <textarea name="text" id="rewrite" rows="7" maxlength="2000" required placeholder="Start with how you see it now…"></textarea>
+            </label>
+            <div class="actions" style="margin-top:4px">
+              <button type="submit" class="btn btn-primary btn-lg">Send my new version</button>
+            </div>
+            <p class="error" id="rewrite-error" role="alert"></p>
+          </form>
+        </div>
+        <aside class="stack">
+          <section class="card flat">
+            <h3 class="muted" style="text-transform:uppercase;letter-spacing:.05em;font-size:.75rem">What you wrote</h3>
+            <p class="quote label-thought" id="thought"></p>
+            <p class="quote label-reasons" id="reasons"></p>
+          </section>
+          <section class="card amber flat">
+            <h2>Things that can help</h2>
+            <ul class="small" style="padding-left:18px;margin:0">
+              <li>Is there a pattern in how you were thinking? Name it in your own words.</li>
+              <li>What supports the worry, and what doesn't? Try to find one real fact on each side.</li>
+              <li>End with a fair way to put it: not the worst case, and not "everything's perfect".</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
 
-    <form id="rewrite-form" hidden>
-      <label>Take your time with the question. Then write the thought again, the way you see it now.
-        <textarea name="text" id="rewrite" rows="6" maxlength="2000" required></textarea>
-      </label>
-      <button type="submit">Send my rewrite</button>
-      <p class="error" id="rewrite-error" role="alert"></p>
-    </form>
+    <!-- Rewritten: before and after -->
+    <div id="done" hidden>
+      <section class="banner teal">
+        <img src="/static/img/growth.svg" alt="">
+        <div class="text"><h2>Nice work. You looked at it again.</h2><p class="muted" style="margin:0">Your coach will see how you thought it through. Over time, you'll start spotting these patterns on your own.</p></div>
+        <a class="btn btn-secondary" href="/learner/progress">See your progress</a>
+      </section>
+      <div class="grid-2">
+        <section class="card flat"><h3 class="muted">Before</h3><p class="quote label-thought" id="before-thought"></p><p class="quote label-reasons" id="before-reasons"></p></section>
+        <section class="card flat" style="border-color:var(--brand-100)"><h3 style="color:var(--brand-700)">After the question</h3><p class="question-box small" id="done-question" style="font-size:.95rem"></p><p class="quote" id="rewrite-text" style="border-left-color:var(--brand-500);background:var(--brand-50)"></p></section>
+      </div>
+    </div>
 
-    <section id="rewrite-section" hidden>
-      <h2>Your rewrite</h2>
-      <p class="quote" id="rewrite-text"></p>
-      <p class="muted">Thanks. Your coach will look at this next.</p>
-    </section>
+    <p class="muted small" id="meta" style="margin-top:14px"></p>
   </div>
-
-  <script src="/static/learner-reflect.js"></script>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/learner-reflect.js"></script>
 </body>
 </html>

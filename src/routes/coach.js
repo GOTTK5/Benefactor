@@ -256,9 +256,9 @@ router.get('/entries/:id/question', async (req, res, next) => {
     const ic = question.intentCheck;
     const text = currentText(question);
     const warnings = [];
-    if (ic.trapMatched === false) warnings.push(`The check thinks it points at a different trap: "${guessed ? guessed.plainLabel : ic.guessedTrap}".`);
-    if (ic.givesAnswer) warnings.push('It may give the learner the answer instead of asking.');
-    if (ic.comfortOnly) warnings.push('It may only comfort, without asking the learner to think.');
+    if (ic.trapMatched === false) warnings.push(`The check read this as a different trap ("${guessed ? guessed.plainLabel : ic.guessedTrap}"). If you still mean yours, edit the wording or write a new one.`);
+    if (ic.givesAnswer) warnings.push('It may hand them the answer instead of asking. Edit it into an open question, or write a new one.');
+    if (ic.comfortOnly) warnings.push('It may only reassure them, without asking them to think. Write a new one.');
     warnings.push(...leakWarnings({ questionText: text, review, entry, traps }));
 
     res.json({
