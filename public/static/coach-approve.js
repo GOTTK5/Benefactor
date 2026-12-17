@@ -16,7 +16,9 @@ function render() {
     $('round-badge').textContent = `Round ${data.round} of up to ${data.maxRounds}`;
   }
   $('question').replaceChildren(...q.text.split('\n').map((line) => el('p', line)));
-  $('question-meta').textContent = `Version ${q.attempts}${q.editedByCoach ? ', edited by you' : ', written by the AI'}`;
+  $('question-meta').textContent = `Version ${q.attempts}, written by the AI`;
+  $('tool-preview').hidden = !data.tool;
+  if (data.tool) { $('tool-title').textContent = data.tool.title; $('tool-text').textContent = data.tool.text; }
 
   const warn = data.warnings.length > 0 || q.stale;
   $('badge').textContent = warn ? '⚠ Take a look' : '✓ Looks good';
@@ -37,6 +39,7 @@ function render() {
 
   const sent = Boolean(q.sentAt);
   $('actions').hidden = sent;
+  $('reword-box').hidden = sent;
   document.querySelectorAll('.choice').forEach((b) => { b.disabled = sent; });
   $('sent').hidden = !sent;
   if (sent) $('sent').textContent = `✓ Sent to ${data.learnerAlias} on ${new Date(q.sentAt).toLocaleString()}. They'll see it on their home page.`;
@@ -67,17 +70,17 @@ for (const b of document.querySelectorAll('.choice')) {
   b.onclick = () => run(() => api('PUT', `${base}/notice-match`, { matches: b.dataset.match === 'true' }));
 }
 $('regen-btn').onclick = () => run(() => api('POST', base));
-$('edit-btn').onclick = () => { $('edit-text').value = data.question.text; $('edit-box').hidden = false; $('edit-text').focus(); };
-$('cancel-edit').onclick = () => { $('edit-box').hidden = true; };
-$('save-edit').onclick = () => run(async () => { await api('PUT', base, { text: $('edit-text').value }); $('edit-box').hidden = true; });
+for (const b of document.querySelectorAll('.reword-btn')) {
+  b.onclick = () => run(() => api('POST', base, { request: b.dataset.request }));
+}
 
 $('approve-btn').onclick = () => {
   if (data.question.coachSaysNoticeMatches == null) {
-    $('action-error').textContent = 'First answer "Do these mean the same thing?" above.';
+    $('action-error').textContent = 'First answer "Do the two boxes say the same thing?" above.';
     return;
   }
   if ((data.warnings.length || data.question.coachSaysNoticeMatches === false) &&
-      !confirm('This question has a warning, or you said the meaning drifted. Send it anyway?')) return;
+      !confirm("This question has a warning, or you said it doesn't match your meaning. Send it anyway?")) return;
   run(async () => {
     const out = await api('POST', `${base}/approve`);
     location.href = out.redirect;

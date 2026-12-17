@@ -131,5 +131,5 @@ test('summary tip: about tone and approach only, never a trap', () => {
 
 test('summary facts: numbers for the chips, nothing identifying', () => {
   const f = composeFacts(base);
-  assert.deepEqual(f, { mood: 1.8, moodPct: -43.8, sleep: 5.4, sleepPct: -21.7, exerciseDays: 1, daysLogged: 4, lowMoodDays: 4, caughtAlone: null });
+  assert.deepEqual(f, { mood: 1.8, moodPct: -43.8, sleep: 5.4, sleepPct: -21.7, exerciseDays: 1, daysLogged: 4, lowMoodDays: 4, caughtAlone: null, pastTraps: [] });
 });

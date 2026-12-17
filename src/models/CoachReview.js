@@ -9,6 +9,8 @@ const coachReviewSchema = new mongoose.Schema({
   trapKey: { type: String, required: true },
   intendedNotice: { type: String, required: true, trim: true, maxlength: 300 }, // private to A
   privateNote: { type: String, default: '', trim: true, maxlength: 1000 }, // private to A
+  // Optional thinking tool shown to the learner with the question (fixed list, see constants/tools.js).
+  toolKey: { type: String, enum: [...require('../constants/tools').map((t) => t.key), null], default: null },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }, // a question made before this is out of date
 });

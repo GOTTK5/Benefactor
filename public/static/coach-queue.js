@@ -30,11 +30,13 @@ api('GET', '/api/coach/queue').then(({ rewritten: toScore, waiting, paused }) =>
   document.getElementById('n-waiting').textContent = waiting.length;
   document.getElementById('n-score').textContent = toScore.length;
   document.getElementById('n-paused').textContent = paused.length;
-  document.getElementById('n-oldest').textContent = waiting.length ? waitingTime(waiting[0].createdAt) : '—';
-  const todo = waiting.length + toScore.length;
-  document.getElementById('lead').textContent = todo
-    ? `${todo} thing${todo === 1 ? '' : 's'} need${todo === 1 ? 's' : ''} you today. Start with the oldest.`
-    : "You're all caught up. Nothing needs you right now.";
+  document.getElementById('n-oldest').textContent = waiting.length ? waitingTime(waiting[0].createdAt) : 'none';
+  const parts = [];
+  if (waiting.length) parts.push(`${waiting.length} new thought${waiting.length === 1 ? '' : 's'} to write a question for`);
+  if (toScore.length) parts.push(`${toScore.length} answer${toScore.length === 1 ? '' : 's'} to read`);
+  document.getElementById('lead').textContent = parts.length
+    ? `You have ${parts.join(' and ')}. Start with the one that has waited longest.`
+    : "You're all caught up. Nothing is waiting for you right now.";
 
   document.getElementById('waiting-empty').hidden = waiting.length > 0;
   document.getElementById('waiting').replaceChildren(...waiting.map((e) => item({

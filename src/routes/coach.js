@@ -7,6 +7,8 @@ const { leakWarnings } = require('../ai/leakCheck');
 const { saveSnapshot } = require('../summary/coachSummary');
 const { requireRole } = require('../middleware/auth');
 const rounds = require('../coaching/rounds');
+const TOOLS = require('../constants/tools');
+const REWORD = require('../constants/rewordRequests');
 
 const router = express.Router();
 router.use(requireRole('coach'));
@@ -96,6 +98,9 @@ router.get('/traps', async (req, res, next) => {
   }
 });
 
+// Thinking tools the coach can attach to a question.
+router.get('/tools', (req, res) => res.json(TOOLS));
+
 // One entry for the Review and "What next?" screens: B's text, earlier rounds, and the review for the
 // round being prepared (if any).
 router.get('/entries/:id', async (req, res, next) => {
@@ -137,6 +142,7 @@ router.get('/entries/:id', async (req, res, next) => {
         trapKey: review.trapKey,
         intendedNotice: review.intendedNotice,
         privateNote: review.privateNote,
+        toolKey: review.toolKey || null,
         createdAt: review.createdAt,
       },
     });
@@ -162,6 +168,7 @@ router.put('/entries/:id/review', async (req, res, next) => {
     const trapKey = clean(req.body.trapKey);
     const intendedNotice = clean(req.body.intendedNotice);
     const privateNote = clean(req.body.privateNote);
+    const toolKey = clean(req.body.toolKey) || null;
     const { LIMITS } = CoachReview;
     const fields = rounds.highlightFields(entry, round, await rounds.latestRewrite(entry._id));
 
@@ -174,12 +181,13 @@ router.put('/entries/:id/review', async (req, res, next) => {
     if (!intendedNotice) errors.push('Write what you want them to notice');
     if (intendedNotice.length > LIMITS.intendedNotice) errors.push(`Keep the notice line under ${LIMITS.intendedNotice} characters`);
     if (privateNote.length > LIMITS.privateNote) errors.push(`Keep the private note under ${LIMITS.privateNote} characters`);
+    if (toolKey && !TOOLS.some((t) => t.key === toolKey)) errors.push('Choose a thinking tool from the list');
     if (errors.length) return res.status(400).json({ error: errors.join('. ') });
 
     const review = await CoachReview.findOneAndUpdate(
       { entryId: entry._id, round },
       {
-        $set: { highlightedText, trapKey, intendedNotice, privateNote, updatedAt: new Date() },
+        $set: { highlightedText, trapKey, intendedNotice, privateNote, toolKey, updatedAt: new Date() },
         $setOnInsert: { entryId: entry._id, round, coachId: req.user._id, createdAt: new Date() },
       },
       { upsert: true, returnDocument: 'after', runValidators: true }
@@ -241,6 +249,13 @@ router.post('/entries/:id/question', async (req, res, next) => {
     ]);
     if (!trap) return res.status(409).json({ error: 'The chosen trap no longer exists. Edit the review.' });
     const learnerText = await rounds.learnerTextForRound(entry, round, latest);
+    // "Ask the AI to change it": a fixed request, never words the coach typed for the learner.
+    const request = req.body && req.body.request;
+    if (request && !REWORD[request]) return res.status(400).json({ error: 'Unknown change request' });
+    const noteForAI = [review.privateNote || '', request ? `Coach's request for this version: ${REWORD[request]}` : '']
+      .concat(request && question ? [`The previous version was: "${currentText(question)}"`] : [])
+      .filter(Boolean)
+      .join('\n');
 
     let questions;
     let intent;
@@ -255,7 +270,7 @@ router.post('/entries/:id/question', async (req, res, next) => {
         trapPlainLabel: trap.plainLabel,
         trapDefinition: trap.definition,
         intendedNotice: review.intendedNotice,
-        privateNote: review.privateNote || '',
+        privateNote: noteForAI,
       });
       intent = await intentFields(learnerText, review, questions.join('\n'));
     } catch (err) {
@@ -300,8 +315,8 @@ router.get('/entries/:id/question', async (req, res, next) => {
     const text = currentText(question);
     const learnerText = await rounds.learnerTextForRound(entry, round, latest);
     const warnings = [];
-    if (ic.trapMatched === false) warnings.push(`The check read this as a different trap ("${guessed ? guessed.plainLabel : ic.guessedTrap}"). If you still mean yours, edit the wording or write a new one.`);
-    if (ic.givesAnswer) warnings.push('It may hand them the answer instead of asking. Edit it into an open question, or write a new one.');
+    if (ic.trapMatched === false) warnings.push(`The check read this as a different trap ("${guessed ? guessed.plainLabel : ic.guessedTrap}"). If you still mean yours, ask the AI to change it or write a new one.`);
+    if (ic.givesAnswer) warnings.push('It may hand them the answer instead of asking. Write a new one.');
     if (ic.comfortOnly) warnings.push('It may only reassure them, without asking them to think. Write a new one.');
     warnings.push(...leakWarnings({ questionText: text, review, entry: { thoughtText: learnerText.thoughtText, reasonsText: `${entry.thoughtText} ${entry.reasonsText}` }, traps }));
 
@@ -318,6 +333,7 @@ router.get('/entries/:id/question', async (req, res, next) => {
         intendedNotice: review.intendedNotice,
         highlightedText: review.highlightedText,
       },
+      tool: (() => { const t = TOOLS.find((x) => x.key === review.toolKey); return t ? { title: t.title, text: t.text } : null; })(),
       question: {
         text,
         aiDraftText: question.aiDraftText,
@@ -340,35 +356,8 @@ router.get('/entries/:id/question', async (req, res, next) => {
   }
 });
 
-// Edit: the coach changes the wording. The intent check runs again on the new text,
-// and "Same meaning?" must be answered again.
-router.put('/entries/:id/question', async (req, res, next) => {
-  try {
-    const loaded = await loadForQuestion(req, res);
-    if (!loaded) return;
-    const { entry, review, question, round, latest } = loaded;
-    if (!question) return res.status(404).json({ error: 'No question yet' });
-    if (question.sentAt) return res.status(409).json({ error: 'This question has already been sent' });
-
-    const text = clean(req.body.text).split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
-    if (!text) return res.status(400).json({ error: 'The question cannot be empty' });
-    if (text.length > Question.TEXT_MAX) return res.status(400).json({ error: `Keep the question under ${Question.TEXT_MAX} characters` });
-
-    let intent;
-    try {
-      intent = await intentFields(await rounds.learnerTextForRound(entry, round, latest), review, text);
-    } catch (err) {
-      return aiError(res, err);
-    }
-    question.finalText = text === question.aiDraftText ? null : text;
-    question.editedByCoach = text !== question.aiDraftText;
-    question.intentCheck = { ...intent, coachSaysNoticeMatches: null, attempts: question.intentCheck.attempts };
-    await question.save();
-    res.json({ ok: true });
-  } catch (err) {
-    next(err);
-  }
-});
+// There is no free-text edit: the coach's own words never reach the learner (SPEC section 4).
+// To change the wording, the coach asks the AI with a fixed request (see POST .../question, body.request).
 
 // "Same meaning?" yes/no → coachSaysNoticeMatches.
 router.put('/entries/:id/question/notice-match', async (req, res, next) => {

@@ -89,6 +89,8 @@ function composeFacts({ week, episode, entryDate, history }) {
     daysLogged: week?.daysLogged || 0,
     lowMoodDays: ongoing ? episode.days : null,
     caughtAlone: history?.caughtAlone?.of ? history.caughtAlone : null,
+    // Coaching so far, as a list for the coach's screen.
+    pastTraps: (history?.tagged || []).map((t) => ({ trapLabel: t.trapLabel, count: t.count, lastDate: t.lastDate })),
   };
 }
 
@@ -186,10 +188,10 @@ async function buildSummary(entry) {
 // Saves the snapshot for an entry (once). Returns the saved summary.
 async function saveSnapshot(entry) {
   const existing = await CoachSummary.findOne({ entryId: entry._id }).lean();
-  if (existing && existing.facts) return existing;
+  if (existing && existing.facts && existing.facts.pastTraps) return existing;
   const { learnerAlias, sections, facts, tip } = await buildSummary(entry);
   if (existing) {
-    // Snapshot from before key numbers and tips existed: keep its sections, add the rest.
+    // Snapshot from before key numbers, tips or the past-traps list existed: keep its sections, add the rest.
     await CoachSummary.updateOne({ _id: existing._id }, { $set: { facts, tip } });
     return { ...existing, facts, tip };
   }

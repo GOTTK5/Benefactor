@@ -16,7 +16,7 @@ api('GET', `/api/coach/entries/${entryId}`).then((e) => {
   $('choice-sub').textContent = `Round ${done} of up to ${e.maxRounds} is done.`;
   $('finish').href = `/coach/score/${entryId}`;
   if (e.canAskMore) {
-    $('next-round').textContent = `${done + 1} of ${e.maxRounds}`;
+    $('next-round').textContent = `${done + 1} (of up to ${e.maxRounds})`;
     $('ask-more').href = `/coach/review/${entryId}`;
   } else {
     $('ask-more').hidden = true;

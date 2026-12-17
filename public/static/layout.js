@@ -68,7 +68,7 @@ function scenarioTag(type) {
 function learnerPill(status, round = 1) {
   const map = {
     waiting: ['pill-wait', 'With your coach'],
-    question_sent: ['pill-turn', round > 1 ? `Your turn · round ${round}` : 'Your turn'],
+    question_sent: ['pill-turn', round > 1 ? 'Your turn: follow-up' : 'Your turn'],
     rewritten: ['pill-wait', 'With your coach'],
     scored: ['pill-done', 'Done'],
     safety_stop: ['pill-paused', 'Paused'],

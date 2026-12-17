@@ -76,12 +76,17 @@
           <label class="field">
             <span class="label">3. What do you want them to notice?</span>
             <textarea name="intendedNotice" id="notice" rows="2" maxlength="300" required placeholder="e.g. they're guessing her feelings; there could be other reasons she hasn't replied" style="min-height:64px"></textarea>
-            <span class="hint">One plain sentence. 🔒 Only you see this: the AI turns it into a question and must never copy your words.</span>
+            <span class="hint">One plain sentence, for the AI. The learner never sees it: the AI turns it into a question in its own words.</span>
           </label>
+          <div class="field">
+            <span class="label">Add a thinking tool for them <span class="muted" style="font-weight:400">(optional)</span></span>
+            <span class="hint" style="margin:-2px 0 8px">A short exercise shown under your question, to help them think it through. These are ready-made, so your words never reach them.</span>
+            <div class="tools" id="tools"></div>
+          </div>
           <label class="field">
             <span class="label">Private note <span class="muted" style="font-weight:400">(optional)</span></span>
             <textarea name="privateNote" id="note" rows="2" maxlength="1000" placeholder="Anything else the AI should keep in mind"></textarea>
-            <span class="hint">🔒 Only you see this too.</span>
+            <span class="hint">Also only for the AI. The learner never sees it.</span>
           </label>
           <div class="actions">
             <button type="submit" name="action" value="generate" id="generate" class="btn btn-primary btn-lg">4. Generate the question</button>

@@ -34,34 +34,36 @@
           <ul class="warnings" id="warnings"></ul>
           <p class="warnings" id="stale" hidden><span style="display:block;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px">⚠ You changed your review after this question was written. Write a new one before sending.</span></p>
 
-          <div id="edit-box" hidden style="margin-top:14px">
-            <label class="field"><span class="label">Edit the wording</span>
-              <textarea id="edit-text" rows="3" maxlength="600"></textarea>
-              <span class="hint">One question per line. Keep it open: ask, don't tell. Your edit gets checked again too.</span>
-            </label>
-            <div class="actions" style="margin-top:0">
-              <button type="button" id="save-edit" class="btn btn-primary btn-sm">Save and re-check</button>
-              <button type="button" id="cancel-edit" class="btn btn-ghost btn-sm">Cancel</button>
+          <div id="tool-preview" class="tool-card" hidden><span class="small muted">Thinking tool they'll see with it:</span><b id="tool-title"></b><span id="tool-text" class="small"></span></div>
+
+          <div id="reword-box" style="margin-top:16px">
+            <span class="label">Want different wording? Ask the AI to change it</span>
+            <span class="hint" style="margin:0 0 6px">You don't type the question yourself, so your own words never reach them. The new version is checked again.</span>
+            <div class="reword">
+              <button type="button" class="btn btn-secondary btn-sm reword-btn" data-request="shorter">Make it shorter</button>
+              <button type="button" class="btn btn-secondary btn-sm reword-btn" data-request="simpler">Simpler words</button>
+              <button type="button" class="btn btn-secondary btn-sm reword-btn" data-request="gentler">Gentler</button>
+              <button type="button" class="btn btn-secondary btn-sm reword-btn" data-request="closer">Closer to what they wrote</button>
             </div>
           </div>
         </section>
 
         <section class="card">
-          <h2>Did your meaning survive?</h2>
+          <h2>Did the question keep your meaning?</h2>
+          <p class="card-sub">A second AI read <b>only the question and their thought</b>, without your notes, and wrote down what it thinks the question wants them to notice. If that matches what you wrote, your meaning came through.</p>
           <div class="compare" style="margin-top:10px">
-            <div class="you"><h3>You wanted them to notice</h3><p id="intended"></p><p class="small muted" id="coach-trap"></p></div>
-            <div class="ai"><h3>The check read the question as</h3><p id="ai-notice"></p><p class="small muted" id="ai-trap"></p></div>
+            <div class="you"><h3>What you wanted them to notice</h3><p id="intended"></p><p class="small muted" id="coach-trap"></p></div>
+            <div class="ai"><h3>What the second AI thinks it's about</h3><p id="ai-notice"></p><p class="small muted" id="ai-trap"></p></div>
           </div>
           <div class="verdict">
-            <strong>Do these mean the same thing?</strong>
-            <button type="button" class="btn btn-secondary btn-sm toggle-btn choice" data-match="true">Yes, same meaning</button>
-            <button type="button" class="btn btn-secondary btn-sm toggle-btn choice" data-match="false">No, it drifted</button>
+            <strong>Do the two boxes say the same thing?</strong>
+            <button type="button" class="btn btn-secondary btn-sm toggle-btn choice" data-match="true">Yes, it matches</button>
+            <button type="button" class="btn btn-secondary btn-sm toggle-btn choice" data-match="false">No, it's different</button>
           </div>
         </section>
 
         <div class="actions" id="actions">
           <button type="button" id="approve-btn" class="btn btn-primary btn-lg">Send it</button>
-          <button type="button" id="edit-btn" class="btn btn-secondary">Edit wording</button>
           <button type="button" id="regen-btn" class="btn btn-ghost">Write a new one</button>
         </div>
         <p class="loading" id="busy" hidden><span class="spinner"></span> Working… this takes a few seconds.</p>
@@ -84,7 +86,7 @@
             <li>It uses their own words and situation.</li>
             <li>It doesn't name the trap, and doesn't just reassure.</li>
           </ul>
-          <p class="note small" style="margin:10px 0 0">🔒 They'll see only this question. Never your notes, the trap or these checks.</p>
+          <p class="note small" style="margin:10px 0 0">The learner sees only the question. Your notes, the trap and these checks stay with you.</p>
         </section>
       </aside>
     </div>

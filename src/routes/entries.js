@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { Entry, Question, Rewrite } = require('../models');
+const { Entry, Question, Rewrite, CoachReview } = require('../models');
+const TOOLS = require('../constants/tools');
 const { SCENARIO_TYPES } = require('../constants/enums');
 const { requireRole, requireConsent } = require('../middleware/auth');
 const { runSafetyCheck } = require('../safety/check');
@@ -91,16 +92,21 @@ async function findOwnEntry(req) {
 // The rounds B may see: only approved, sent questions, and B's own rewrites. Never the AI draft,
 // the intent check, or anything from the coach's review.
 async function learnerRounds(entryId) {
-  const [questions, rewrites] = await Promise.all([
+  const [questions, rewrites, toolPicks] = await Promise.all([
     Question.find({ entryId, coachApproved: true, sentAt: { $ne: null } }, { finalText: 1, sentAt: 1, round: 1 }).lean(),
     Rewrite.find({ entryId }, { text: 1, createdAt: 1, round: 1 }).lean(),
+    // Only the thinking tool is read from the coach's review: never their notes, trap or highlight.
+    CoachReview.find({ entryId, toolKey: { $ne: null } }, { round: 1, toolKey: 1 }).lean(),
   ]);
   return questions
     .sort((a, b) => (a.round || 1) - (b.round || 1))
     .map((q) => {
       const r = rewrites.find((x) => (x.round || 1) === (q.round || 1));
+      const pick = toolPicks.find((t) => (t.round || 1) === (q.round || 1));
+      const tool = pick && TOOLS.find((t) => t.key === pick.toolKey);
       return {
         round: q.round || 1,
+        tool: tool ? { title: tool.title, text: tool.text } : null,
         questions: q.finalText.split('\n').filter(Boolean),
         sentAt: q.sentAt,
         rewrite: r ? { text: r.text, createdAt: r.createdAt } : null,

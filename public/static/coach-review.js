@@ -115,6 +115,41 @@ function showTrapDefinition() {
   updateSteps();
 }
 
+// Thinking tools: one optional pick, shown to the learner under the question.
+let tools = [];
+function renderTools(selected) {
+  const box = document.getElementById('tools');
+  const option = (key, title, text) => {
+    const label = el('label', null, 'tool-option');
+    const input = el('input');
+    input.type = 'radio';
+    input.name = 'toolKey';
+    input.value = key;
+    input.checked = (selected || '') === key;
+    const body = el('span');
+    body.append(el('b', title), el('span', text, 'small muted'));
+    label.append(input, body);
+    return label;
+  };
+  box.replaceChildren(option('', 'No tool', 'Just the question.'), ...tools.map((t) => option(t.key, t.title, t.text)));
+}
+
+// Coaching so far as a list: one line per trap.
+function renderPastTraps(facts) {
+  const p = document.getElementById('s-coachingHistory');
+  const list = facts && facts.pastTraps;
+  if (!list || !list.length) return; // keep the sentence ("This is the first thought…")
+  const ul = el('ul', null, 'past-traps');
+  for (const t of list) {
+    const li = el('li');
+    li.append(el('b', t.trapLabel), el('span', ` tagged ${t.count} time${t.count === 1 ? '' : 's'}, last on ${niceDate(`${t.lastDate}T12:00:00`)}`, 'muted'));
+    ul.append(li);
+  }
+  const c = facts.caughtAlone;
+  const after = c ? el('p', `Since you started, they spotted their own pattern in ${c.caught} of ${c.of} first versions.`, 'small') : null;
+  p.replaceChildren(ul, ...(after ? [after] : []));
+}
+
 // Key numbers as chips, plus a tip on how to pitch the question.
 function renderFacts(summary) {
   const f = summary.facts;
@@ -135,11 +170,12 @@ function renderFacts(summary) {
   }
   const tip = document.getElementById('tip');
   tip.hidden = !summary.tip;
-  tip.textContent = summary.tip ? `Tip for your question: ${summary.tip}` : '';
+  tip.textContent = summary.tip ? `How to pitch it: ${summary.tip}` : '';
 }
 
 async function load() {
-  const [entryRes, trapRes] = await Promise.all([fetch(`/api/coach/entries/${entryId}`), fetch('/api/coach/traps')]);
+  const [entryRes, trapRes, toolRes] = await Promise.all([fetch(`/api/coach/entries/${entryId}`), fetch('/api/coach/traps'), fetch('/api/coach/tools')]);
+  tools = toolRes.ok ? await toolRes.json() : [];
   if (!entryRes.ok) throw new Error(entryRes.status === 404 ? 'Entry not found.' : 'Could not load the entry.');
   entry = await entryRes.json();
   traps = await trapRes.json();
@@ -169,6 +205,8 @@ async function load() {
     const dd = document.getElementById(`s-${key}`);
     if (dd) dd.textContent = text;
   }
+  renderPastTraps(entry.summary.facts);
+  renderTools(entry.review ? entry.review.toolKey : '');
   document.getElementById('s-generated').textContent = `As of ${new Date(entry.summary.generatedAt).toLocaleString()}, when they wrote this.`;
   document.getElementById('entry-meta').textContent =
     `About ${(SCENARIO_LABELS[entry.scenarioType] || entry.scenarioType).toLowerCase()} · waiting ${waitingTime(entry.createdAt)}. Find the line where the thinking goes off track, then tell the AI what you want them to notice.`;

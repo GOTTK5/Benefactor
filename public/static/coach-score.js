@@ -44,7 +44,7 @@ function render(d) {
   $('alias').textContent = d.learnerAlias;
   const n = d.roundsUsed;
   $('rounds-count').textContent = `${n} question${n === 1 ? '' : 's'} you asked`;
-  $('final-sub').textContent = `Their final version, after ${n} of up to ${d.maxRounds} round${n === 1 ? '' : 's'} of questions.`;
+  $('final-sub').textContent = `Their final version, after ${n} question${n === 1 ? '' : 's'} from you.`;
   roundsTimeline($('timeline'), { thoughtText: d.first.thoughtText, reasonsText: d.first.reasonsText, history: d.history || [] });
   $('first-text').textContent = `${d.first.thoughtText}\n\n${d.first.reasonsText}`;
   $('rewrite-text').textContent = d.rewrite.text;

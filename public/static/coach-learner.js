@@ -23,8 +23,10 @@ api('GET', `/api/coach/learners/${learnerId}`).then((d) => {
   document.getElementById('st-latest').textContent = last ? `${last.firstAvg} / 3` : '—';
   if (first && last && scored.length > 1) {
     const diff = r1(last.firstAvg - first.firstAvg);
-    document.getElementById('st-change').textContent = `${diff > 0 ? '+' : ''}${diff} point${Math.abs(diff) === 1 ? '' : 's'}`;
-    document.getElementById('st-change-lbl').textContent = `compared with their first week (${first.firstAvg} / 3)`;
+    document.getElementById('st-change').textContent = `${diff > 0 ? '+' : ''}${diff}`;
+    document.getElementById('st-change-lbl').textContent = diff === 0
+      ? `points: the same as their first week (${first.firstAvg} / 3)`
+      : `points ${diff > 0 ? 'higher' : 'lower'} than their first week (from ${first.firstAvg} / 3 to ${last.firstAvg} / 3)`;
   }
   document.getElementById('st-caught').textContent = `${t.caughtAlone} of ${t.scored}`;
   document.getElementById('st-rounds').textContent = t.roundsAvg != null ? `${t.roundsAvg} of ${d.maxRounds}` : '—';
@@ -68,6 +70,6 @@ api('GET', `/api/coach/learners/${learnerId}`).then((d) => {
   fillTable(document.getElementById('entry-table'), ['Date', 'Topic', 'Trap', 'Before', 'After', 'Questions'],
     d.entries.map((e) => [
       e.dateLabel, SCENARIO_LABELS[e.scenarioType] || e.scenarioType, e.trapLabel || '—', outOf3(e.first),
-      `${outOf3(e.rewrite)}${e.corrected ? ' (you changed it)' : ''}`, e.rounds != null ? `${e.rounds} of ${d.maxRounds}` : '—',
+      `${outOf3(e.rewrite)}${e.corrected ? " (you corrected the AI's score)" : ''}`, e.rounds != null ? `${e.rounds} of ${d.maxRounds}` : '—',
     ]));
 }).catch((e) => { document.getElementById('load-error').textContent = e.message; });

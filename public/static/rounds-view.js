@@ -2,7 +2,7 @@
 // Used by the coach's "What next?" and Score screens. Text only, never HTML.
 function roundsTimeline(list, { thoughtText, reasonsText, history, showCoachNotes = true, forLearner = false }) {
   const L = forLearner
-    ? { first: 'Your first version', q: (n) => `Round ${n}: your coach's question`, a: (n) => `Round ${n}: your new version` }
+    ? { first: 'Your first version', q: (n) => (n === 1 ? "Your coach's question" : "Your coach's follow-up question"), a: () => 'Your new version' }
     : { first: 'Their first version (before any help)', q: (n) => `Round ${n}: your question`, a: (n) => `Round ${n}: their new version` };
   const items = [];
   const first = el('li', null, 'tl-item tl-first');

@@ -45,7 +45,8 @@ The "remove the AI" test from the spec still holds: B can never write *to* A, on
 - **A states the intent explicitly**: highlighted line + trap + one "what I want them to notice" line. The question is written from these, not guessed.
 - **Blind round trip**: a second AI call, which never sees A's notes, reads the question cold and says what it points at. A compares that with their own line side by side and answers **"Same meaning?"**. The answer is saved (`coachSaysNoticeMatches`).
 - **Automatic warnings** (badge on the Approve screen): the check guessed a different trap, the question gives the answer, it's comfort only, it names the trap, or it copies 5+ words of A's private notes.
-- **A always has the last word**: send, edit (re-checked) or regenerate. An out-of-date question (review changed afterwards) can't be sent.
+- **A always has the last word, without typing the question**: send it, ask the AI to reword it (shorter, simpler words, gentler, closer to what B wrote), or have it write a new one. Every version is checked again. An out-of-date question (review changed afterwards) can't be sent.
+- **A can add a thinking tool** (e.g. "Facts or feelings?", "If it's true, what's one small step?"). These are ready-made exercises written into the app, so A's own words still never reach B.
 - **Measured**: a 22-case test set (`eval/intent-check/`) with deliberately bad questions. Latest run: **12 of 12 bad questions caught, 1 of 10 good questions wrongly flagged**. One prompt weakness (off-topic questions slipping through) was found on the real model and fixed.
 
 ## 5. How do you know B's thinking has actually improved?
@@ -63,7 +64,8 @@ The "remove the AI" test from the spec still holds: B can never write *to* A, on
 | **One coach** in the demo. Many learners can sign up, but all are assigned to the seeded coach | Spec choice (1:1 demo). Next: coach assignment and an admin who vets coaches |
 | **Improvement over weeks is shown on sample data** | Can't be proven in a few days. The sample data is labelled; real use needs weeks of entries |
 | **Rounds add back-and-forth** | Capped at 3 per thought; B never addresses A; every question is AI-worded and intent-checked. Still, it is the closest the product comes to a dialogue, so the cap matters |
-| **"Edit wording" lets the coach type the question** | Allowed by the spec (Approve / Edit / Regenerate). An edited question is re-checked and warned about if it copies the coach's notes, but the coach's own words can reach B this way |
+| **No free-text editing** | Removed on purpose: it let the coach's own words reach B, which breaks the brief. Rewording now goes through the AI with fixed requests. The trade-off: a coach can't fix one small word themselves |
+| **Scoring a fair worry** | The scorer's "both sides" check needs one real fact against the worry, so a learner whose worry is genuinely true can lose a point for being honest. The coach can correct it; changing the scorer prompt is an open decision |
 | **Scorer validated on a handful of drafts**; intent check on 22 cases written by the builder, on a lighter model | A bigger, independently written test set, and comparing coach corrections with AI marks over time |
 | **Coach judgment can be wrong** (e.g. the wrong trap), and then the coaching is wrong even if intent survives | Coach training; the trap-mismatch warning helps but can't judge the coach |
 | **Safety check is basic** (keywords + one AI call), not clinical-grade; the helpline must still be filled in from an official source | Documented in the spec and `docs/DEPLOY.md` |

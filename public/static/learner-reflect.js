@@ -18,16 +18,19 @@ async function load() {
 
   if (state === 'waiting') {
     if (answered.length) {
-      $('waiting-title').textContent = 'Your coach is reading your new version';
+      $('waiting-title').textContent = 'Thanks. Your coach will read your new version';
       $('waiting-text').textContent = answered.length < e.maxRounds
-        ? `They may send you one more question (you've done ${answered.length} of up to ${e.maxRounds} rounds), or finish here.`
-        : `That was the last of ${e.maxRounds} rounds. Your coach will finish here.`;
+        ? "Sometimes they send another question to help you look a little deeper. If they do, you'll see it here and on your home page."
+        : "You've thought this one through. Your coach will finish it from here.";
     }
   }
   if (state === 'answer') {
     const current = rounds.find((r) => r.round === e.round);
-    $('round-badge').textContent = `Round ${e.round} of up to ${e.maxRounds}`;
+    $('round-badge').textContent = 'Follow-up question';
+    $('round-badge').hidden = e.round <= 1;
     $('questions').replaceChildren(...current.questions.map((q) => el('p', q)));
+    $('tool').hidden = !current.tool;
+    if (current.tool) { $('tool-title').textContent = current.tool.title; $('tool-text').textContent = current.tool.text; }
     const box = $('current-text');
     if (e.round > 1) {
       const prev = rounds.find((r) => r.round === e.round - 1);
