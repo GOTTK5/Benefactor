@@ -3,15 +3,38 @@ let entry = null;
 let highlighted = '';
 let traps = [];
 
-// Draws one entry field, marking the highlighted text (first match only). Text nodes only, never HTML.
+const canEdit = () => entry && entry.status === 'waiting';
+
+// Splits text into sentences, keeping every character (so offsets still add up).
+function sentences(text) {
+  return text.match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [text];
+}
+
+// Draws one entry field as clickable sentences, marking the highlighted text (first match only,
+// and only in one field). Text nodes only, never HTML.
 function renderField(field) {
   const p = document.getElementById(field);
   const text = entry[field];
   p.replaceChildren();
-  const i = highlighted ? text.indexOf(highlighted) : -1;
-  const otherHasIt = field === 'reasonsText' && entry.thoughtText.includes(highlighted);
-  if (i < 0 || otherHasIt) { p.textContent = text; return; }
-  p.append(document.createTextNode(text.slice(0, i)), el('mark', highlighted), document.createTextNode(text.slice(i + highlighted.length)));
+  const otherHasIt = field === 'reasonsText' && highlighted && entry.thoughtText.includes(highlighted);
+  const hs = highlighted && !otherHasIt ? text.indexOf(highlighted) : -1;
+  const he = hs < 0 ? -1 : hs + highlighted.length;
+  let pos = 0;
+  for (const s of sentences(text)) {
+    const span = el('span', null, 'sentence');
+    span.dataset.sentence = s.trim();
+    const start = pos;
+    const end = pos + s.length;
+    // Parts of this sentence before / inside / after the highlight.
+    const cut = [start, Math.min(Math.max(hs, start), end), Math.min(Math.max(he, start), end), end];
+    for (let k = 0; k < 3; k++) {
+      const piece = text.slice(cut[k], cut[k + 1]);
+      if (!piece) continue;
+      span.append(k === 1 && hs >= 0 ? el('mark', piece) : document.createTextNode(piece));
+    }
+    p.append(span);
+    pos = end;
+  }
 }
 
 function setHighlight(text) {
@@ -24,21 +47,45 @@ function setHighlight(text) {
   document.getElementById('clear-highlight').hidden = !text;
 }
 
-// Turns a mouse/keyboard selection inside one entry field into the highlighted line.
+// The part of the current selection that lies inside one field's text ('' if none).
+function selectedTextIn(fieldEl, range) {
+  const fr = document.createRange();
+  fr.selectNodeContents(fieldEl);
+  if (range.compareBoundaryPoints(Range.START_TO_END, fr) <= 0 || range.compareBoundaryPoints(Range.END_TO_START, fr) >= 0) return '';
+  const r = range.cloneRange();
+  if (r.compareBoundaryPoints(Range.START_TO_START, fr) < 0) r.setStart(fr.startContainer, fr.startOffset);
+  if (r.compareBoundaryPoints(Range.END_TO_END, fr) > 0) r.setEnd(fr.endContainer, fr.endOffset);
+  return r.toString().trim();
+}
+
+let justSelected = 0;
+
+// Turns a selection (mouse drag, triple-click, keyboard, or a long-press on a phone) into the
+// highlighted line. A selection that runs past the text is trimmed to the box it is mostly in.
 function captureSelection() {
   const sel = window.getSelection();
-  if (!sel || sel.isCollapsed || !entry) return;
-  const fieldOf = (node) => node && (node.nodeType === 1 ? node : node.parentElement)?.closest('[data-field]');
-  const a = fieldOf(sel.anchorNode);
-  const b = fieldOf(sel.focusNode);
-  if (!a && !b) return; // selection somewhere else on the page
-  const err = document.getElementById('save-error');
-  if (a !== b) { err.textContent = 'Select text from the thought or the reasons, not both.'; return; }
-  const text = sel.toString().trim();
-  if (!text || !entry[a.dataset.field].includes(text)) return;
-  err.textContent = '';
+  if (!sel || sel.isCollapsed || !sel.rangeCount || !canEdit()) return;
+  const range = sel.getRangeAt(0);
+  const best = ['thoughtText', 'reasonsText']
+    .map((f) => ({ f, text: selectedTextIn(document.getElementById(f), range) }))
+    .sort((a, b) => b.text.length - a.text.length)[0];
+  if (!best.text || !entry[best.f].includes(best.text)) return; // selection somewhere else on the page
+  document.getElementById('save-error').textContent = '';
+  justSelected = Date.now();
   sel.removeAllRanges();
-  setHighlight(text);
+  setHighlight(best.text);
+}
+
+// A plain click on a sentence highlights that whole sentence.
+function clickSentence(e) {
+  const span = e.target.closest('.sentence');
+  if (!span || !canEdit() || Date.now() - justSelected < 400) return;
+  const sel = window.getSelection();
+  if (sel && !sel.isCollapsed) return; // a drag: captureSelection handles it
+  if (span.dataset.sentence) {
+    document.getElementById('save-error').textContent = '';
+    setHighlight(span.dataset.sentence);
+  }
 }
 
 function showTrapDefinition() {
@@ -95,7 +142,12 @@ async function load() {
 }
 
 document.addEventListener('mouseup', captureSelection);
+document.addEventListener('touchend', () => setTimeout(captureSelection, 50));
 document.addEventListener('keyup', (e) => { if (e.shiftKey) captureSelection(); });
+// Phones: a long-press selection changes without mouse events, so also watch the selection itself.
+let selTimer = null;
+document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = setTimeout(captureSelection, 700); });
+document.addEventListener('click', clickSentence);
 document.getElementById('clear-highlight').onclick = () => setHighlight('');
 document.getElementById('trap').onchange = showTrapDefinition;
 
@@ -104,7 +156,7 @@ document.getElementById('review-form').onsubmit = async (e) => {
   const err = document.getElementById('save-error');
   const ok = document.getElementById('save-ok');
   err.textContent = ''; ok.textContent = '';
-  if (!highlighted) { err.textContent = 'Select a line from the entry first.'; return; }
+  if (!highlighted) { err.textContent = 'Highlight a line first: click a sentence in the Thought or Reasons box above, or select part of it.'; return; }
   const generate = e.submitter && e.submitter.value === 'generate';
   const fields = Object.fromEntries(new FormData(e.target));
   delete fields.action;

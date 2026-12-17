@@ -68,3 +68,5 @@ fieldset.mood label, label.inline { display: flex; gap: 6px; align-items: center
 .helpline { font-size: 1.2rem; }
 .highlight-card { border-color: #257de0; }
 nav.row { font-size: .95rem; }
+.entry-text .sentence { cursor: pointer; border-radius: 3px; }
+.entry-text .sentence:hover { background: #fff6cc; }
