@@ -19,7 +19,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-flash-latest
+        value: gemini-flash-lite-latest
       - key: APP_TIMEZONE
         value: Asia/Kolkata
       # Safety screen helpline: fill in only from an official source page (SPEC section 14).

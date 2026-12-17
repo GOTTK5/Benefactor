@@ -93,7 +93,7 @@ That works too, but Render then knows nothing from `render.yaml`. Set these your
 | `SESSION_SECRET` | a long random string. Use Render's **Generate** button, or run `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `MONGODB_URI` | your Atlas string (ending in `.mongodb.net/coaching`) |
 | `GEMINI_API_KEY` | your Gemini key |
-| `GEMINI_MODEL` | `gemini-flash-latest` (or `gemini-flash-lite-latest` for more free requests) |
+| `GEMINI_MODEL` | `gemini-flash-lite-latest` (fast, more free requests) |
 | `APP_TIMEZONE` | `Asia/Kolkata` |
 
 Without `SESSION_SECRET` the app stops at start with "SESSION_SECRET must be set in production".

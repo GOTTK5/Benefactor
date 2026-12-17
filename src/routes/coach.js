@@ -258,7 +258,6 @@ router.post('/entries/:id/question', async (req, res, next) => {
       .join('\n');
 
     let questions;
-    let intent;
     try {
       questions = await ai.writeQuestions({
         thoughtText: learnerText.thoughtText,
@@ -272,10 +271,11 @@ router.post('/entries/:id/question', async (req, res, next) => {
         intendedNotice: review.intendedNotice,
         privateNote: noteForAI,
       });
-      intent = await intentFields(learnerText, review, questions.join('\n'));
     } catch (err) {
       return aiError(res, err);
     }
+    // The meaning check runs next, as its own step (POST .../question/check), so the coach sees the
+    // question straight away instead of waiting for both AI calls.
 
     const attempts = (question?.intentCheck?.attempts || 0) + 1;
     await Question.findOneAndUpdate(
@@ -288,7 +288,7 @@ router.post('/entries/:id/question', async (req, res, next) => {
           finalText: null,
           editedByCoach: false,
           coachApproved: false,
-          intentCheck: { ...intent, coachSaysNoticeMatches: null, attempts },
+          intentCheck: { guessedTrap: null, aiNoticeGuess: null, trapMatched: null, givesAnswer: null, comfortOnly: null, coachSaysNoticeMatches: null, attempts, pending: true },
         },
         $setOnInsert: { entryId: entry._id, round },
       },
@@ -315,9 +315,9 @@ router.get('/entries/:id/question', async (req, res, next) => {
     const text = currentText(question);
     const learnerText = await rounds.learnerTextForRound(entry, round, latest);
     const warnings = [];
-    if (ic.trapMatched === false) warnings.push(`The check read this as a different trap ("${guessed ? guessed.plainLabel : ic.guessedTrap}"). If you still mean yours, ask the AI to change it or write a new one.`);
-    if (ic.givesAnswer) warnings.push('It may hand them the answer instead of asking. Write a new one.');
-    if (ic.comfortOnly) warnings.push('It may only reassure them, without asking them to think. Write a new one.');
+    if (ic.pending) { /* meaning-check warnings come once the check has run */ } else if (ic.trapMatched === false) warnings.push(`The check read this as a different trap ("${guessed ? guessed.plainLabel : ic.guessedTrap}"). If you still mean yours, ask the AI to change it or write a new one.`);
+    if (!ic.pending && ic.givesAnswer) warnings.push('It may hand them the answer instead of asking. Write a new one.');
+    if (!ic.pending && ic.comfortOnly) warnings.push('It may only reassure them, without asking them to think. Write a new one.');
     warnings.push(...leakWarnings({ questionText: text, review, entry: { thoughtText: learnerText.thoughtText, reasonsText: `${entry.thoughtText} ${entry.reasonsText}` }, traps }));
 
     res.json({
@@ -346,6 +346,7 @@ router.get('/entries/:id/question', async (req, res, next) => {
         givesAnswer: ic.givesAnswer,
         comfortOnly: ic.comfortOnly,
         coachSaysNoticeMatches: ic.coachSaysNoticeMatches,
+        pending: Boolean(ic.pending),
         stale: isStale(question, review),
         sentAt: question.sentAt,
       },
@@ -359,6 +360,32 @@ router.get('/entries/:id/question', async (req, res, next) => {
 // There is no free-text edit: the coach's own words never reach the learner (SPEC section 4).
 // To change the wording, the coach asks the AI with a fixed request (see POST .../question, body.request).
 
+// Step 2 of writing a question: the blind meaning check (Prompt 2), as its own call.
+router.post('/entries/:id/question/check', async (req, res, next) => {
+  try {
+    const loaded = await loadForQuestion(req, res);
+    if (!loaded) return;
+    const { entry, review, question, round, latest } = loaded;
+    if (!question) return res.status(404).json({ error: 'No question yet' });
+    if (question.sentAt || !question.intentCheck.pending) return res.json({ ok: true, alreadyChecked: true });
+    const text = currentText(question);
+    let intent;
+    try {
+      intent = await intentFields(await rounds.learnerTextForRound(entry, round, latest), review, text);
+    } catch (err) {
+      return aiError(res, err);
+    }
+    // Only save if the question hasn't been replaced meanwhile (e.g. "Write a new one" clicked twice).
+    await Question.updateOne(
+      { _id: question._id, aiDraftText: question.aiDraftText, 'intentCheck.pending': true },
+      { $set: { intentCheck: { ...intent, coachSaysNoticeMatches: null, attempts: question.intentCheck.attempts, pending: false } } }
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // "Same meaning?" yes/no → coachSaysNoticeMatches.
 router.put('/entries/:id/question/notice-match', async (req, res, next) => {
   try {
@@ -367,6 +394,7 @@ router.put('/entries/:id/question/notice-match', async (req, res, next) => {
     const { question } = loaded;
     if (!question) return res.status(404).json({ error: 'No question yet' });
     if (question.sentAt) return res.status(409).json({ error: 'This question has already been sent' });
+    if (question.intentCheck.pending) return res.status(409).json({ error: 'The meaning check is still running' });
     if (typeof req.body.matches !== 'boolean') return res.status(400).json({ error: 'Answer yes or no' });
     question.intentCheck.coachSaysNoticeMatches = req.body.matches;
     await question.save();
@@ -385,6 +413,7 @@ router.post('/entries/:id/question/approve', async (req, res, next) => {
     const { entry, review, question, round } = loaded;
     if (!question) return res.status(404).json({ error: 'No question yet' });
     if (question.sentAt) return res.status(409).json({ error: 'This question has already been sent' });
+    if (question.intentCheck.pending) return res.status(409).json({ error: 'Wait for the meaning check to finish' });
     if (isStale(question, review)) return res.status(409).json({ error: 'You changed the review after this question was made. Write a new one first.' });
     if (question.intentCheck.coachSaysNoticeMatches == null) return res.status(400).json({ error: 'Answer "Same meaning?" first' });
 

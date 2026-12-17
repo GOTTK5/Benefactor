@@ -21,14 +21,17 @@ function render() {
   if (data.tool) { $('tool-title').textContent = data.tool.title; $('tool-text').textContent = data.tool.text; }
 
   const warn = data.warnings.length > 0 || q.stale;
-  $('badge').textContent = warn ? '⚠ Take a look' : '✓ Looks good';
-  $('badge').className = `pill ${warn ? 'pill-warn' : 'pill-ok'}`;
+  $('badge').textContent = q.pending ? 'Checking…' : warn ? '⚠ Take a look' : '✓ Looks good';
+  $('badge').className = `pill ${q.pending ? 'pill-wait' : warn ? 'pill-warn' : 'pill-ok'}`;
+  $('checking').hidden = !q.pending;
+  $('compare').hidden = q.pending;
+  document.querySelector('.verdict').hidden = q.pending;
   $('warnings').replaceChildren(...data.warnings.map((w) => el('li', w)));
   $('stale').hidden = !q.stale;
 
   $('intended').textContent = data.review.intendedNotice;
   $('coach-trap').textContent = `Your trap: ${data.review.trapLabel}`;
-  $('ai-notice').textContent = q.aiNoticeGuess.replace(/^This question wants the learner to notice\s*/i, '…');
+  $('ai-notice').textContent = (q.aiNoticeGuess || '').replace(/^This question wants the learner to notice\s*/i, '…');
   $('ai-trap').textContent = q.trapMatched === null
     ? `Its trap guess: ${q.guessedTrapLabel} (not compared, because you chose "Other")`
     : `Its trap guess: ${q.guessedTrapLabel} ${q.trapMatched ? '✓ same as yours' : '✗ different from yours'}`;
@@ -43,13 +46,29 @@ function render() {
   document.querySelectorAll('.choice').forEach((b) => { b.disabled = sent; });
   $('sent').hidden = !sent;
   if (sent) $('sent').textContent = `✓ Sent to ${data.learnerAlias} on ${new Date(q.sentAt).toLocaleString()}. They'll see it on their home page.`;
-  $('approve-btn').disabled = q.stale;
+  $('approve-btn').disabled = q.stale || q.pending;
   $('approve').hidden = false;
+}
+
+// Step 2: the meaning check runs after the question is shown, so the coach doesn't wait for both.
+let checking = false;
+async function runCheck() {
+  if (checking) return;
+  checking = true;
+  try {
+    await api('POST', `${base}/check`);
+  } catch (ex) {
+    $('action-error').textContent = `${ex.message} Use "Write a new one" to try again.`;
+  }
+  checking = false;
+  data = await api('GET', base);
+  render();
 }
 
 async function load() {
   data = await api('GET', viewRound ? `${base}?round=${encodeURIComponent(viewRound)}` : base);
   render();
+  if (data.question.pending && !data.question.sentAt) runCheck();
 }
 
 // Runs an action with the buttons disabled and a "working" note, then reloads.

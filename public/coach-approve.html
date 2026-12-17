@@ -51,7 +51,8 @@
         <section class="card">
           <h2>Did the question keep your meaning?</h2>
           <p class="card-sub">A second AI read <b>only the question and their thought</b>, without your notes, and wrote down what it thinks the question wants them to notice. If that matches what you wrote, your meaning came through.</p>
-          <div class="compare" style="margin-top:10px">
+          <p class="loading" id="checking" hidden><span class="spinner"></span> Checking the meaning… a second AI is reading the question. You can read it meanwhile.</p>
+          <div class="compare" id="compare" style="margin-top:10px">
             <div class="you"><h3>What you wanted them to notice</h3><p id="intended"></p><p class="small muted" id="coach-trap"></p></div>
             <div class="ai"><h3>What the second AI thinks it's about</h3><p id="ai-notice"></p><p class="small muted" id="ai-trap"></p></div>
           </div>

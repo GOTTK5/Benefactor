@@ -14,6 +14,9 @@ const questionSchema = new mongoose.Schema({
     givesAnswer: Boolean,
     comfortOnly: Boolean,
     coachSaysNoticeMatches: { type: Boolean, default: null },
+    // True between writing the question and finishing the meaning check (they run as two steps,
+    // so the coach can read the question while the check runs). Can't be sent while true.
+    pending: { type: Boolean, default: false },
     attempts: { type: Number, default: 1 },
   },
   // Before approval: the coach's edited version, if any. B may only see it once

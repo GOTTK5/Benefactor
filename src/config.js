@@ -32,7 +32,8 @@ module.exports = {
   // Same Gemini setup as the Twin project.
   gemini: {
     get apiKey() { return process.env.GEMINI_API_KEY || ''; },
-    get model() { return process.env.GEMINI_MODEL || 'gemini-flash-latest'; },
+    // Fast and with a bigger free quota than gemini-flash-latest (measured: ~1 s to write a question).
+    get model() { return process.env.GEMINI_MODEL || 'gemini-flash-lite-latest'; },
     // Tests only: point the client at a local fake Gemini server.
     get baseUrl() { return process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta'; },
   },

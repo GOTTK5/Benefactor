@@ -35,3 +35,28 @@ test('a model out of quota (429) falls back to another model and stays on it', a
 test('plain-language quota error', () => {
   assert.match(gemini.describeError(Object.assign(new Error('x'), { status: 429 })), /quota/);
 });
+
+test('a busy model (503) is not retried: another model answers at once, and is used for the next calls', async () => {
+  const g = (() => { delete require.cache[require.resolve('../src/ai/gemini')]; process.env.GEMINI_MODEL = 'gemini-busy-now'; return require('../src/ai/gemini'); })();
+  const calls = [];
+  const realFetch = global.fetch;
+  global.fetch = async (url) => {
+    calls.push(url);
+    if (url.includes('gemini-busy-now:generateContent')) return json(503, { error: { message: 'busy' } });
+    if (url.includes('/models?')) return json(200, { models: [
+      { name: 'models/gemini-busy-now', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-9-flash-lite', supportedGenerationMethods: ['generateContent'] },
+    ] });
+    if (url.includes('gemini-9-flash-lite:generateContent')) return json(200, { candidates: [{ content: { parts: [{ text: 'quick' }] } }] });
+    return json(500, {});
+  };
+  try {
+    assert.equal(await g.generate({ systemPrompt: 's', message: 'm' }), 'quick');
+    assert.equal(calls.filter((u) => u.includes('gemini-busy-now:generateContent')).length, 1); // no retries
+    calls.length = 0;
+    await g.generate({ systemPrompt: 's', message: 'again' });
+    assert.deepEqual(calls.map((u) => u.includes('gemini-9-flash-lite')), [true]); // straight to the stand-in
+  } finally {
+    global.fetch = realFetch;
+  }
+});

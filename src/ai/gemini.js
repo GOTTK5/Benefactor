@@ -3,7 +3,9 @@
 
 const config = require('../config');
 
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 15000;
+// A model that was busy or too slow is skipped for this long, so later calls don't wait on it again.
+const BUSY_COOLDOWN_MS = 5 * 60 * 1000;
 
 class AIUnavailableError extends Error {}
 
@@ -17,7 +19,9 @@ const isTimeout = (err) => err.name === 'TimeoutError' || err.name === 'AbortErr
 // Free-tier quotas are per model (e.g. 20 requests/day), so another model may still have room.
 const isQuota = (err) => err.status === 429;
 
-async function request(method, path, body, retries = 2) {
+// No same-model retries by default: when a model is busy, withModel moves to another model right away.
+// (Retrying the same busy model with pauses was the main cause of slow question generation.)
+async function request(method, path, body, retries = 0) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await requestOnce(method, path, body);
@@ -79,12 +83,14 @@ function rankChatModels(models) {
 }
 
 let activeModel = null;
+let standIn = null; // a model used instead of a busy one, until standInUntil
+let standInUntil = 0;
 let lastAnsweredBy = null; // the model that produced the most recent successful reply
 
 // 404 or 429 (quota used up) → switch model for the rest of this run;
 // 503/timeout → use another model for this request only.
 async function withModel(fn) {
-  const current = activeModel || config.gemini.model;
+  const current = standIn && Date.now() < standInUntil ? standIn : activeModel || config.gemini.model;
   const tracked = (model) => fn(model).then((out) => { lastAnsweredBy = model; return out; });
   try {
     return await tracked(current);
@@ -111,7 +117,9 @@ async function withModel(fn) {
       for (const alt of ranked.filter((n) => n !== current).slice(0, 2)) {
         try {
           const result = await tracked(alt);
-          console.warn(`[gemini] "${current}" overloaded — answered with "${alt}"`);
+          console.warn(`[gemini] "${current}" busy or slow — using "${alt}" for the next few minutes`);
+          standIn = alt;
+          standInUntil = Date.now() + BUSY_COOLDOWN_MS;
           return result;
         } catch (altErr) {
           if (!isOverloaded(altErr) && !isTimeout(altErr) && altErr.status !== 404) throw altErr;
@@ -163,7 +171,7 @@ function describeError(err) {
 }
 
 // The model currently in use (after any fallback switch).
-const currentModel = () => activeModel || config.gemini.model;
+const currentModel = () => (standIn && Date.now() < standInUntil ? standIn : activeModel || config.gemini.model);
 // The model that actually answered the last successful call (after any one-off fallback).
 const lastModel = () => lastAnsweredBy;
 
