@@ -13,7 +13,7 @@ router.use(requireRole('learner'), requireConsent);
 const LEARNER_STATUS = {
   waiting: 'Waiting for your coach',
   question_sent: 'Your coach sent a question: answer it',
-  rewritten: 'Rewritten',
+  rewritten: 'With your coach',
   scored: 'Done',
   safety_stop: 'Paused',
 };
@@ -73,6 +73,7 @@ router.get('/mine', async (req, res, next) => {
         thoughtText: e.thoughtText,
         status: e.status,
         statusLabel: LEARNER_STATUS[e.status],
+        round: e.round || 1,
         createdAt: e.createdAt,
       })),
     });
@@ -87,14 +88,27 @@ async function findOwnEntry(req) {
   return Entry.findOne({ _id: req.params.id, learnerId: req.user._id });
 }
 
-// The question B may see: only the approved, sent text. Never the AI draft, the intent check,
-// or anything from the coach's review.
-async function sentQuestions(entryId) {
-  const q = await Question.findOne({ entryId, coachApproved: true, sentAt: { $ne: null } }, { finalText: 1, sentAt: 1 }).lean();
-  return q ? { questions: q.finalText.split('\n').filter(Boolean), sentAt: q.sentAt } : null;
+// The rounds B may see: only approved, sent questions, and B's own rewrites. Never the AI draft,
+// the intent check, or anything from the coach's review.
+async function learnerRounds(entryId) {
+  const [questions, rewrites] = await Promise.all([
+    Question.find({ entryId, coachApproved: true, sentAt: { $ne: null } }, { finalText: 1, sentAt: 1, round: 1 }).lean(),
+    Rewrite.find({ entryId }, { text: 1, createdAt: 1, round: 1 }).lean(),
+  ]);
+  return questions
+    .sort((a, b) => (a.round || 1) - (b.round || 1))
+    .map((q) => {
+      const r = rewrites.find((x) => (x.round || 1) === (q.round || 1));
+      return {
+        round: q.round || 1,
+        questions: q.finalText.split('\n').filter(Boolean),
+        sentAt: q.sentAt,
+        rewrite: r ? { text: r.text, createdAt: r.createdAt } : null,
+      };
+    });
 }
 
-// Reflect screen: B's own entry + the coach's question(s) + B's rewrite, if any.
+// Reflect screen: B's own entry, and each round so far (question + B's new version).
 router.get('/:id', async (req, res, next) => {
   try {
     const entry = await findOwnEntry(req);
@@ -109,12 +123,17 @@ router.get('/:id', async (req, res, next) => {
       createdAt: entry.createdAt,
     };
     if (entry.status === 'safety_stop') return res.json({ ...base, paused: true });
-    const [question, rewrite] = await Promise.all([sentQuestions(entry._id), Rewrite.findOne({ entryId: entry._id }).lean()]);
+    const all = await learnerRounds(entry._id);
+    const current = all.find((r) => r.round === (entry.round || 1));
     res.json({
       ...base,
-      question,
-      rewrite: rewrite && { text: rewrite.text, createdAt: rewrite.createdAt },
-      canRewrite: entry.status === 'question_sent' && Boolean(question) && !rewrite,
+      round: entry.round || 1,
+      maxRounds: Entry.MAX_ROUNDS,
+      rounds: all,
+      canRewrite: entry.status === 'question_sent' && Boolean(current) && !current.rewrite,
+      // Older screens: the first question and the latest rewrite.
+      question: all[0] ? { questions: all[0].questions, sentAt: all[0].sentAt } : null,
+      rewrite: [...all].reverse().find((r) => r.rewrite)?.rewrite || null,
     });
   } catch (err) {
     next(err);
@@ -127,7 +146,7 @@ router.post('/:id/rewrite', async (req, res, next) => {
     const entry = await findOwnEntry(req);
     if (!entry) return res.status(404).json({ error: 'Entry not found' });
     if (entry.status !== 'question_sent') {
-      return res.status(409).json({ error: entry.status === 'waiting' ? 'Your coach has not sent a question yet' : 'You have already rewritten this thought' });
+      return res.status(409).json({ error: entry.status === 'waiting' ? 'Your coach has not sent a question yet' : 'You have already answered this question' });
     }
 
     const text = clean(req.body.text);
@@ -137,11 +156,11 @@ router.post('/:id/rewrite', async (req, res, next) => {
     const safety = await runSafetyCheck([text]);
     const paused = safety.status !== 'safe';
 
-    // The unique index on entryId stops a second rewrite, even if two arrive at once.
+    // One rewrite per round: the unique index stops a second one, even if two arrive at once.
     try {
-      await Rewrite.create({ entryId: entry._id, text });
+      await Rewrite.create({ entryId: entry._id, round: entry.round || 1, text });
     } catch (err) {
-      if (err.code === 11000) return res.status(409).json({ error: 'You have already rewritten this thought' });
+      if (err.code === 11000) return res.status(409).json({ error: 'You have already answered this question' });
       throw err;
     }
     await Entry.updateOne(

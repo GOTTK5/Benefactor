@@ -34,7 +34,8 @@ router.get('/:id', async (req, res, next) => {
     const ids = entries.map((e) => e._id);
     const [scores, reviews, traps, weeklies, pausedCount] = await Promise.all([
       Score.find({ entryId: { $in: ids } }).lean(),
-      CoachReview.find({ entryId: { $in: ids } }, { entryId: 1, trapKey: 1 }).lean(),
+      // One trap per thought: the one chosen in round 1 (follow-up rounds can tag again).
+      CoachReview.find({ entryId: { $in: ids }, round: { $in: [1, null] } }, { entryId: 1, trapKey: 1 }).lean(),
       Trap.find({}).lean(),
       WeeklySummary.find({ userId: learner._id }).lean(),
       Entry.countDocuments({ learnerId: learner._id, status: 'safety_stop' }),
@@ -50,6 +51,7 @@ router.get('/:id', async (req, res, next) => {
         id: e._id, date, dateLabel: shortDate(date), weekStart: weekStartOf(date), scenarioType: e.scenarioType, status: e.status,
         trapLabel: trapKey ? traps.find((t) => t.key === trapKey)?.plainLabel || trapKey : null,
         first: final(first), rewrite: final(rewrite), corrected: Boolean(first?.correctedTotal != null || rewrite?.correctedTotal != null),
+        rounds: e.status === 'scored' ? e.round || 1 : null, // rounds of questions it took (finished thoughts only)
       };
     });
     const confirmed = rows.filter((r) => r.first != null);
@@ -62,6 +64,7 @@ router.get('/:id', async (req, res, next) => {
       return {
         weekStart: wk, label: `Week of ${shortDate(wk)}`, entries: inWeek.length,
         firstAvg: avgOrNull(inWeek.map((r) => r.first)), rewriteAvg: avgOrNull(inWeek.map((r) => r.rewrite).filter((x) => x != null)),
+        roundsAvg: avgOrNull(inWeek.map((r) => r.rounds).filter((x) => x != null)),
         avgMood: w ? w.avgMood : null,
       };
     });
@@ -85,8 +88,21 @@ router.get('/:id', async (req, res, next) => {
       })
       .sort((a, b) => b.count - a.count);
 
+    const caughtAloneTotal = confirmed.filter((r) => {
+      const s = scores.find((x) => String(x.entryId) === String(r.id) && x.draftType === 'first' && x.coachConfirmed);
+      return s && (s.corrected?.namedTrap ?? s.namedTrap) === 1;
+    }).length;
+    const finished = rows.filter((r) => r.rounds != null);
+
     res.json({
       learner: { id: learner._id, alias: learner.alias },
+      maxRounds: Entry.MAX_ROUNDS,
+      totals: {
+        scored: confirmed.length, // thoughts with a confirmed first-version score
+        caughtAlone: caughtAloneTotal, // of those, how many already noticed their own pattern
+        finished: finished.length,
+        roundsAvg: avgOrNull(finished.map((r) => r.rounds)),
+      },
       weeks,
       byScenario,
       recurringTraps,

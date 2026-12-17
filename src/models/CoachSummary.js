@@ -11,6 +11,10 @@ const coachSummarySchema = new mongoose.Schema({
     profile: String,
     coachingHistory: String,
   },
+  // Extra, beyond the 5 sections: key numbers shown as chips, and one tip on how to pitch the question.
+  // Never a suggested trap.
+  facts: { type: mongoose.Schema.Types.Mixed, default: null },
+  tip: { type: String, default: null },
   generatedAt: { type: Date, default: Date.now },
 });
 

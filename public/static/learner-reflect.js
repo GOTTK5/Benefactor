@@ -1,10 +1,7 @@
-// The learner's view of one thought: waiting → answer the question → before/after.
+// The learner's view of one thought, through up to 3 rounds:
+// waiting → answer round N → coach is reading → (maybe another round) → done.
 const entryId = location.pathname.split('/').pop();
 const $ = (id) => document.getElementById(id);
-
-function paragraphs(lines) {
-  return lines.map((q) => el('p', q));
-}
 
 async function load() {
   const e = await api('GET', `/api/entries/${entryId}`);
@@ -12,30 +9,51 @@ async function load() {
   $('loading').hidden = true;
   $('meta').textContent = `${SCENARIO_LABELS[e.scenarioType] || e.scenarioType} · written ${niceDate(e.createdAt)}`;
 
-  const state = e.rewrite ? 'done' : e.question ? 'answer' : 'waiting';
+  const rounds = e.rounds || [];
+  const answered = rounds.filter((r) => r.rewrite);
+  const state = e.status === 'scored' ? 'done' : e.canRewrite ? 'answer' : 'waiting';
   $('waiting').hidden = state !== 'waiting';
   $('answer').hidden = state !== 'answer';
   $('done').hidden = state !== 'done';
 
   if (state === 'waiting') {
-    // Show what they wrote under the waiting banner.
-    const card = el('section', null, 'card flat');
-    card.append(el('h3', 'What you wrote', 'muted'));
-    const t = el('p', e.thoughtText, 'quote label-thought');
-    const r = el('p', e.reasonsText, 'quote label-reasons');
-    card.append(t, r);
-    $('waiting').after(card);
+    if (answered.length) {
+      $('waiting-title').textContent = 'Your coach is reading your new version';
+      $('waiting-text').textContent = answered.length < e.maxRounds
+        ? `They may send you one more question (you've done ${answered.length} of up to ${e.maxRounds} rounds), or finish here.`
+        : `That was the last of ${e.maxRounds} rounds. Your coach will finish here.`;
+    }
   }
   if (state === 'answer') {
-    $('thought').textContent = e.thoughtText;
-    $('reasons').textContent = e.reasonsText;
-    $('questions').replaceChildren(...paragraphs(e.question.questions));
+    const current = rounds.find((r) => r.round === e.round);
+    $('round-badge').textContent = `Round ${e.round} of up to ${e.maxRounds}`;
+    $('questions').replaceChildren(...current.questions.map((q) => el('p', q)));
+    const box = $('current-text');
+    if (e.round > 1) {
+      const prev = rounds.find((r) => r.round === e.round - 1);
+      $('current-label').textContent = 'Your latest version';
+      box.replaceChildren(el('p', prev.rewrite.text, 'quote tl-rewrite'));
+    } else {
+      box.replaceChildren(el('p', e.thoughtText, 'quote label-thought'), el('p', e.reasonsText, 'quote label-reasons'));
+    }
   }
   if (state === 'done') {
     $('before-thought').textContent = e.thoughtText;
     $('before-reasons').textContent = e.reasonsText;
-    $('done-question').replaceChildren(...paragraphs(e.question ? e.question.questions : []));
-    $('rewrite-text').textContent = e.rewrite.text;
+    const last = answered[answered.length - 1];
+    $('final-text').textContent = last ? last.rewrite.text : '';
+    $('after-label').textContent = `After ${answered.length} question${answered.length === 1 ? '' : 's'}`;
+  }
+  // Show the journey once there's more than the first version to show.
+  if (state !== 'waiting' || answered.length || rounds.length) {
+    const showJourney = (state === 'answer' && e.round > 1) || state === 'done' || (state === 'waiting' && answered.length);
+    $('journey').hidden = !showJourney;
+    if (showJourney) roundsTimeline($('timeline'), { thoughtText: e.thoughtText, reasonsText: e.reasonsText, history: rounds, forLearner: true });
+  }
+  if (state === 'waiting' && !answered.length) {
+    const card = el('section', null, 'card flat');
+    card.append(el('h3', 'What you wrote', 'muted'), el('p', e.thoughtText, 'quote label-thought'), el('p', e.reasonsText, 'quote label-reasons'));
+    $('waiting').after(card);
   }
   $('reflect').hidden = false;
 }

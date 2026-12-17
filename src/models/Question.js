@@ -1,8 +1,9 @@
 const mongoose = require('mongoose');
 
 const questionSchema = new mongoose.Schema({
-  // One question per entry. Regenerate replaces the draft and counts an attempt.
-  entryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Entry', required: true, unique: true },
+  // One question per entry per round. Regenerate replaces the draft and counts an attempt.
+  entryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Entry', required: true },
+  round: { type: Number, min: 1, max: 3, default: 1 },
   reviewId: { type: mongoose.Schema.Types.ObjectId, ref: 'CoachReview', required: true },
   aiDraftText: { type: String, required: true }, // 1-2 questions, one per line
   generatedAt: { type: Date, default: Date.now },
@@ -23,6 +24,7 @@ const questionSchema = new mongoose.Schema({
   sentAt: { type: Date, default: null },
 });
 
+questionSchema.index({ entryId: 1, round: 1 }, { unique: true });
 questionSchema.statics.TEXT_MAX = 600;
 
 module.exports = mongoose.model('Question', questionSchema);

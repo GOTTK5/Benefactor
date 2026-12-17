@@ -1,5 +1,6 @@
 const learnerId = location.pathname.split('/').pop();
-const show = (v) => (v == null ? '—' : String(v));
+const outOf3 = (v) => (v == null ? '—' : `${v} / 3`);
+const r1 = (n) => Math.round(n * 10) / 10;
 
 function fillTable(table, headers, rows) {
   table.replaceChildren();
@@ -17,22 +18,26 @@ api('GET', `/api/coach/learners/${learnerId}`).then((d) => {
   const scored = d.weeks.filter((w) => w.firstAvg != null);
   const first = scored[0];
   const last = scored[scored.length - 1];
-  const caught = d.recurringTraps.reduce((n, t) => n + t.caughtAlone, 0);
-  document.getElementById('st-latest').textContent = last ? last.firstAvg : '—';
-  document.getElementById('st-change').textContent = first && last && scored.length > 1
-    ? `${last.firstAvg - first.firstAvg >= 0 ? '+' : ''}${Math.round((last.firstAvg - first.firstAvg) * 10) / 10}` : '—';
-  document.getElementById('st-caught').textContent = caught;
-  document.getElementById('st-coached').textContent = d.entries.filter((e) => e.first != null).length;
+  const t = d.totals;
 
-  // One plain-language answer to "is it working?"
-  let headline = 'Not enough scored thoughts yet. Confirm a few scores and the trend will show here.';
+  document.getElementById('st-latest').textContent = last ? `${last.firstAvg} / 3` : '—';
+  if (first && last && scored.length > 1) {
+    const diff = r1(last.firstAvg - first.firstAvg);
+    document.getElementById('st-change').textContent = `${diff > 0 ? '+' : ''}${diff} point${Math.abs(diff) === 1 ? '' : 's'}`;
+    document.getElementById('st-change-lbl').textContent = `compared with their first week (${first.firstAvg} / 3)`;
+  }
+  document.getElementById('st-caught').textContent = `${t.caughtAlone} of ${t.scored}`;
+  document.getElementById('st-rounds').textContent = t.roundsAvg != null ? `${t.roundsAvg} of ${d.maxRounds}` : '—';
+
+  // One plain-language answer.
+  let headline = "Not enough scored thoughts yet. Once you've confirmed a few scores, you'll see here whether they're improving.";
   if (scored.length >= 2) {
     const diff = last.firstAvg - first.firstAvg;
     headline = diff > 0.4
-      ? `Yes, so far. Their first versions went from ${first.firstAvg} to ${last.firstAvg} out of 3 over ${scored.length} weeks: they're doing more of the thinking on their own.`
+      ? `Yes, so far. In their first week, their thoughts scored ${first.firstAvg} out of 3 before any help from you. In the latest week: ${last.firstAvg} out of 3. They're doing more of the thinking on their own.`
       : diff < -0.4
-        ? `Not lately. Their first versions dropped from ${first.firstAvg} to ${last.firstAvg} out of 3. Check whether the topics got harder (see "By topic").`
-        : `Holding steady at about ${last.firstAvg} out of 3 for their first versions. Look at which traps keep coming up.`;
+        ? `Not lately. Before any help, their thoughts went from ${first.firstAvg} to ${last.firstAvg} out of 3. Check whether the topics got harder (see "Scores by topic").`
+        : `About the same so far: around ${last.firstAvg} out of 3 before any help. Look at which traps keep coming up.`;
   }
   document.getElementById('headline').textContent = headline;
 
@@ -41,25 +46,28 @@ api('GET', `/api/coach/learners/${learnerId}`).then((d) => {
   lineChart(document.getElementById('score-chart'), {
     labels,
     series: [
-      { name: 'First version', color: CHART_COLORS.blue, values: d.weeks.map((w) => w.firstAvg) },
-      { name: 'Rewrite', color: CHART_COLORS.orange, values: d.weeks.map((w) => w.rewriteAvg) },
+      { name: 'Before your questions', color: CHART_COLORS.blue, values: d.weeks.map((w) => w.firstAvg) },
+      { name: 'After your questions', color: CHART_COLORS.orange, values: d.weeks.map((w) => w.rewriteAvg) },
     ],
-    yMin: 0, yMax: 3, yTicks: [0, 1, 2, 3], height: 230, ariaLabel: 'Average first-version and rewrite score by week',
+    yMin: 0, yMax: 3, yTicks: [0, 1, 2, 3], yFormat: (v) => `${v}`, height: 230, ariaLabel: 'Average score before and after your questions, by week, out of 3',
   });
   lineChart(document.getElementById('mood-chart'), {
     labels, series: [{ name: 'Average mood', color: CHART_COLORS.gray, values: d.weeks.map((w) => w.avgMood) }],
-    yMin: 1, yMax: 5, yTicks: [1, 2, 3, 4, 5], height: 170, ariaLabel: 'Average mood by week',
+    yMin: 1, yMax: 5, yTicks: [1, 2, 3, 4, 5], height: 170, ariaLabel: 'Average mood by week, 1 to 5',
   });
 
-  fillTable(document.getElementById('trap-table'), ['Trap', 'Tagged', 'Caught alone'],
-    d.recurringTraps.map((t) => [t.formalName ? `${t.plainLabel} (${t.formalName})` : t.plainLabel, t.count, t.caughtAlone]));
-  fillTable(document.getElementById('scenario-table'), ['Topic', 'Thoughts', 'First version', 'Rewrite'],
-    d.byScenario.map((s) => [SCENARIO_LABELS[s.scenarioType] || s.scenarioType, s.entries, show(s.firstAvg), show(s.rewriteAvg)]));
-  const notes = ['Newest first. Scores are out of 3.'];
-  if (d.unconfirmed) notes.push(`${d.unconfirmed} rewrite${d.unconfirmed === 1 ? '' : 's'} still need${d.unconfirmed === 1 ? 's' : ''} your score check.`);
-  if (d.pausedCount) notes.push(`${d.pausedCount} paused for safety, not counted.`);
+  fillTable(document.getElementById('trap-table'), ['Trap', 'Thoughts with this trap', 'They spotted it themselves'],
+    d.recurringTraps.map((x) => [x.plainLabel, x.count, `${x.caughtAlone} of ${x.count}`]));
+  fillTable(document.getElementById('scenario-table'), ['Topic', 'Thoughts', 'Before', 'After'],
+    d.byScenario.map((s) => [SCENARIO_LABELS[s.scenarioType] || s.scenarioType, s.entries, outOf3(s.firstAvg), outOf3(s.rewriteAvg)]));
+
+  const notes = ['Newest first. "Before" is how they first wrote it; "After" is their final version.'];
+  if (d.unconfirmed) notes.push(`${d.unconfirmed} thought${d.unconfirmed === 1 ? '' : 's'} still need${d.unconfirmed === 1 ? 's' : ''} your score check.`);
+  if (d.pausedCount) notes.push(`${d.pausedCount} paused for safety (not counted).`);
   document.getElementById('entries-note').textContent = notes.join(' ');
-  fillTable(document.getElementById('entry-table'), ['Date', 'Topic', 'Trap', 'First', 'Rewrite'],
-    d.entries.map((e) => [e.dateLabel, SCENARIO_LABELS[e.scenarioType] || e.scenarioType, show(e.trapLabel), show(e.first), `${show(e.rewrite)}${e.corrected ? ' ✎' : ''}`]));
-  document.getElementById('dash').hidden = false;
+  fillTable(document.getElementById('entry-table'), ['Date', 'Topic', 'Trap', 'Before', 'After', 'Questions'],
+    d.entries.map((e) => [
+      e.dateLabel, SCENARIO_LABELS[e.scenarioType] || e.scenarioType, e.trapLabel || '—', outOf3(e.first),
+      `${outOf3(e.rewrite)}${e.corrected ? ' (you changed it)' : ''}`, e.rounds != null ? `${e.rounds} of ${d.maxRounds}` : '—',
+    ]));
 }).catch((e) => { document.getElementById('load-error').textContent = e.message; });

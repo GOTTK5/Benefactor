@@ -1,9 +1,10 @@
 const config = require('./config');
-const { connect } = require('./db');
+const { connect, syncAllIndexes } = require('./db');
 const { createApp } = require('./app');
 
 async function main() {
   const conn = await connect();
+  await syncAllIndexes();
   const app = createApp({ mongoClient: conn.getClient() });
   if (!config.gemini.apiKey) {
     console.warn('[config] GEMINI_API_KEY is not set: questions and scores cannot be made, and every new entry is paused for safety (fail safe).');

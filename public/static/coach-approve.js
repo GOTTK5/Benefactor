@@ -1,5 +1,6 @@
 const entryId = location.pathname.split('/').pop();
 const base = `/api/coach/entries/${entryId}/question`;
+const viewRound = new URLSearchParams(location.search).get('round'); // looking at an already-sent round
 const $ = (id) => document.getElementById(id);
 let data = null;
 
@@ -8,6 +9,12 @@ function render() {
   $('alias').textContent = data.learnerAlias;
   $('approve-btn').textContent = `Send to ${data.learnerAlias}`;
   $('thought').textContent = data.thoughtText;
+  $('thought-label').textContent = data.isLatestVersion ? 'Their latest version' : 'Their thought';
+  $('focus-line').textContent = `“${data.review.highlightedText}”`;
+  if (data.round > 1) {
+    $('round-badge').hidden = false;
+    $('round-badge').textContent = `Round ${data.round} of up to ${data.maxRounds}`;
+  }
   $('question').replaceChildren(...q.text.split('\n').map((line) => el('p', line)));
   $('question-meta').textContent = `Version ${q.attempts}${q.editedByCoach ? ', edited by you' : ', written by the AI'}`;
 
@@ -38,7 +45,7 @@ function render() {
 }
 
 async function load() {
-  data = await api('GET', base);
+  data = await api('GET', viewRound ? `${base}?round=${encodeURIComponent(viewRound)}` : base);
   render();
 }
 

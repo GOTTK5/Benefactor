@@ -20,7 +20,7 @@
 
   <div class="stats">
     <div class="stat hl"><div class="num" id="n-waiting">–</div><div class="lbl">waiting for a question</div></div>
-    <div class="stat"><div class="num" id="n-score">–</div><div class="lbl">scores to check</div></div>
+    <div class="stat"><div class="num" id="n-score">–</div><div class="lbl">new versions to read</div></div>
     <div class="stat"><div class="num" id="n-oldest">–</div><div class="lbl">longest wait</div></div>
     <div class="stat"><div class="num" id="n-paused">–</div><div class="lbl">paused for safety</div></div>
   </div>
@@ -34,9 +34,9 @@
       </section>
 
       <section class="card" id="score-section">
-        <div class="card-title"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><div><h2 style="margin:0">Check scores</h2><span class="card-sub">The learner has rewritten their thought. Confirm or correct the AI's marks.</span></div></div>
+        <div class="card-title"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><div><h2 style="margin:0">They rewrote it: what next?</h2><span class="card-sub">Read their new version. Ask one more question (up to 3 rounds), or finish and check the scores.</span></div></div>
         <ul id="to-score" class="entry-list" style="margin-top:12px"></ul>
-        <div id="score-empty" class="empty" hidden><b>Nothing to check</b>Scores appear here after a learner rewrites a thought.</div>
+        <div id="score-empty" class="empty" hidden><b>Nothing here right now</b>When a learner answers your question, their new version shows up here.</div>
       </section>
 
       <section class="card rose flat" id="paused-section" hidden>
@@ -52,7 +52,8 @@
           <li><b>Read and highlight</b><span>Pick the line where the thinking goes off track.</span></li>
           <li><b>Say what they should notice</b><span>Choose the trap and write it in your own words. Only you see this.</span></li>
           <li><b>Check the AI's question</b><span>It turns your intent into an open question. You approve, edit or regenerate it.</span></li>
-          <li><b>Confirm the scores</b><span>After they rewrite, check how clearly they thought it through.</span></li>
+          <li><b>Read their new version</b><span>Ask one more question if it's not there yet (up to 3 rounds), or finish.</span></li>
+          <li><b>Confirm the scores</b><span>Check how clearly they thought it through, before and after.</span></li>
         </ol>
       </section>
       <section class="card" id="learners">

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What next? · Benefactor</title>
+  <link rel="icon" href="/static/img/logo.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="app-header" data-nav="coach" data-active="queue"></header>
+<main class="page">
+  <a class="back" href="/coach">‹ Back to queue</a>
+  <div class="page-head">
+    <div class="text">
+      <h1><span id="alias">…</span> answered your question</h1>
+      <p class="lead" id="lead">Read how their thinking moved. Then decide: ask one more question, or finish here.</p>
+    </div>
+    <img src="/static/img/review.svg" alt="">
+  </div>
+  <p class="error" id="load-error" role="alert"></p>
+
+  <div id="next" hidden>
+    <div class="grid-main">
+      <section class="card">
+        <h2>How it went, round by round</h2>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+
+      <aside class="stack">
+        <section class="card tinted" id="choice">
+          <h2>What next?</h2>
+          <p class="card-sub" id="choice-sub"></p>
+          <div class="choice-cards">
+            <a class="choice-card" id="ask-more" href="#">
+              <b>Ask one more question</b>
+              <span id="ask-more-sub">Their new version still has a trap in it. You'll highlight a line in it and send round <span id="next-round"></span>.</span>
+            </a>
+            <a class="choice-card primary" id="finish" href="#">
+              <b>Finish and check the scores</b>
+              <span>They've thought it through well enough. The AI marks their first and final versions, and you confirm.</span>
+            </a>
+          </div>
+          <p class="note small" id="limit-note" hidden>This thought has had all 3 rounds, so the next step is to finish. Keeping it to 3 rounds stops coaching from turning into a chat.</p>
+        </section>
+        <section class="card flat">
+          <p class="small muted" style="margin:0">💡 <b>When to ask one more:</b> the new version still says the same thing in other words, or it swings to "everything's fine". <b>When to finish:</b> they've named the pattern, looked at both sides, or landed on a fairer view, even if it's not perfect.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+<script src="/static/layout.js"></script>
+<script src="/static/rounds-view.js"></script>
+<script src="/static/coach-next.js"></script>
+</body>
+</html>

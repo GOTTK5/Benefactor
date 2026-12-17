@@ -37,18 +37,27 @@ const ENTRIES = [
   [19, 'study', 'I got a low mark in my first quiz. I am going to fail this whole course.', 'I got 4 out of 10. Everyone else seemed to do better.',
     'I am going to fail this whole course.', 'catastrophising', 'one quiz is a small part of the course, not the final result',
     'How much of your final grade does this one quiz count for, and what is still left in the course?',
-    'The quiz was 5% of the grade. I did badly on it, but there is a lot of the course left. I am worried, but failing the course is not decided yet.',
-    s(0, 0, 0), s(0, 1, 1), null],
+    'Maybe I will not fail the whole course. But I am still bad at quizzes.',
+    s(0, 0, 0), s(0, 1, 1), null,
+    { highlight: 'I am still bad at quizzes.', trap: 'overgeneralising', notice: 'one quiz result is not the same as being bad at all quizzes',
+      question: 'How did the other quizzes and tests in this course go before this one?',
+      rewrite: 'The quiz was 5% of the grade and my earlier tests were fine. I did badly on this one, but there is a lot of the course left. I am worried, but failing the course is not decided yet.' }],
   [17, 'relationship', 'My roommate did not say hi this morning. She must be annoyed with me.', 'She usually says hi. I left dishes in the sink last night.',
     'She must be annoyed with me.', 'mind_reading', 'there are other reasons someone might not say hi',
     'What else might explain her not saying hi this morning, apart from being annoyed with you?',
-    'She might have been tired or in a hurry. I left the dishes, so maybe she was a bit annoyed, but I do not know that. I can just ask her.',
-    s(0, 0, 0), s(1, 1, 0), null],
+    'She might have been tired. I still think she is annoyed with me.',
+    s(0, 0, 0), s(1, 1, 0), null,
+    { highlight: 'I still think she is annoyed with me.', trap: 'mind_reading', notice: 'they are still guessing; they could find out instead of assuming',
+      question: 'What could you do to find out how she actually feels, instead of guessing?',
+      rewrite: 'She might have been tired or in a hurry. I left the dishes, so maybe she was a bit annoyed, but I do not know that. I can just ask her.' }],
   [13, 'study', 'I could not finish the past paper in time. I am useless at exams.', 'I ran out of time on the last two questions. I studied for hours.',
     'I am useless at exams.', 'all_or_nothing', 'not finishing one practice paper does not make them useless at exams',
     'You finished most of the paper. What does that say about the parts you can already do?',
-    'I finished most of the paper and the first parts went fine. I am slow on the long questions, so I need to practise timing. I am not useless.',
-    s(0, 1, 0), s(1, 1, 0), s(1, 1, 1)],
+    'I finished most of the paper, so maybe I am not useless. I am just useless at timing.',
+    s(0, 1, 0), s(1, 1, 0), s(1, 1, 1),
+    { highlight: 'I am just useless at timing.', trap: 'all_or_nothing', notice: 'being slow on long questions is a skill gap, not being useless',
+      question: 'How slow were you on the long questions compared to the time you had: completely out of time, or just a little short?',
+      rewrite: 'I finished most of the paper and the first parts went fine. I am slow on the long questions, so I need to practise timing. I am not useless.' }],
   [11, 'study', 'I feel so anxious that I know I will go blank in the exam.', 'My heart was racing all morning. Last time I felt like this I forgot things.',
     'I know I will go blank in the exam.', 'emotional_reasoning', 'feeling anxious is not proof of what will happen in the exam',
     'When you have felt anxious before an exam in the past, how did the exam itself actually go?',
@@ -112,16 +121,26 @@ async function main() {
 
     const e = entriesByDay.get(n);
     if (!e) continue;
-    const [, scenarioType, thoughtText, reasonsText, highlightedText, trapKey, intendedNotice, question, rewriteText, first, rewriteAi, correction] = e;
-    const entry = await m.Entry.create({ learnerId: learner._id, coachId: coach._id, scenarioType, thoughtText, reasonsText, status: 'scored', createdAt: at(date, 8) });
+    const [, scenarioType, thoughtText, reasonsText, highlightedText, trapKey, intendedNotice, question, rewriteText, first, rewriteAi, correction, round2] = e;
+    const entry = await m.Entry.create({ learnerId: learner._id, coachId: coach._id, scenarioType, thoughtText, reasonsText, status: 'scored', round: round2 ? 2 : 1, createdAt: at(date, 8) });
     await saveSnapshot(entry);
-    const review = await m.CoachReview.create({ entryId: entry._id, coachId: coach._id, highlightedText, trapKey, intendedNotice, privateNote: '', createdAt: at(date, 9), updatedAt: at(date, 9) });
+    const review = await m.CoachReview.create({ entryId: entry._id, round: 1, coachId: coach._id, highlightedText, trapKey, intendedNotice, privateNote: '', createdAt: at(date, 9), updatedAt: at(date, 9) });
     await m.Question.create({
-      entryId: entry._id, reviewId: review._id, aiDraftText: question, generatedAt: at(date, 9),
+      entryId: entry._id, round: 1, reviewId: review._id, aiDraftText: question, generatedAt: at(date, 9),
       intentCheck: { guessedTrap: trapKey, aiNoticeGuess: `This question wants the learner to notice that ${intendedNotice}`, trapMatched: true, givesAnswer: false, comfortOnly: false, coachSaysNoticeMatches: true, attempts: 1 },
       finalText: question, coachApproved: true, editedByCoach: false, sentAt: at(date, 10),
     });
-    await m.Rewrite.create({ entryId: entry._id, text: rewriteText, createdAt: at(date, 13) });
+    await m.Rewrite.create({ entryId: entry._id, round: 1, text: rewriteText, createdAt: at(date, 12) });
+    if (round2) {
+      // A second round: the coach asked one more question about the learner's new version.
+      const r2 = await m.CoachReview.create({ entryId: entry._id, round: 2, coachId: coach._id, highlightedText: round2.highlight, trapKey: round2.trap, intendedNotice: round2.notice, privateNote: '', createdAt: at(date, 13), updatedAt: at(date, 13) });
+      await m.Question.create({
+        entryId: entry._id, round: 2, reviewId: r2._id, aiDraftText: round2.question, generatedAt: at(date, 13),
+        intentCheck: { guessedTrap: round2.trap, aiNoticeGuess: `This question wants the learner to notice that ${round2.notice}`, trapMatched: true, givesAnswer: false, comfortOnly: false, coachSaysNoticeMatches: true, attempts: 1 },
+        finalText: round2.question, coachApproved: true, editedByCoach: false, sentAt: at(date, 13),
+      });
+      await m.Rewrite.create({ entryId: entry._id, round: 2, text: round2.rewrite, createdAt: at(date, 14) });
+    }
     await m.Score.create(scoreDoc(entry._id, 'first', first, at(date, 15), null));
     await m.Score.create(scoreDoc(entry._id, 'rewrite', rewriteAi, at(date, 15), correction));
   }
@@ -139,7 +158,7 @@ async function main() {
   console.log(`Sample data for B-104 (today ${TODAY}):`);
   console.log(`  check-ins: ${await m.CheckIn.countDocuments({ userId: learner._id })} (today left for a live check-in)`);
   console.log(`  episode:   ${ep ? `${ep.startDate} → ${ep.endDate}, ${ep.days} days, ${ep.status}, reason ${ep.userReason}` : 'none'}`);
-  console.log(`  entries:   ${ENTRIES.length} coached (first-draft totals ${ENTRIES.map((e) => e[9].namedTrap + e[9].bothSides + e[9].balanced).join(' → ')}), 1 waiting`);
+  console.log(`  entries:   ${ENTRIES.length} coached (first-draft totals ${ENTRIES.map((e) => e[9].namedTrap + e[9].bothSides + e[9].balanced).join(' → ')}; rounds ${ENTRIES.map((e) => (e[12] ? 2 : 1)).join(' → ')}), 1 waiting`);
   console.log('  relationship: sleep → mood (sample)');
 }
 

@@ -27,7 +27,7 @@ function entryItem(e) {
     help.href = '/learner/safety';
     main.append(help);
   }
-  item.append(main, learnerPill(e.status));
+  item.append(main, learnerPill(e.status, e.round));
   if (!paused) item.append(el('span', '›', 'go'));
   li.append(item);
   return li;

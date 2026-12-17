@@ -2,12 +2,13 @@
 Promise.all([api('GET', '/api/progress'), api('GET', '/api/entries/mine')]).then(([d, mine]) => {
   const n = d.caughtThisWeek;
   document.getElementById('caught-headline').textContent = n
-    ? `You caught ${n} thinking trap${n === 1 ? '' : 's'} on your own this week`
-    : d.caught.length ? 'Keep going: you have caught traps on your own before' : 'Your progress';
-  document.getElementById('stat-week').textContent = n;
-  document.getElementById('stat-total').textContent = d.caught.length;
-  document.getElementById('stat-thoughts').textContent = mine.entries.filter((e) => ['rewritten', 'scored'].includes(e.status)).length;
-  document.getElementById('stat-checkins').textContent = d.days.filter((x) => x.mood != null).length;
+    ? `This week you spotted the trap yourself in ${n} of your ${d.scoredThisWeek} thought${d.scoredThisWeek === 1 ? '' : 's'}`
+    : d.caughtTotal ? `You've spotted the trap yourself in ${d.caughtTotal} of ${d.scoredTotal} thoughts so far` : 'Your progress';
+  document.getElementById('stat-week').textContent = d.scoredThisWeek ? `${n} of ${d.scoredThisWeek}` : '0';
+  document.getElementById('stat-total').textContent = `${d.caughtTotal} of ${d.scoredTotal}`;
+  const visible = mine.entries.filter((e) => e.status !== 'safety_stop');
+  document.getElementById('stat-thoughts').textContent = `${visible.filter((e) => e.status === 'scored').length} of ${visible.length}`;
+  document.getElementById('stat-checkins').textContent = `${d.checkInDays} of ${d.totalDays}`;
 
   document.getElementById('caught-empty').hidden = d.caught.length > 0;
   document.getElementById('caught-list').replaceChildren(...d.caught.map((c) => {

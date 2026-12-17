@@ -77,6 +77,32 @@ function coachingHistory({ history }) {
   return `You've tagged: ${list}.${since}`;
 }
 
+// Key numbers for the chips at the top of the summary.
+function composeFacts({ week, episode, entryDate, history }) {
+  const ongoing = episode && (episode.status === 'open' || episode.endDate >= entryDate);
+  return {
+    mood: week?.avgMood ?? null,
+    moodPct: week?.changeVsLastWeek?.moodPct ?? null,
+    sleep: week?.avgSleep ?? null,
+    sleepPct: week?.changeVsLastWeek?.sleepPct ?? null,
+    exerciseDays: week?.daysLogged ? week.exerciseDays : null,
+    daysLogged: week?.daysLogged || 0,
+    lowMoodDays: ongoing ? episode.days : null,
+    caughtAlone: history?.caughtAlone?.of ? history.caughtAlone : null,
+  };
+}
+
+// One tip on how to pitch the question: tone and approach only, never which trap it is.
+function composeTip({ week, episode, entryDate, history }) {
+  const ongoing = episode && (episode.status === 'open' || episode.endDate >= entryDate);
+  const c = history?.caughtAlone;
+  if (ongoing) return 'Their mood has been low for a few days. Keep the question short and gentle, about one small, concrete thing.';
+  if (!history?.tagged?.length) return "This is your first review for them. One simple question about something concrete they wrote works best.";
+  if (c && c.of >= 2 && c.caught / c.of >= 0.5) return 'They often spot their own patterns now. A light nudge may be enough: ask, and let them do the work.';
+  if (week?.avgMood >= 3.5 && (week.changeVsLastWeek?.moodPct ?? 0) >= 0) return "They're having a steadier week. You can ask them to look at both sides more fully.";
+  return 'Ask about something concrete they wrote: a fact, a past example, or another way to see it.';
+}
+
 // Pure: takes only the fields it needs, so nothing else (name, email, notes…) can end up in it.
 function composeSections(data) {
   return {
@@ -93,7 +119,8 @@ async function loadHistory(entry) {
     { learnerId: entry.learnerId, createdAt: { $lt: entry.createdAt }, status: { $ne: 'safety_stop' } },
     { _id: 1, createdAt: 1 }
   ).lean();
-  const reviews = await CoachReview.find({ entryId: { $in: earlier.map((e) => e._id) } }, { trapKey: 1, entryId: 1 }).lean();
+  // One trap per thought: the one chosen in round 1.
+  const reviews = await CoachReview.find({ entryId: { $in: earlier.map((e) => e._id) }, round: { $in: [1, null] } }, { trapKey: 1, entryId: 1 }).lean();
   if (!reviews.length) return { tagged: [], caughtAlone: null };
 
   const created = new Map(earlier.map((e) => [String(e._id), e.createdAt]));
@@ -137,8 +164,11 @@ async function buildSummary(entry) {
     Relationship.findOne({ userId: entry.learnerId }).sort({ strength: -1 }).lean(),
     loadHistory(entry),
   ]);
+  const data = { entryDate, episode, week, prevWeek, history };
   return {
     learnerAlias: learner?.alias || 'Unknown',
+    facts: composeFacts(data),
+    tip: composeTip(data),
     sections: composeSections({
       entryDate,
       episode,
@@ -156,14 +186,19 @@ async function buildSummary(entry) {
 // Saves the snapshot for an entry (once). Returns the saved summary.
 async function saveSnapshot(entry) {
   const existing = await CoachSummary.findOne({ entryId: entry._id }).lean();
-  if (existing) return existing;
-  const { learnerAlias, sections } = await buildSummary(entry);
+  if (existing && existing.facts) return existing;
+  const { learnerAlias, sections, facts, tip } = await buildSummary(entry);
+  if (existing) {
+    // Snapshot from before key numbers and tips existed: keep its sections, add the rest.
+    await CoachSummary.updateOne({ _id: existing._id }, { $set: { facts, tip } });
+    return { ...existing, facts, tip };
+  }
   try {
-    return (await CoachSummary.create({ entryId: entry._id, learnerAlias, sections, generatedAt: new Date() })).toObject();
+    return (await CoachSummary.create({ entryId: entry._id, learnerAlias, sections, facts, tip, generatedAt: new Date() })).toObject();
   } catch (err) {
     if (err.code === 11000) return CoachSummary.findOne({ entryId: entry._id }).lean();
     throw err;
   }
 }
 
-module.exports = { composeSections, buildSummary, saveSnapshot };
+module.exports = { composeSections, composeFacts, composeTip, buildSummary, saveSnapshot };

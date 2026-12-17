@@ -46,10 +46,12 @@ After `npm run seed` and `npm run sample` (demo logins and passwords are in `.en
    and the 5-section summary. Highlight "She must be angry with me.", pick "Guessing what others think", write the
    notice line → **Save and generate question** (needs `GEMINI_API_KEY`).
 3. **Approve:** compare your notice line with the AI's reading, answer "Same meaning?", approve.
-4. **Learner:** open the entry → read the question → write the rewrite.
-5. **Coach:** Queue → "Scores to check" → the AI scores both drafts → confirm or correct.
-6. **Coach:** "Learner dashboard: B-104" → first-draft scores rising over the weeks, mood alongside.
-7. **Safety:** as the learner, write an entry with a crisis phrase (e.g. "I don't want to be alive") → the Safety
+4. **Learner:** open the entry → read the question → write the new version.
+5. **Coach:** Queue → "They rewrote it: what next?" → read how it moved → **Ask one more question** (round 2,
+   highlight a line in their new version) or **Finish and check the scores**. Up to 3 rounds per thought.
+6. **Scores:** the AI marks the first version and the final version → confirm or correct.
+7. **Coach:** Learners → B-104 → scores before your questions rising over the weeks, fewer rounds needed, mood alongside.
+8. **Safety:** as the learner, write an entry with a crisis phrase (e.g. "I don't want to be alive") → the Safety
    screen; the coach sees only "Paused for safety". A new learner who signs up sees the Consent screen first.
 
 The sample entries, questions, rewrites and scores are hand-written (score reasons start with "Sample:"),

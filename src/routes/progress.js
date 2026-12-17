@@ -51,7 +51,7 @@ router.get('/', async (req, res, next) => {
     const ids = entries.map((e) => e._id);
     const [scores, reviews, traps] = await Promise.all([
       Score.find({ entryId: { $in: ids }, draftType: 'first', coachConfirmed: true }).lean(),
-      CoachReview.find({ entryId: { $in: ids } }, { entryId: 1, trapKey: 1 }).lean(),
+      CoachReview.find({ entryId: { $in: ids }, round: { $in: [1, null] } }, { entryId: 1, trapKey: 1 }).lean(),
       Trap.find({}, { key: 1, plainLabel: 1 }).lean(),
     ]);
     const created = new Map(entries.map((e) => [String(e._id), e.createdAt]));
@@ -64,9 +64,18 @@ router.get('/', async (req, res, next) => {
         return { trapLabel: label(trapOf.get(String(s.entryId))), date, dateLabel: shortDate(date) };
       })
       .sort((a, b) => b.date.localeCompare(a.date));
-    const thisWeek = caught.filter((c) => c.date >= weekStartOf(today)).length;
+    const weekStart = weekStartOf(today);
+    const thisWeek = caught.filter((c) => c.date >= weekStart).length;
+    // Denominators, so every number reads as "X of Y".
+    const scoredDates = scores.map((s) => getLocalDateString(config.timezone, created.get(String(s.entryId))));
+    const scoredThisWeek = scoredDates.filter((d) => d >= weekStart).length;
 
-    res.json({ days, insight: insight(checkIns), caught, caughtThisWeek: thisWeek });
+    res.json({
+      days, insight: insight(checkIns), caught,
+      caughtThisWeek: thisWeek, scoredThisWeek,
+      caughtTotal: caught.length, scoredTotal: scores.length,
+      checkInDays: days.filter((x) => x.mood != null).length, totalDays: days.length,
+    });
   } catch (err) {
     next(err);
   }

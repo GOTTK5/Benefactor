@@ -13,7 +13,7 @@
   <a class="back" href="#" id="back-review">‹ Back to the review</a>
   <div class="page-head">
     <div class="text">
-      <h1>Check the question before <span id="alias">…</span> sees it</h1>
+      <h1>Check the question before <span id="alias">…</span> sees it <span id="round-badge" class="round-badge" hidden></span></h1>
       <p class="lead">The AI wrote this from your notes. A separate check, which never saw your notes, says what it thinks the question points at. If that matches what you meant, send it.</p>
     </div>
     <img src="/static/img/question.svg" alt="">
@@ -70,8 +70,11 @@
 
       <aside class="stack">
         <section class="card flat">
-          <h3 class="muted" style="text-transform:uppercase;letter-spacing:.05em;font-size:.75rem">Their thought</h3>
+          <h3 class="muted" style="text-transform:uppercase;letter-spacing:.05em;font-size:.75rem" id="thought-label">Their thought</h3>
           <p class="quote" id="thought"></p>
+          <h3 class="muted" style="text-transform:uppercase;letter-spacing:.05em;font-size:.75rem;margin-top:12px">The line you highlighted</h3>
+          <p class="focus-line" id="focus-line"></p>
+          <p class="note small" style="margin:6px 0 0">The question should be about this line.</p>
         </section>
         <section class="card tinted flat">
           <h2>What makes a good question</h2>

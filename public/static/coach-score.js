@@ -42,9 +42,10 @@ function updateTotal(draftType) {
 
 function render(d) {
   $('alias').textContent = d.learnerAlias;
-  $('trap').textContent = d.review ? d.review.trapLabel : '—';
-  $('notice').textContent = d.review ? d.review.intendedNotice : '—';
-  $('question').textContent = d.question || '—';
+  const n = d.roundsUsed;
+  $('rounds-count').textContent = `${n} question${n === 1 ? '' : 's'} you asked`;
+  $('final-sub').textContent = `Their final version, after ${n} of up to ${d.maxRounds} round${n === 1 ? '' : 's'} of questions.`;
+  roundsTimeline($('timeline'), { thoughtText: d.first.thoughtText, reasonsText: d.first.reasonsText, history: d.history || [] });
   $('first-text').textContent = `${d.first.thoughtText}\n\n${d.first.reasonsText}`;
   $('rewrite-text').textContent = d.rewrite.text;
   renderChecks('first', d.first.score);

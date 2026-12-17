@@ -15,19 +15,19 @@
   <p class="loading" id="loading"><span class="spinner"></span> Loading…</p>
 
   <div id="reflect" hidden>
-    <!-- Waiting for the coach -->
+    <!-- Waiting for the coach (first question, or deciding after a new version) -->
     <section id="waiting" class="banner teal" hidden>
       <img src="/static/img/waiting.svg" alt="">
-      <div class="text"><h2>Your coach is reading this</h2><p class="muted" style="margin:0">When they send you a question, it will show up here and on your home page.</p></div>
+      <div class="text"><h2 id="waiting-title">Your coach is reading this</h2><p class="muted" style="margin:0" id="waiting-text">When they send you a question, it will show up here and on your home page.</p></div>
     </section>
 
-    <!-- Question received: answer it -->
+    <!-- A question to answer -->
     <div id="answer" hidden>
       <ol class="steps"><li class="done">Read the question</li><li class="current">Think it over</li><li>Write the thought again</li></ol>
       <div class="grid-main">
         <div class="stack">
           <section class="card">
-            <div class="card-title"><h2 style="margin:0">A question from your coach</h2></div>
+            <div class="card-title" style="justify-content:space-between"><h2 style="margin:0">A question from your coach</h2><span class="round-badge" id="round-badge"></span></div>
             <p class="card-sub">Take your time. There's no right answer, and nobody is checking how fast you reply.</p>
             <div class="question-box" id="questions"></div>
           </section>
@@ -44,9 +44,8 @@
         </div>
         <aside class="stack">
           <section class="card flat">
-            <h3 class="muted" style="text-transform:uppercase;letter-spacing:.05em;font-size:.75rem">What you wrote</h3>
-            <p class="quote label-thought" id="thought"></p>
-            <p class="quote label-reasons" id="reasons"></p>
+            <h3 class="muted" style="text-transform:uppercase;letter-spacing:.05em;font-size:.75rem" id="current-label">What you wrote</h3>
+            <div id="current-text"></div>
           </section>
           <section class="card amber flat">
             <h2>Things that can help</h2>
@@ -60,23 +59,30 @@
       </div>
     </div>
 
-    <!-- Rewritten: before and after -->
+    <!-- Finished: first vs final -->
     <div id="done" hidden>
       <section class="banner teal">
         <img src="/static/img/growth.svg" alt="">
-        <div class="text"><h2>Nice work. You looked at it again.</h2><p class="muted" style="margin:0">Your coach will see how you thought it through. Over time, you'll start spotting these patterns on your own.</p></div>
+        <div class="text"><h2>Nice work. You looked at it again.</h2><p class="muted" style="margin:0" id="done-text">Over time, you'll start spotting these patterns on your own, before anyone asks.</p></div>
         <a class="btn btn-secondary" href="/learner/progress">See your progress</a>
       </section>
       <div class="grid-2">
         <section class="card flat"><h3 class="muted">Before</h3><p class="quote label-thought" id="before-thought"></p><p class="quote label-reasons" id="before-reasons"></p></section>
-        <section class="card flat" style="border-color:var(--brand-100)"><h3 style="color:var(--brand-700)">After the question</h3><p class="question-box small" id="done-question" style="font-size:.95rem"></p><p class="quote" id="rewrite-text" style="border-left-color:var(--brand-500);background:var(--brand-50)"></p></section>
+        <section class="card flat" style="border-color:var(--brand-100)"><h3 style="color:var(--brand-700)" id="after-label">After</h3><p class="quote" id="final-text" style="border-left-color:var(--brand-500);background:var(--brand-50)"></p></section>
       </div>
     </div>
+
+    <!-- The journey so far -->
+    <section class="card" id="journey" style="margin-top:18px" hidden>
+      <h2>How your thinking moved</h2>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
 
     <p class="muted small" id="meta" style="margin-top:14px"></p>
   </div>
 </main>
 <script src="/static/layout.js"></script>
+<script src="/static/rounds-view.js"></script>
 <script src="/static/learner-reflect.js"></script>
 </body>
 </html>

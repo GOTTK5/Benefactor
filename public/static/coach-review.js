@@ -3,7 +3,11 @@ let entry = null;
 let highlighted = '';
 let traps = [];
 
-const canEdit = () => entry && entry.status === 'waiting';
+// The coach can edit while a round is being prepared (round 1 while waiting, or a follow-up round).
+const canEdit = () => entry && entry.workingRound != null;
+// The texts that can be highlighted this round: thought + reasons in round 1, their latest version after.
+const fields = () => Object.keys(entry.highlightFields || { thoughtText: 1, reasonsText: 1 });
+const fieldText = (f) => entry.highlightFields[f];
 
 // Splits text into sentences, keeping every character (so offsets still add up).
 function sentences(text) {
@@ -14,9 +18,9 @@ function sentences(text) {
 // and only in one field). Text nodes only, never HTML.
 function renderField(field) {
   const p = document.getElementById(field);
-  const text = entry[field];
+  const text = fieldText(field);
   p.replaceChildren();
-  const otherHasIt = field === 'reasonsText' && highlighted && entry.thoughtText.includes(highlighted);
+  const otherHasIt = field === 'reasonsText' && highlighted && fieldText('thoughtText')?.includes(highlighted);
   const hs = highlighted && !otherHasIt ? text.indexOf(highlighted) : -1;
   const he = hs < 0 ? -1 : hs + highlighted.length;
   let pos = 0;
@@ -39,8 +43,7 @@ function renderField(field) {
 
 function setHighlight(text) {
   highlighted = text;
-  renderField('thoughtText');
-  renderField('reasonsText');
+  for (const f of fields()) renderField(f);
   const box = document.getElementById('highlighted');
   box.textContent = text ? `“${text}”` : 'No line highlighted yet.';
   box.classList.toggle('empty-hl', !text);
@@ -54,7 +57,7 @@ function updateSteps() {
     highlight: Boolean(highlighted),
     trap: Boolean(document.getElementById('trap').value),
     notice: Boolean(document.getElementById('notice').value.trim()),
-    generate: Boolean(entry && (entry.hasQuestion || entry.status !== 'waiting')),
+    generate: Boolean(entry && (entry.hasQuestion || entry.workingRound == null)),
   };
   let currentSet = false;
   for (const li of document.querySelectorAll('#steps li')) {
@@ -82,10 +85,10 @@ function captureSelection() {
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount || !canEdit()) return;
   const range = sel.getRangeAt(0);
-  const best = ['thoughtText', 'reasonsText']
+  const best = fields()
     .map((f) => ({ f, text: selectedTextIn(document.getElementById(f), range) }))
     .sort((a, b) => b.text.length - a.text.length)[0];
-  if (!best.text || !entry[best.f].includes(best.text)) return; // selection somewhere else on the page
+  if (!best.text || !fieldText(best.f).includes(best.text)) return; // selection somewhere else on the page
   document.getElementById('save-error').textContent = '';
   justSelected = Date.now();
   sel.removeAllRanges();
@@ -112,6 +115,29 @@ function showTrapDefinition() {
   updateSteps();
 }
 
+// Key numbers as chips, plus a tip on how to pitch the question.
+function renderFacts(summary) {
+  const f = summary.facts;
+  const box = document.getElementById('facts');
+  box.replaceChildren();
+  if (f) {
+    const chip = (value, label, pct) => {
+      const c = el('span', null, 'fact');
+      c.append(el('b', value), document.createTextNode(` ${label}`));
+      if (pct != null && pct !== 0) c.append(el('span', ` ${pct > 0 ? '▲' : '▼'} ${Math.abs(Math.round(pct))}%`, pct > 0 ? 'up' : 'down'));
+      return c;
+    };
+    if (f.lowMoodDays) box.append(chip(String(f.lowMoodDays), 'low-mood days in a row'));
+    if (f.mood != null) box.append(chip(`${f.mood}/5`, 'mood this week', f.moodPct));
+    if (f.sleep != null) box.append(chip(`${f.sleep} h`, 'sleep a night', f.sleepPct));
+    if (f.exerciseDays != null) box.append(chip(`${f.exerciseDays} of ${f.daysLogged}`, 'days moving'));
+    if (f.caughtAlone) box.append(chip(`${f.caughtAlone.caught} of ${f.caughtAlone.of}`, 'traps spotted on their own'));
+  }
+  const tip = document.getElementById('tip');
+  tip.hidden = !summary.tip;
+  tip.textContent = summary.tip ? `Tip for your question: ${summary.tip}` : '';
+}
+
 async function load() {
   const [entryRes, trapRes] = await Promise.all([fetch(`/api/coach/entries/${entryId}`), fetch('/api/coach/traps')]);
   if (!entryRes.ok) throw new Error(entryRes.status === 404 ? 'Entry not found.' : 'Could not load the entry.');
@@ -126,6 +152,19 @@ async function load() {
     document.getElementById('entry-meta').textContent = 'This thought was paused by the safety check.';
     return;
   }
+  // Rounds: in round 2+, show the earlier rounds and highlight in their latest version.
+  const round = entry.workingRound || entry.round;
+  if (round > 1) {
+    document.getElementById('round-badge').hidden = false;
+    document.getElementById('round-badge').textContent = `Round ${round} of up to ${entry.maxRounds}`;
+    document.getElementById('history-card').hidden = false;
+    roundsTimeline(document.getElementById('history'), entry);
+    document.getElementById('first-fields').hidden = true;
+    document.getElementById('latest-field').hidden = false;
+    document.getElementById('hl-title').textContent = '1. Highlight a line in their latest version';
+  }
+  renderFacts(entry.summary);
+
   for (const [key, text] of Object.entries(entry.summary.sections)) {
     const dd = document.getElementById(`s-${key}`);
     if (dd) dd.textContent = text;
@@ -148,17 +187,25 @@ async function load() {
     document.getElementById('note').value = entry.review.privateNote || '';
   }
   setHighlight(entry.review ? entry.review.highlightedText : '');
-  if (entry.hasQuestion && entry.status === 'waiting') {
+  if (entry.hasQuestion && canEdit()) {
     document.getElementById('open-question').hidden = false;
     document.getElementById('open-question-link').href = `/coach/approve/${entryId}`;
     document.getElementById('generate').textContent = '4. Write a new question';
   }
   showTrapDefinition();
 
-  if (entry.status !== 'waiting') {
+  if (!canEdit()) {
     for (const c of document.getElementById('review-form').elements) c.disabled = true;
-    document.getElementById('sent-banner').hidden = false;
-    document.getElementById('sent-link').href = `/coach/approve/${entryId}`;
+    const banner = document.getElementById('sent-banner');
+    const [title, text, label, href] =
+      entry.status === 'scored' ? ['This thought is finished', 'You confirmed the scores. Nothing more to do here.', 'See the scores', `/coach/score/${entryId}`]
+      : entry.status === 'rewritten' ? [`All ${entry.maxRounds} rounds are done`, 'The next step is to finish and check the scores.', 'Go to next step', `/coach/next/${entryId}`]
+      : [`Round ${entry.round} question sent`, "They haven't answered yet. You'll see their new version in your queue.", 'See the question', `/coach/approve/${entryId}?round=${entry.round}`];
+    banner.querySelector('h2').textContent = title;
+    banner.querySelector('p').textContent = text;
+    document.getElementById('sent-link').textContent = label;
+    document.getElementById('sent-link').href = href;
+    banner.hidden = false;
   }
   document.getElementById('review').hidden = false;
   updateSteps();

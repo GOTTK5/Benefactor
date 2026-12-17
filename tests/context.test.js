@@ -107,3 +107,29 @@ test('progress insight: careful wording, needs 3+ days on each side and a clear 
   assert.match(insight([ci(4, 8), ci(2, 5)]), /^Keep checking in/); // too few days
   assert.match(insight([ci(3, 8), ci(3, 8), ci(3, 8), ci(3, 5), ci(3, 5), ci(3, 5)]), /^Keep checking in/); // no gap
 });
+
+const { composeTip, composeFacts } = require('../src/summary/coachSummary');
+
+test('summary tip: about tone and approach only, never a trap', () => {
+  const tips = [
+    composeTip(base), // low-mood streak
+    composeTip({ ...base, episode: null }), // first review
+    composeTip({ ...base, episode: null, history: { tagged: [{}], caughtAlone: { caught: 2, of: 3 } } }),
+    composeTip({ ...base, episode: null, history: { tagged: [{}], caughtAlone: { caught: 0, of: 3 } }, week: { avgMood: 4, changeVsLastWeek: { moodPct: 10 } } }),
+    composeTip({ ...base, episode: null, history: { tagged: [{}], caughtAlone: { caught: 0, of: 3 } }, week: { avgMood: 2 } }),
+  ];
+  assert.match(tips[0], /low for a few days.*gentle/);
+  assert.match(tips[1], /first review/);
+  assert.match(tips[2], /spot their own patterns/);
+  assert.match(tips[3], /steadier week/);
+  assert.match(tips[4], /something concrete/);
+  const text = tips.join(' ').toLowerCase();
+  for (const t of SYSTEM_TRAPS.filter((x) => x.key !== 'other')) {
+    for (const name of [t.plainLabel, t.formalName]) assert.ok(!text.includes(name.toLowerCase()), name);
+  }
+});
+
+test('summary facts: numbers for the chips, nothing identifying', () => {
+  const f = composeFacts(base);
+  assert.deepEqual(f, { mood: 1.8, moodPct: -43.8, sleep: 5.4, sleepPct: -21.7, exerciseDays: 1, daysLogged: 4, lowMoodDays: 4, caughtAlone: null });
+});

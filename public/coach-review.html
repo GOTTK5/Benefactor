@@ -13,7 +13,7 @@
   <a class="back" href="/coach">‹ Back to queue</a>
   <div class="page-head">
     <div class="text">
-      <h1>Review <span id="alias">…</span>'s thought</h1>
+      <h1>Review <span id="alias">…</span>'s thought <span id="round-badge" class="round-badge" hidden></span></h1>
       <p class="lead" id="entry-meta">Find the line where the thinking goes off track, then tell the AI what you want them to notice.</p>
     </div>
     <img src="/static/img/review.svg" alt="">
@@ -40,14 +40,26 @@
 
     <div class="grid-main">
       <div class="stack">
+        <section class="card" id="history-card" hidden>
+          <h2>Earlier rounds</h2>
+          <p class="card-sub">What you asked, and how their thinking moved.</p>
+          <ol class="timeline" id="history"></ol>
+        </section>
+
         <section class="card">
-          <h2>1. Highlight the line to work on</h2>
-          <p class="card-sub"><b>Click a sentence</b> to highlight it, or select part of one with your mouse.</p>
+          <h2 id="hl-title">1. Highlight the line to work on</h2>
+          <p class="card-sub"><b>Why highlight?</b> The question will focus on the line you pick, so choose the part where the thinking goes off track. <b>Click a sentence</b>, or select part of one.</p>
           <div class="entry-text" style="margin-top:10px">
-            <h3>Thought</h3>
-            <p data-field="thoughtText" id="thoughtText"></p>
-            <h3>Why they think it</h3>
-            <p data-field="reasonsText" id="reasonsText"></p>
+            <div id="first-fields">
+              <h3>Thought</h3>
+              <p data-field="thoughtText" id="thoughtText"></p>
+              <h3>Why they think it</h3>
+              <p data-field="reasonsText" id="reasonsText"></p>
+            </div>
+            <div id="latest-field" hidden>
+              <h3>Their latest version</h3>
+              <p data-field="rewriteText" id="rewriteText"></p>
+            </div>
           </div>
           <div style="margin-top:12px">
             <p id="highlighted" class="highlighted empty-hl">No line highlighted yet.</p>
@@ -85,6 +97,8 @@
       <aside class="card">
         <h2>What's going on for <span class="alias-copy"></span></h2>
         <p class="card-sub">Context to help you pitch the question. No name or contact details, and their notes are summarised, never quoted.</p>
+        <div class="fact-chips" id="facts"></div>
+        <p class="tip" id="tip" hidden></p>
         <ul class="summary-list" style="margin-top:12px">
           <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Why now</b><p id="s-whyNow"></p></div></li>
           <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg></span><div><b>This week vs last</b><p id="s-weekCompare"></p></div></li>
@@ -98,6 +112,7 @@
   </div>
 </main>
 <script src="/static/layout.js"></script>
+<script src="/static/rounds-view.js"></script>
 <script src="/static/coach-review.js"></script>
 </body>
 </html>

@@ -13,52 +13,53 @@
   <a class="back" href="/coach">‹ Back to queue</a>
   <div class="page-head">
     <div class="text">
-      <h1>Is <span id="alias">…</span>'s thinking getting clearer?</h1>
-      <p class="lead" id="headline">Looking at their first versions, written before any coaching, week by week.</p>
+      <h1>Is <span id="alias">…</span> getting better at spotting thinking traps?</h1>
+      <p class="lead" id="headline">We look at each thought as they first wrote it, before any help from you, week by week.</p>
     </div>
     <img src="/static/img/growth.svg" alt="">
   </div>
   <p class="error" id="load-error" role="alert"></p>
 
   <div id="dash" hidden>
+    <p class="tip" style="margin:0 0 18px">How the score works: each thought gets up to <b>3 points</b>, one for each habit: they <b>notice their own thinking pattern</b>, they <b>look at both sides</b>, and they <b>end with a fair, balanced view</b>.</p>
+
     <div class="stats">
-      <div class="stat hl"><div class="num" id="st-latest">–</div><div class="lbl">first-version score, latest week (out of 3)</div></div>
-      <div class="stat"><div class="num" id="st-change">–</div><div class="lbl">change since their first week</div></div>
-      <div class="stat"><div class="num" id="st-caught">–</div><div class="lbl">traps caught on their own</div></div>
-      <div class="stat"><div class="num" id="st-coached">–</div><div class="lbl">thoughts coached and scored</div></div>
+      <div class="stat hl"><div class="num" id="st-latest">–</div><div class="lbl" id="st-latest-lbl">score this week, before your questions</div></div>
+      <div class="stat"><div class="num" id="st-change">–</div><div class="lbl" id="st-change-lbl">compared with their first week</div></div>
+      <div class="stat"><div class="num" id="st-caught">–</div><div class="lbl">thoughts where they spotted the trap themselves, before you asked</div></div>
+      <div class="stat"><div class="num" id="st-rounds">–</div><div class="lbl">questions needed per thought, on average (fewer is better)</div></div>
     </div>
 
     <section class="card">
-      <h2>First version vs rewrite, by week</h2>
-      <p class="card-sub">The <b>first version</b> is the main measure: how clearly they think before you ask anything. The rewrite shows what one question can do. Average of scores you confirmed, out of 3.</p>
+      <h2>Score each week (out of 3)</h2>
+      <p class="card-sub"><b>Blue:</b> their thought as they first wrote it, before your questions. This is what shows real progress. <b>Orange:</b> their final version, after your questions.</p>
       <div id="score-chart" style="margin-top:10px"></div>
     </section>
 
     <div class="grid-2" style="margin-top:18px">
       <section class="card">
-        <h2>Mood, alongside</h2>
-        <p class="card-sub">Weekly average from check-ins. For context only: mood isn't a measure of thinking.</p>
+        <h2>Mood each week</h2>
+        <p class="card-sub">1 = very low, 5 = very good. Just for context: feeling better is not the same as thinking more clearly.</p>
         <div id="mood-chart"></div>
       </section>
       <section class="card">
-        <h2>Traps that keep coming up</h2>
-        <p class="card-sub">How often you tagged each one, and how often they caught it on their own first.</p>
-        <table class="data-table" id="trap-table"></table>
+        <h2>Scores by topic</h2>
+        <p class="card-sub">Some topics may be harder for them than others.</p>
+        <table class="data-table" id="scenario-table"></table>
       </section>
     </div>
 
-    <div class="grid-2" style="margin-top:18px">
-      <section class="card">
-        <h2>By topic</h2>
-        <p class="card-sub">Compare like with like: some topics are harder for them than others.</p>
-        <table class="data-table" id="scenario-table"></table>
-      </section>
-      <section class="card">
-        <h2>Every thought</h2>
-        <p class="card-sub" id="entries-note">Newest first. Scores are out of 3.</p>
-        <table class="data-table" id="entry-table"></table>
-      </section>
-    </div>
+    <section class="card" style="margin-top:18px">
+      <h2>Which traps come up</h2>
+      <p class="card-sub">How many thoughts you tagged with each trap, and in how many of those they spotted it themselves first.</p>
+      <table class="data-table" id="trap-table"></table>
+    </section>
+
+    <section class="card">
+      <h2>All thoughts</h2>
+      <p class="card-sub" id="entries-note">Newest first.</p>
+      <table class="data-table" id="entry-table"></table>
+    </section>
   </div>
 </main>
 <script src="/static/layout.js"></script>

@@ -66,6 +66,7 @@ function createApp({ mongoClient } = {}) {
   app.get('/coach/review/:id', requireRole('coach'), page('coach-review.html'));
   app.get('/coach/approve/:id', requireRole('coach'), page('coach-approve.html'));
   app.get('/coach/score/:id', requireRole('coach'), page('coach-score.html'));
+  app.get('/coach/next/:id', requireRole('coach'), page('coach-next.html'));
   app.get('/coach/learner/:id', requireRole('coach'), page('coach-learner.html'));
   // "Learners" in the coach's header: straight to the dashboard when there's one learner, else the list.
   app.get('/coach/learners', requireRole('coach'), async (req, res, next) => {

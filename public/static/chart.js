@@ -7,7 +7,8 @@ const CHART_COLORS = { blue: '#257de0', orange: '#f47230', gray: '#8a8a8a' };
 function lineChart(root, { labels, series, yMin, yMax, yTicks, yFormat = (v) => v, height = 200, ariaLabel }) {
   const NS = 'http://www.w3.org/2000/svg';
   const W = Math.max(300, Math.round(root.getBoundingClientRect().width) || 640);
-  const H = height, M = { top: 12, right: series.length > 1 ? 96 : 24, bottom: 28, left: 40 };
+  const longest = Math.max(...series.map((s) => s.name.length));
+  const H = height, M = { top: 12, right: series.length > 1 ? Math.min(220, 18 + longest * 7) : 24, bottom: 28, left: 40 };
   const iw = W - M.left - M.right, ih = H - M.top - M.bottom;
   const x = (i) => M.left + (labels.length === 1 ? iw / 2 : (i * iw) / (labels.length - 1));
   const y = (v) => M.top + ih - ((v - yMin) / (yMax - yMin)) * ih;

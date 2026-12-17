@@ -26,7 +26,7 @@ function metaLine(e, extra) {
   return m;
 }
 
-api('GET', '/api/coach/queue').then(({ toScore, waiting, paused }) => {
+api('GET', '/api/coach/queue').then(({ rewritten: toScore, waiting, paused }) => {
   document.getElementById('n-waiting').textContent = waiting.length;
   document.getElementById('n-score').textContent = toScore.length;
   document.getElementById('n-paused').textContent = paused.length;
@@ -48,8 +48,12 @@ api('GET', '/api/coach/queue').then(({ toScore, waiting, paused }) => {
 
   document.getElementById('score-empty').hidden = toScore.length > 0;
   document.getElementById('to-score').replaceChildren(...toScore.map((e) => item({
-    href: `/coach/score/${e.id}`, title: e.learnerAlias, meta: metaLine(e, `written ${niceDate(e.createdAt)}`),
-    pill: 'Rewritten', pillClass: 'pill-info', cta: 'Check scores',
+    href: e.followUpDrafted ? `/coach/approve/${e.id}` : e.followUpReviewed ? `/coach/review/${e.id}` : `/coach/next/${e.id}`,
+    title: e.learnerAlias,
+    meta: metaLine(e, `round ${e.round} of up to ${e.maxRounds} answered`),
+    pill: e.followUpDrafted ? `Round ${e.round + 1} question drafted` : e.canAskMore ? `Round ${e.round} of ${e.maxRounds} done` : `All ${e.maxRounds} rounds done`,
+    pillClass: e.canAskMore ? 'pill-info' : 'pill-turn',
+    cta: e.followUpDrafted ? 'Check question' : e.followUpReviewed ? 'Continue' : 'Read it',
   })));
 
   document.getElementById('paused-section').hidden = paused.length === 0;
