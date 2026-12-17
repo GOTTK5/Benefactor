@@ -46,6 +46,17 @@ After `npm run seed` and `npm run sample` (demo logins and passwords are in `.en
 The sample entries, questions, rewrites and scores are hand-written (score reasons start with "Sample:"),
 not AI output. The "sleep → mood" link is sample output (`isSample: true`).
 
+## Intent-check test set (SPEC section 16)
+`eval/intent-check/cases.json` holds 22 hand-written cases: 10 good questions and 12 deliberately bad ones
+(3 give the answer, 3 comfort only, 4 drift off target, 2 point at a different trap than the coach chose).
+`npm run eval:intent` runs the real intent check (Prompt 2) on each and writes
+`eval/intent-check/REPORT-<model>.md`: bad questions caught, good questions wrongly flagged, and every case with the
+AI's reading next to the coach's notice line. It resumes where it stopped if the free-tier quota runs out
+(`-- --fresh` starts over).
+
+Latest run (`gemini-3.5-flash-lite`): **12 of 12 bad questions caught; 1 of 10 good questions wrongly flagged**
+(G07: the AI read the question exactly as the coach meant it, but guessed the trap as "other").
+
 ## Before a real demo: the helpline
 The Safety screen shows a helpline **only** from `HELPLINE_NAME`, `HELPLINE_PHONE` (and optionally `HELPLINE_URL`)
 in `.env`. Fill them in from an official source page and record that page in `HELPLINE_SOURCE_URL`.
@@ -60,7 +71,7 @@ You need a running MongoDB at `MONGODB_URI`. The default is `mongodb://127.0.0.1
 - `src/routes/coach.js`: `GET /api/coach/queue`, `/traps`, `/entries/:id`, `PUT /api/coach/entries/:id/review`, question routes, `POST|GET|PUT /api/coach/entries/:id/scores` (coaches only, own entries only)
 - `src/ai/gemini.js`: Gemini client (from Twin); `src/ai/prompts.js`: reads `/prompts/*.md` word for word; `src/ai/tasks.js`: the AI calls + reply checks; `src/ai/leakCheck.js`: warns if a question names a trap or copies 5+ words from the coach
 - `src/routes/progress.js`: learner Progress (`GET /api/progress`); `src/routes/dashboard.js`: coach learner dashboard (`GET /api/coach/learners`, `/:id`)
-- `scripts/sample-data.js`: `npm run sample`
+- `scripts/sample-data.js`: `npm run sample`; `scripts/eval-intent-check.js`: `npm run eval:intent`
 - `public/static/chart.js`: small SVG line chart (hover tooltip + table view)
 - `src/routes/checkins.js`: `GET /api/checkins/today`, `POST /api/checkins`, `PUT /api/checkins/episodes/:id/reason` (learners only)
 - `src/processing/`: check-in pipeline (daily → episodes → weekly) and note themes; `src/summary/coachSummary.js`: the 5 sections

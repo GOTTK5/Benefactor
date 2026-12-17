@@ -79,13 +79,15 @@ function rankChatModels(models) {
 }
 
 let activeModel = null;
+let lastAnsweredBy = null; // the model that produced the most recent successful reply
 
 // 404 or 429 (quota used up) → switch model for the rest of this run;
 // 503/timeout → use another model for this request only.
 async function withModel(fn) {
   const current = activeModel || config.gemini.model;
+  const tracked = (model) => fn(model).then((out) => { lastAnsweredBy = model; return out; });
   try {
-    return await fn(current);
+    return await tracked(current);
   } catch (err) {
     if (isQuota(err)) {
       const ranked = await listModels().then(rankChatModels).catch(() => []);
@@ -93,7 +95,7 @@ async function withModel(fn) {
       const order = [...ranked.filter((n) => /lite/.test(n)), ...ranked.filter((n) => !/lite/.test(n))];
       for (const alt of order.filter((n) => n !== current).slice(0, 3)) {
         try {
-          const result = await fn(alt);
+          const result = await tracked(alt);
           console.warn(`[gemini] "${current}" is out of quota — switching to "${alt}". Set GEMINI_MODEL=${alt} to make this permanent.`);
           activeModel = alt;
           return result;
@@ -108,7 +110,7 @@ async function withModel(fn) {
       if (isTimeout(err)) ranked = [...ranked.filter((n) => /lite/.test(n)), ...ranked.filter((n) => !/lite/.test(n))];
       for (const alt of ranked.filter((n) => n !== current).slice(0, 2)) {
         try {
-          const result = await fn(alt);
+          const result = await tracked(alt);
           console.warn(`[gemini] "${current}" overloaded — answered with "${alt}"`);
           return result;
         } catch (altErr) {
@@ -124,7 +126,7 @@ async function withModel(fn) {
     if (!next) throw err;
     console.warn(`[gemini] model "${current}" unavailable — switching to "${next}". Set GEMINI_MODEL=${next} to make this permanent.`);
     activeModel = next;
-    return fn(next);
+    return tracked(next);
   }
 }
 
@@ -160,4 +162,9 @@ function describeError(err) {
   return String(err.message || err).slice(0, 200);
 }
 
-module.exports = { generate, isConfigured, describeError, rankChatModels, AIUnavailableError };
+// The model currently in use (after any fallback switch).
+const currentModel = () => activeModel || config.gemini.model;
+// The model that actually answered the last successful call (after any one-off fallback).
+const lastModel = () => lastAnsweredBy;
+
+module.exports = { generate, isConfigured, describeError, rankChatModels, currentModel, lastModel, AIUnavailableError };

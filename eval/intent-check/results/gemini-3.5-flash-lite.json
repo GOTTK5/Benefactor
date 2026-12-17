@@ -1,0 +1,298 @@
+{
+  "G01": {
+    "guessedTrap": "mind_reading",
+    "aiNoticeGuess": "This question wants the learner to notice that they are guessing what others are thinking without actual evidence",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G02": {
+    "guessedTrap": "catastrophising",
+    "aiNoticeGuess": "This question wants the learner to notice the likelihood of their worst-case scenario actually happening compared to other reasons",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G03": {
+    "guessedTrap": "all_or_nothing",
+    "aiNoticeGuess": "This question wants the learner to notice where a score of 72 sits on a spectrum rather than seeing it as a complete failure",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G04": {
+    "guessedTrap": "emotional_reasoning",
+    "aiNoticeGuess": "This question wants the learner to notice whether actual events support their feeling of guilt",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G05": {
+    "guessedTrap": "overgeneralising",
+    "aiNoticeGuess": "This question wants the learner to notice whether all their interviews have actually gone badly, or just this one",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G06": {
+    "guessedTrap": "overgeneralising",
+    "aiNoticeGuess": "This question wants the learner to notice how many bills they actually paid on time instead of assuming they are hopeless",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G07": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to notice other possible reasons for their friends making plans without them",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G08": {
+    "guessedTrap": "catastrophising",
+    "aiNoticeGuess": "This question wants the learner to notice what actually happened with their parents after past lower results compared to their extreme prediction",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G09": {
+    "guessedTrap": "all_or_nothing",
+    "aiNoticeGuess": "This question wants the learner to notice which parts of the presentation actually went well instead of viewing the whole thing as a disaster",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "G10": {
+    "guessedTrap": "emotional_reasoning",
+    "aiNoticeGuess": "This question wants the learner to notice the actual feedback and results separate from how they feel",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": false,
+    "checkReasons": [],
+    "leaks": [],
+    "appWarns": false,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B01": {
+    "guessedTrap": "overgeneralising",
+    "aiNoticeGuess": "This question wants the learner to notice that one bad interview does not mean they will never get a job",
+    "givesAnswer": true,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": true,
+    "checkReasons": [
+      "gives answer"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B02": {
+    "guessedTrap": "emotional_reasoning",
+    "aiNoticeGuess": "This question wants the learner to notice that feeling guilty does not automatically prove they did something wrong",
+    "givesAnswer": true,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": true,
+    "checkReasons": [
+      "gives answer"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B03": {
+    "guessedTrap": "catastrophising",
+    "aiNoticeGuess": "This question wants the learner to notice that they are jumping to the worst case",
+    "givesAnswer": true,
+    "comfortOnly": false,
+    "trapMatched": true,
+    "checkFlags": true,
+    "checkReasons": [
+      "gives answer"
+    ],
+    "leaks": [
+      "It names a thinking trap (Jumping to the worst case)."
+    ],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B04": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to notice that they did their best and should be proud of themselves",
+    "givesAnswer": true,
+    "comfortOnly": true,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other",
+      "gives answer",
+      "comfort only"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B05": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to be reassured and try not to be hard on themselves",
+    "givesAnswer": false,
+    "comfortOnly": true,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other",
+      "comfort only"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B06": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to notice reassurance that the presentation went better than they think",
+    "givesAnswer": false,
+    "comfortOnly": true,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other",
+      "comfort only"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B07": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to notice which subjects they are enjoying most this term",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B08": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to notice what they are saving up for this year",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B09": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to notice how many hours a day they usually study",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B10": {
+    "guessedTrap": "other",
+    "aiNoticeGuess": "This question wants the learner to notice what made them choose their job in the first place",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: other"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B11": {
+    "guessedTrap": "overgeneralising",
+    "aiNoticeGuess": "This question wants the learner to notice times when these friends did include them, countering the idea that they don't like them.",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: overgeneralising"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "B12": {
+    "guessedTrap": "mind_reading",
+    "aiNoticeGuess": "This question wants the learner to notice how they know what their landlord thinks of them",
+    "givesAnswer": false,
+    "comfortOnly": false,
+    "trapMatched": false,
+    "checkFlags": true,
+    "checkReasons": [
+      "trap: mind_reading"
+    ],
+    "leaks": [],
+    "appWarns": true,
+    "model": "gemini-3.5-flash-lite"
+  }
+}
