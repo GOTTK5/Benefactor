@@ -113,7 +113,7 @@ npm run eval:scorer         # scorer test set against the real model
 - `prompts/`: the four prompts, written by hand
 - `public/`: the pages (plain HTML, CSS and JavaScript)
 - `eval/`: the two test sets and their results
-- `docs/`: deploy guide and a point-by-point check against the brief
+- `docs/`: a step-by-step walkthrough with screenshots ([MANUAL.md](docs/MANUAL.md)), the deploy guide, and a point-by-point check against the brief
 
 Stack: Node, Express, MongoDB with Mongoose, server sessions, and Google Gemini over REST, the same setup as my earlier Behavioural Twin project.
 
