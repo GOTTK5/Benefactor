@@ -106,7 +106,7 @@ async function api(method, url, body) {
   logo.src = '/static/img/logo.svg';
   logo.alt = '';
   const name = el('span', 'Benefactor');
-  name.append(el('small', 'Coaching without a conversation'));
+  name.append(el('small', 'Clearer thinking, one question at a time'));
   brand.append(logo, name);
 
   const nav = el('nav', null, 'nav');
