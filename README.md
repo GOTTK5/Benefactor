@@ -16,6 +16,71 @@ At the end, the AI scores B's first version and final version on three habits (n
 
 Every learner text goes through a safety check first (a keyword list plus an AI check). If either flags a crisis, coaching stops on that entry and B sees where to get help; the coach only sees "Paused for safety".
 
+## Architecture
+
+The app has three parts. A context layer turns B's daily check-ins into a short summary for the coach. The coaching loop is where A and B take turns, with the AI in the middle. Measurement scores B's thinking and shows progress. Nothing talks to anything else except through these steps.
+
+```
+LEARNER (B)                      MIDDLE (app + AI)                         COACH (A)
+
+daily check-in ───────────► daily → weekly summary → low-mood episodes
+(mood, sleep, movement,             (plain rules, no AI)
+ private note)                              │
+                                            ▼
+writes a thought ──► safety check ──► entry + 5-section summary ──────► reads it, clicks the line,
+  + why it feels true  (keywords + AI)    (template, no AI, no quotes)      picks the trap, writes
+                                                                           "I want B to notice ___"
+                                     AI 1: question writer ◄───────────────┘
+                                            │
+                                     AI 2: intent check (never sees A's input)
+                                            │
+                                     both "notice" lines side by side ───► same meaning? send
+                                                                           (or ask the AI to reword)
+reads the question, ◄───────────── approved question only
+writes the thought again ──► safety check ─────────────────────────────► one more question
+                                                                          (max 3) or finish
+                                     AI 3: scorer (first + final version) ──► confirms or corrects
+                                            │                                every score
+sees "traps caught on   ◄────────── progress views ──────────────────────► full dashboard
+your own", never scores
+```
+
+**1. Context layer.** B checks in each day with mood, sleep, movement and an optional note. Plain rules (no AI) build a daily summary, a weekly summary with the change against last week, and a low-mood episode when mood stays at 2 or below for three days in a row. An episode gently prompts B to write the worry down. This is the same idea as my Behavioural Twin project, cut down to what a coach actually needs.
+
+**2. The coach's summary.** When B writes a thought, the app saves a one-screen snapshot for A: why now (the episode), this week vs last, a link found (sample data in the demo), a basic profile, and coaching so far. It's built from templates. Notes are described ("exam stress mentioned 3 times"), never quoted, and it never suggests a trap, so the coaching stays A's own judgment. Because it's saved, I always know exactly what A saw.
+
+**3. The coaching loop.** A tags the trap and writes one private line: what they want B to notice. The question writer turns that into an open question. The intent check then reads only B's thought and the question, never A's tag or notes, and writes its own "this question wants B to notice…". A compares the two lines and sends only if they match. The app also warns if the question names the trap or copies A's private words. A can ask the AI to reword but can't type the question, so A's words never reach B. B replies only by rewriting their own thought, so it never becomes a chat. The test I used: if you took the AI away, would A and B be having a conversation? Here they wouldn't.
+
+**4. Measurement.** The scorer marks B's first and final versions on three habits: noticing their own pattern, looking at both sides, and ending with a fair view. A confirms or corrects every score, and the AI's own marks are kept so its accuracy can be checked later. The main measure is B's *first* version over the weeks, before any coaching. A sees the full numbers. B only sees "traps caught on your own".
+
+**Safety sits in front of everything.** Every thought and every rewrite goes through the keyword list and the AI check first. If either one flags a crisis, or the AI call fails, coaching stops on that entry.
+
+**Who sees what**
+
+| | B sees | A sees | Never shared |
+|---|---|---|---|
+| Identity | that a trained coach reads their entries | alias, age, broad occupation | name, email, photo, location |
+| Check-ins | own charts and one insight | summary numbers, note themes | the note text itself |
+| Coaching | the approved question, an optional thinking tool | B's thought and rewrites | A's trap tag, notice line and private note |
+| Scores | "traps caught on your own" | every score | – |
+
+### How the design changed
+
+My first draft was mostly my Twin project again: daily tracking, clustering, prediction, a general chatbot, and a full PDF of B's data for the coach. When I checked it against the brief, most of that didn't answer any of the four questions. So I kept the coaching loop at the centre and the Twin parts only as context. Other changes, from design to build:
+
+| Designed | Built | Why |
+|---|---|---|
+| Full Twin tracking, including steps, clustering and prediction | Mood, sleep, movement and a note. Episodes and the weekly comparison are built; relationship discovery is sample data; the rest is cut | Steps mean typing a number B doesn't know; the rest didn't help the coaching |
+| A private self-analysis chatbot for B | Dropped | It would mix with coaching, and I couldn't tell which one helped B |
+| A PDF for the coach | A one-screen summary, saved per entry | Same five sections, quicker to read, and I can see what A saw |
+| "Other" trap skips the intent check | The "notice" line is always written, so the check always runs | Real thoughts don't always fit five traps |
+| A approves or edits the question | Approve or ask for a reword; no typing | Typed edits turned into A talking straight to B |
+| One round of 1–2 questions | Up to three rounds per thought | One question often wasn't enough; three keeps it from becoming a chat |
+| The intent check sees only the question | It sees B's thought plus the question (still nothing from A), and judges only what the question itself says | Without the thought, questions made no sense; with it, the check was reading the thought into off-topic questions |
+| The coach spot-checks scores | The coach confirms every score | With one learner it's one click each |
+| Write the question and check it in one step | The question shows straight away; the check runs while A reads it | Waiting for both felt slow |
+| An admin approves coaches | Coaches are added by a seed script | Keeps the "trained coach" assumption without building an admin panel |
+
 ## Run it locally
 
 You need Node 22 and MongoDB (local, or a free Atlas cluster).
