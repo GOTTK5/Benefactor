@@ -1,6 +1,6 @@
 # Spec: Coaching Without a Conversation
 
-My spec for Problem 1 of the Wysa Technical Product Intern take-home. It was wrote before building and is kept up to date as the build changed, so it describes what the app does now. Changes from the first version are called out where they matter.
+My spec for Problem 1 of the Wysa Technical Product Intern take-home. It was written before building and kept up to date as the build changed, so it describes what the app does now. Changes from the first version are called out where they matter.
 
 ---
 
@@ -206,18 +206,18 @@ After the phases, based on my own testing: up to three rounds per thought, remov
 
 ## 20. AI log
 
-I built this with an AI coding assistant (Claude Code). The first column is what it did; the other two are mine.
+I built this together with an AI coding assistant (Claude Code). I wrote the spec, the four prompts and the decisions; the AI wrote most of the code, phase by phase, and tested each piece before we moved on. Whenever it hit a question the spec didn't answer, or something that needed my judgment (which model to use, changing a prompt, removing a feature), it stopped and asked me. The first column below is what the AI did. The other two are what I checked myself and what I changed or turned down.
 
-| Phase | What the AI did | What I checked | What I changed or rejected |
+| Step | What the AI did | What I checked | What I changed or rejected |
 |---|---|---|---|
-| 1 | Data model for all collections, seed script, login for both roles, learner sign-up (age 18+, fixed occupation lists, alias assigned automatically, role never taken from the form). Then fixed cookies behind Render's proxy, login timing, and the seed resetting consent dates. | | |
-| 2 | Write screen and saving an entry (the server sets who wrote it and its status). Added the keyword safety check before saving, with tests. | | |
-| 3 | Coach queue and review: click-to-highlight, trap list, notice line, private note. A coach only sees their own learners; paused entries show no text. | | |
-| 4 | Gemini client (ported from Twin), prompt loader, question writer, separate intent check, Approve screen, leak check, AI safety check with fail-safe. Found that the intent check missed an off-topic question; changed Prompt 2 with my approval. | | |
-| 5 | Reflect screen and rewrite, with a safety check on every rewrite. Full loop tested on the real Gemini. | | |
-| 6 | Scorer and score check; the AI's marks are kept next to the coach's corrections. Real Gemini scored 4 of 4 test drafts as expected. | | |
-| 7 | Check-ins, low-mood episodes, weekly summary and the five-section summary from templates; checked that no email or note text leaks. | | |
-| 8 | Consent, Safety screen, learner progress and coach dashboard with charts, sample data. A full run on a new database exposed a keyword gap ("do not want to be alive"), now fixed. | | |
-| Test sets | Intent-check set (22 cases) and later a scorer set (12 drafts), with runners that record which model answered. | | |
-| Deploy | Render and Atlas setup, health check, deploy guide; refuses the public demo passwords on an online database. | | |
-| After testing | Redesigned every screen; up to three rounds per thought; removed free-text editing (it let my words reach the learner); added thinking tools and AI reword buttons; changed Prompt 3 for fair worries with my approval; made question generation faster. | | |
+| 1. Accounts | Set up the database, the coach and demo learner, logging in, and learner sign-up. Sign-up only allows adults and fixed occupation choices, and nobody can make themselves a coach. On review it also fixed a login problem that would have shown up once the app was online. | | |
+| 2. Writing a thought | Built the screen where the learner writes a worry and why. I asked for the safety keyword check to come in here rather than at the end, so nothing unsafe could reach the coach early. | | |
+| 3. Coach review | Built the coach's queue and review screen: pick the line, choose the trap, say what the learner should notice. A coach only sees their own learners, and paused entries never show their text. | | |
+| 4. The AI question | Connected Gemini (the same setup as my Twin project) and built the question, the separate meaning check and the screen to approve it. Testing on the real model showed the meaning check let an off-topic question through, so we changed that prompt with my go-ahead. | | |
+| 5. The learner's answer | Built the screen where the learner reads the question and writes the thought again, with the safety check on every answer. We ran the whole loop on the real model. | | |
+| 6. Scoring | Built the scoring and the coach's score check. The AI's marks stay saved next to any correction I make. | | |
+| 7. Context for the coach | Built daily check-ins, low-mood streaks, the weekly picture and the five-part summary, and checked that no email or private note leaks into it. | | |
+| 8. Finishing the demo | Added consent, the safety screen, progress pages with charts, and sample data. A full run on an empty database caught a gap in the safety words ("do not want to be alive"), which it fixed. | | |
+| Test sets | Wrote small test sets for the meaning check (22 cases) and the scorer (12 drafts), and ran them on the real model. | | |
+| Going online | Set up hosting on Render and Atlas and wrote the deploy guide. It also made the setup refuse the public demo passwords on a live database. | | |
+| After my own testing | I used the app and sent notes. From those: a redesign of every screen; up to three questions per thought; taking out free-text editing (it let my own words reach the learner); thinking tools and "reword" buttons instead; a fairer scoring rule for worries that are actually true (prompt change I approved); and faster question writing. | | |

@@ -1,6 +1,6 @@
 # Benefactor: coaching without a conversation
 
-This is my submission for Problem 1 of the Wysa Technical Product Intern take-home. The brief: let a coach (A) help a learner (B) think more clearly, without A and B ever talking to each other direclty, make sure A's meaning survives whatever sits in between, and show whether B's thinking actually improves.
+This is my submission for Problem 1 of the Wysa Technical Product Intern take-home. The brief: let a coach (A) help a learner (B) think more clearly, without A and B ever talking to each other directly, make sure A's meaning survives whatever sits in between, and show whether B's thinking actually improves.
 
 Live demo: https://benefactor-56jr.onrender.com (the demo logins are shared separately; the free server sleeps, so the first load can take about 30 seconds).
 
