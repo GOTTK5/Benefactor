@@ -1,6 +1,6 @@
 # Spec: Coaching Without a Conversation
 
-My spec for Problem 1 of the Wysa Technical Product Intern take-home. I wrote it before building and kept it up to date as the build changed, so it describes what the app does now. Changes from the first version are called out where they matter.
+My spec for Problem 1 of the Wysa Technical Product Intern take-home. It was wrote before building and is kept up to date as the build changed, so it describes what the app does now. Changes from the first version are called out where they matter.
 
 ---
 
@@ -18,13 +18,13 @@ Thinking traps, in the style of CBT. B writes a worrying thought and the reasons
 2. B is an adult (18+) dealing with everyday stress, not a crisis.
 3. B knows a human coach reads their entries, but never learns who the coach is.
 4. A never learns B's name, email, photo or location. A sees an alias (like "B-104"), age, a broad occupation from fixed lists, and a summary.
-5. B logs simple daily data (mood, sleep, movement), as in my Behavioural Twin project. In the demo, past weeks are sample data.
+5. B logs simple daily data (mood, sleep, movement) for rich summary to pass on to the coach. In the demo, past weeks are sample data.
 6. One coach and one learner in the demo (more learners can sign up; they all go to the one coach).
 7. Coaching is asynchronous and happens in rounds, never as a chat.
 
 ## 4. Core rules
 
-- **No direct channel.** No chat between A and B, not even through the AI. B never writes to A; B only writes new versions of their own thought. Test: if you took the AI away, would A and B be having a conversation? If yes, it's wrong.
+- **No direct channel.** No chat between A and B, not even through the AI. B never writes to A; B only writes new versions of their own thought. Test: if we took the AI away, would A and B be having a conversation? If yes, it's wrong.
 - **A's own words never reach B.** B only sees an AI-worded question that A has approved after a meaning check. A can ask the AI to reword it, but can't type it. Thinking tools A can attach are written into the app, not by A.
 - **At most three questions per thought.** That's what keeps rounds from turning into a conversation.
 - **The AI never gives B the answer.** It only asks open questions.
@@ -108,7 +108,6 @@ Records from before rounds existed are given round 1 automatically when the serv
 | Low-mood episodes | Built | Mood ≤ 2 for 3+ days in a row (both numbers configurable) |
 | Week vs week | Built | Averages and % change against last week; note themes counted from a fixed keyword list |
 | Relationship discovery | Assumed | Stored as sample output with `isSample: true` and a confidence label |
-| Prediction, clustering | Out of scope | Next steps |
 
 ## 10. The coach's summary
 
@@ -189,7 +188,6 @@ After the phases, based on my own testing: up to three rounds per thought, remov
 
 ## 18. Out of scope (next steps)
 
-- A private reflection chatbot (it exists in Twin, but would muddy the measurement)
 - Prediction and clustering; real relationship discovery
 - An admin role to vet coaches, multiple coaches, coach assignment
 - Notifications, a mobile app
