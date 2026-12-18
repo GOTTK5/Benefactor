@@ -130,7 +130,3 @@ Results on the default model (`gemini-flash-lite-latest`):
 - **Scorer** (12 drafts): 11 of 12 scored exactly as expected. The one disagreement is a judgment call explained in the report. See `eval/scorer/`.
 
 These sets are small and I wrote them myself, so they're a sanity check rather than proof.
-
-## What I'd do next
-
-The honest gaps are listed in [docs/REQUIREMENTS-CHECK.md](docs/REQUIREMENTS-CHECK.md). In short: the demo has one coach; the weeks of improvement come from sample data; the safety check is basic and the helpline has to be filled in from an official source before real use; and the test sets should be bigger and written by someone other than me. With more time I'd add coach assignment and vetting, real relationship discovery from check-in data, and compare progress across learners.
