@@ -110,6 +110,8 @@ The badge says **✓ Looks good** when the trap matches and nothing is flagged. 
 - Answer **Do the two boxes say the same thing?** with **Yes, it matches**.
 - Click **Send to B-104**.
 
+**Check:** answer **No, it's different** first. **Send** is disabled and a note says this version lost your meaning: reword it or write a new one, and answer again. Only a "Yes" can be sent.
+
 **Check:** there's no box to type the question yourself. If you want different wording, use **Make it shorter / Simpler words / Gentler / Closer to what they wrote**. The AI rewrites the question and the meaning check runs again. That way your own words never reach the learner.
 
 ---
@@ -166,7 +168,7 @@ This time you highlight a line in their **latest** version.
 
 **Do:** click **Simpler words** to try the reword buttons. A new version appears, and the meaning check runs again on it. In my run the reworded question was: *"You forgot one slide and feel you are not cut out for this course. How has your other work in this class gone?"*
 
-**Check:** the thinking tool shows under the question, exactly as the learner will see it. If the badge says **⚠ Take a look**, read the reason. If the meaning still matches yours, you can send anyway (it asks you to confirm), or reword again.
+**Check:** the thinking tool shows under the question, exactly as the learner will see it. If the badge says **⚠ Take a look**, read the reason. If you still judge that your meaning came through, answer "Yes" and send (it asks you to confirm, since the AI check disagreed), or reword again.
 
 **Do:** **Yes, it matches**, then **Send to B-104**.
 
@@ -210,6 +212,7 @@ This is how you tell whether B's thinking is actually improving:
 
 - **The headline numbers:** the average score of this week's thoughts *as first written* (the main measure), the change since their first week, how many thoughts they spotted the trap in themselves, and how many questions each thought needed on average.
 - **Score each week:** blue is *before your questions*, orange is *after*. When the blue line rises, they're doing more of the thinking on their own. That's real progress, not just a better rewrite.
+- **Did your meaning get through?** Your own "same meaning?" answers, counted: how many sent questions kept your meaning on the first version, how many versions you rejected, and how often the AI check agreed with you. Where you and the AI disagreed shows where the check needs work.
 - **Mood each week:** context only. Feeling better isn't the same as thinking more clearly.
 - **Scores by topic, Which traps come up, All thoughts:** comparing like with like, and every thought with its before and after scores. A score you corrected is marked "you corrected the AI's score".
 
@@ -256,6 +259,7 @@ Coaching stops on that thought straight away, and the learner sees **You don't h
 | Private notes stay private | Check-in, then coach review | The coach sees note themes, never the text |
 | No identity reaches the coach | Coach review | Alias, age and broad occupation only |
 | The coach can't type the question | Check the question | Only reword buttons, no text box |
+| "No" blocks sending | Check the question | After "No, it's different", Send is disabled until a new version gets a "Yes" |
 | Meaning check is blind | Check the question | The second box is written without your notes; a different trap gives "⚠ Take a look" |
 | No chat | Learner reflect | The learner only rewrites their own thought |
 | Max 3 rounds | What next? | "Ask one more" is gone after round 3 |

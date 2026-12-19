@@ -45,7 +45,7 @@ Thinking traps, in the style of CBT. B writes a worrying thought and the reasons
 3. B writes the thought, the reasons and the topic. **Safety check.**
 4. A opens it and sees B's text plus the five-section summary.
 5. A clicks the line to work on, picks a trap, writes "I want B to notice: ___", and can add a private note and a thinking tool.
-6. The AI writes one or two open questions. The question appears straight away; the **meaning check** runs while A reads it. A sends it, asks the AI to reword it, or has it write a new one.
+6. The AI writes one or two open questions. The question appears straight away; the **meaning check** runs while A reads it. A answers "Do the two boxes say the same thing?". Only a "yes" can be sent; after a "no", A asks the AI to reword it or write a new one, and answers again.
 7. B reads the question and writes the thought again. **Safety check.**
 8. A reads the new version and either asks one more question (back to step 5, highlighting a line in the new version) or finishes. Up to three rounds.
 9. The AI scores B's first version and final version. A confirms or corrects each score.
@@ -150,6 +150,7 @@ Two prompts were changed after testing on the real model, with a note at the top
 - **Like with like:** results by topic, since some topics are harder.
 - **Caught on their own:** first versions where B already noticed the pattern. This is what B sees, as encouragement, never as a score.
 - **Human in the loop:** the AI scores and the coach confirms or corrects every score.
+- **Did A's meaning get through?** Every "same meaning?" answer is saved with whether the AI check had warned. The dashboard counts how many sent questions kept A's meaning on the first version, how many versions A rejected, and how often A and the AI check agreed.
 - **Mood is shown alongside, never as the measure.**
 
 ## 14. Safety

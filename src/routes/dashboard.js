@@ -4,7 +4,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const config = require('../config');
-const { User, Entry, Score, CoachReview, Trap, WeeklySummary } = require('../models');
+const { User, Entry, Score, CoachReview, Trap, WeeklySummary, Question } = require('../models');
+const { meaningStats } = require('../coaching/meaning');
 const { requireRole } = require('../middleware/auth');
 const { getLocalDateString, weekStartOf, shortDate } = require('../utils/dates');
 
@@ -32,13 +33,14 @@ router.get('/:id', async (req, res, next) => {
 
     const entries = await Entry.find({ learnerId: learner._id, status: { $ne: 'safety_stop' } }).sort({ createdAt: 1 }).lean();
     const ids = entries.map((e) => e._id);
-    const [scores, reviews, traps, weeklies, pausedCount] = await Promise.all([
+    const [scores, reviews, traps, weeklies, pausedCount, questions] = await Promise.all([
       Score.find({ entryId: { $in: ids } }).lean(),
       // One trap per thought: the one chosen in round 1 (follow-up rounds can tag again).
       CoachReview.find({ entryId: { $in: ids }, round: { $in: [1, null] } }, { entryId: 1, trapKey: 1 }).lean(),
       Trap.find({}).lean(),
       WeeklySummary.find({ userId: learner._id }).lean(),
       Entry.countDocuments({ learnerId: learner._id, status: 'safety_stop' }),
+      Question.find({ entryId: { $in: ids } }, { sentAt: 1, 'intentCheck.attempts': 1, checkLog: 1 }).lean(),
     ]);
 
     const final = (s) => (s && s.coachConfirmed ? s.correctedTotal ?? s.total : null);
@@ -106,6 +108,7 @@ router.get('/:id', async (req, res, next) => {
       weeks,
       byScenario,
       recurringTraps,
+      meaning: meaningStats(questions), // did the coach's meaning get through, by their own answers
       entries: rows.slice().reverse(),
       unconfirmed: rows.filter((r) => r.first == null && ['rewritten', 'scored'].includes(r.status)).length,
       pausedCount,

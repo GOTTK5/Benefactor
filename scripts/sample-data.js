@@ -110,6 +110,11 @@ async function main() {
 
   // Check-ins and entries in date order, so each summary snapshot sees what existed at the time.
   const entriesByDay = new Map(ENTRIES.map((e) => [e[0], e]));
+  // The coach's "same meaning?" answers. Most first versions kept the meaning; in the first thought
+  // the coach said no to version 1 (the AI check had warned too) and sent version 2; in the fourth,
+  // the AI check warned but the coach judged the meaning had come through.
+  const answer = (attempt, aiWarned, coachSays, when) => ({ attempt, aiWarned, coachSays, answeredAt: when });
+  let entryNo = 0;
   for (const [n, mood, sleepHours, exercised, note] of CHECKINS) {
     const date = day(n);
     const c = await m.CheckIn.create({ userId: learner._id, date, mood, sleepHours, exercised, exerciseMinutes: exercised ? 30 : 0, note, updatedAt: at(date, 3) });
@@ -120,12 +125,16 @@ async function main() {
     if (!e) continue;
     const [, scenarioType, thoughtText, reasonsText, highlightedText, trapKey, intendedNotice, question, rewriteText, first, rewriteAi, correction, round2] = e;
     const entry = await m.Entry.create({ learnerId: learner._id, coachId: coach._id, scenarioType, thoughtText, reasonsText, status: 'scored', round: round2 ? 2 : 1, createdAt: at(date, 8) });
+    entryNo++;
+    const r1Log = entryNo === 1 ? [answer(1, true, false, at(date, 9)), answer(2, false, true, at(date, 10))]
+      : entryNo === 4 ? [answer(1, true, true, at(date, 10))]
+      : [answer(1, false, true, at(date, 10))];
     await saveSnapshot(entry);
     const review = await m.CoachReview.create({ entryId: entry._id, round: 1, coachId: coach._id, highlightedText, trapKey, intendedNotice, privateNote: '', createdAt: at(date, 9), updatedAt: at(date, 9) });
     await m.Question.create({
       entryId: entry._id, round: 1, reviewId: review._id, aiDraftText: question, generatedAt: at(date, 9),
-      intentCheck: { guessedTrap: trapKey, aiNoticeGuess: `This question wants the learner to notice that ${intendedNotice}`, trapMatched: true, givesAnswer: false, comfortOnly: false, coachSaysNoticeMatches: true, attempts: 1 },
-      finalText: question, coachApproved: true, sentAt: at(date, 10),
+      intentCheck: { guessedTrap: trapKey, aiNoticeGuess: `This question wants the learner to notice that ${intendedNotice}`, trapMatched: true, givesAnswer: false, comfortOnly: false, coachSaysNoticeMatches: true, attempts: r1Log.length },
+      finalText: question, coachApproved: true, sentAt: at(date, 10), checkLog: r1Log,
     });
     await m.Rewrite.create({ entryId: entry._id, round: 1, text: rewriteText, createdAt: at(date, 12) });
     if (round2) {
@@ -134,7 +143,7 @@ async function main() {
       await m.Question.create({
         entryId: entry._id, round: 2, reviewId: r2._id, aiDraftText: round2.question, generatedAt: at(date, 13),
         intentCheck: { guessedTrap: round2.trap, aiNoticeGuess: `This question wants the learner to notice that ${round2.notice}`, trapMatched: true, givesAnswer: false, comfortOnly: false, coachSaysNoticeMatches: true, attempts: 1 },
-        finalText: round2.question, coachApproved: true, sentAt: at(date, 13),
+        finalText: round2.question, coachApproved: true, sentAt: at(date, 13), checkLog: [answer(1, false, true, at(date, 13))],
       });
       await m.Rewrite.create({ entryId: entry._id, round: 2, text: round2.rewrite, createdAt: at(date, 14) });
     }

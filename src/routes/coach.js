@@ -4,6 +4,7 @@ const { Entry, User, Trap, CoachReview, Question, Rewrite, Score } = require('..
 const ai = require('../ai/tasks');
 const gemini = require('../ai/gemini');
 const { leakWarnings } = require('../ai/leakCheck');
+const { withAnswer } = require('../coaching/meaning');
 const { saveSnapshot } = require('../summary/coachSummary');
 const { requireRole } = require('../middleware/auth');
 const rounds = require('../coaching/rounds');
@@ -230,6 +231,19 @@ const currentText = (q) => q.finalText ?? q.aiDraftText;
 const isStale = (q, review) => Boolean(review.updatedAt && q.generatedAt && review.updatedAt > q.generatedAt);
 
 // The intent check only ever sees the learner's current text and the question.
+// The warnings shown on the Check-the-question screen: from the AI meaning check, plus the app's own
+// check that the question doesn't name the trap or copy the coach's private words.
+function questionWarnings({ question, review, entry, learnerText, traps }) {
+  const ic = question.intentCheck;
+  const guessed = traps.find((t) => t.key === ic.guessedTrap);
+  const warnings = [];
+  if (!ic.pending && ic.trapMatched === false) warnings.push(`The check read this as a different trap ("${guessed ? guessed.plainLabel : ic.guessedTrap}"). If you still mean yours, ask the AI to change it or write a new one.`);
+  if (!ic.pending && ic.givesAnswer) warnings.push('It may hand them the answer instead of asking. Write a new one.');
+  if (!ic.pending && ic.comfortOnly) warnings.push('It may only reassure them, without asking them to think. Write a new one.');
+  warnings.push(...leakWarnings({ questionText: currentText(question), review, entry: { thoughtText: learnerText.thoughtText, reasonsText: `${entry.thoughtText} ${entry.reasonsText}` }, traps }));
+  return warnings;
+}
+
 async function intentFields(learnerText, review, questionText) {
   const check = await ai.checkIntent({ thoughtText: learnerText.thoughtText, questionText });
   return { ...check, trapMatched: ai.trapMatched(review.trapKey, check.guessedTrap) };
@@ -313,11 +327,7 @@ router.get('/entries/:id/question', async (req, res, next) => {
     const ic = question.intentCheck;
     const text = currentText(question);
     const learnerText = await rounds.learnerTextForRound(entry, round, latest);
-    const warnings = [];
-    if (ic.pending) { /* meaning-check warnings come once the check has run */ } else if (ic.trapMatched === false) warnings.push(`The check read this as a different trap ("${guessed ? guessed.plainLabel : ic.guessedTrap}"). If you still mean yours, ask the AI to change it or write a new one.`);
-    if (!ic.pending && ic.givesAnswer) warnings.push('It may hand them the answer instead of asking. Write a new one.');
-    if (!ic.pending && ic.comfortOnly) warnings.push('It may only reassure them, without asking them to think. Write a new one.');
-    warnings.push(...leakWarnings({ questionText: text, review, entry: { thoughtText: learnerText.thoughtText, reasonsText: `${entry.thoughtText} ${entry.reasonsText}` }, traps }));
+    const warnings = questionWarnings({ question, review, entry, learnerText, traps });
 
     res.json({
       entryId: entry._id,
@@ -389,12 +399,16 @@ router.put('/entries/:id/question/notice-match', async (req, res, next) => {
   try {
     const loaded = await loadForQuestion(req, res);
     if (!loaded) return;
-    const { question } = loaded;
+    const { entry, review, question, round, latest } = loaded;
     if (!question) return res.status(404).json({ error: 'No question yet' });
     if (question.sentAt) return res.status(409).json({ error: 'This question has already been sent' });
     if (question.intentCheck.pending) return res.status(409).json({ error: 'The meaning check is still running' });
     if (typeof req.body.matches !== 'boolean') return res.status(400).json({ error: 'Answer yes or no' });
+    const traps = await Trap.find({}).lean();
+    const learnerText = await rounds.learnerTextForRound(entry, round, latest);
+    const aiWarned = questionWarnings({ question, review, entry, learnerText, traps }).length > 0;
     question.intentCheck.coachSaysNoticeMatches = req.body.matches;
+    question.checkLog = withAnswer(question.checkLog.map((c) => c.toObject()), { attempt: question.intentCheck.attempts, aiWarned, coachSays: req.body.matches, answeredAt: new Date() });
     await question.save();
     res.json({ ok: true });
   } catch (err) {
@@ -402,8 +416,9 @@ router.put('/entries/:id/question/notice-match', async (req, res, next) => {
   }
 });
 
-// Approve and send this round's question. Warnings don't block (the coach decides), but the coach must
-// have answered "Same meaning?", and the question must match the current review.
+// Approve and send this round's question. The coach must have answered "Same meaning?" with yes: a
+// "no" means their meaning didn't get through, so they reword it or write a new one first. AI warnings
+// alone don't block (the coach can overrule a false alarm), and the question must match the review.
 router.post('/entries/:id/question/approve', async (req, res, next) => {
   try {
     const loaded = await loadForQuestion(req, res);
@@ -414,6 +429,7 @@ router.post('/entries/:id/question/approve', async (req, res, next) => {
     if (question.intentCheck.pending) return res.status(409).json({ error: 'Wait for the meaning check to finish' });
     if (isStale(question, review)) return res.status(409).json({ error: 'You changed the review after this question was made. Write a new one first.' });
     if (question.intentCheck.coachSaysNoticeMatches == null) return res.status(400).json({ error: 'Answer "Same meaning?" first' });
+    if (question.intentCheck.coachSaysNoticeMatches === false) return res.status(409).json({ error: 'You said the meaning didn\'t come through. Ask the AI to change it or write a new one, then check again.' });
 
     // Only one approve can win: round 1 from "waiting", later rounds from "rewritten".
     const from = round === 1 ? { status: 'waiting' } : { status: 'rewritten', round: round - 1 };

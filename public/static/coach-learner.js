@@ -43,6 +43,19 @@ api('GET', `/api/coach/learners/${learnerId}`).then((d) => {
   }
   document.getElementById('headline').textContent = headline;
 
+  // Did the coach's meaning get through? (their own yes/no answers, next to the AI check's verdict)
+  const m = d.meaning;
+  const stat = (num, lbl) => { const s = el('div', null, 'stat'); s.append(el('div', num, 'num'), el('div', lbl, 'lbl')); return s; };
+  document.getElementById('meaning-stats').replaceChildren(
+    stat(m.sent ? `${m.firstTime} of ${m.sent}` : '—', 'questions sent where the first version already kept your meaning'),
+    stat(m.avgVersions != null ? `${m.avgVersions}` : '—', 'versions per sent question, on average (1 = first try)'),
+    stat(m.answers ? `${m.rejected} of ${m.answers}` : '—', 'versions you said lost your meaning ("No, it\'s different")'),
+    stat(m.answers ? `${m.agreed} of ${m.answers}` : '—', 'times the AI check agreed with you (no warning when you said yes, a warning when you said no)'),
+  );
+  document.getElementById('meaning-note').textContent = m.answers
+    ? `Where you disagreed: the AI warned but you said it matched ${m.overruled} time${m.overruled === 1 ? '' : 's'}; it saw no problem but you said it didn't ${m.aiMissed} time${m.aiMissed === 1 ? '' : 's'}. Those cases show where the AI check needs work.`
+    : 'No answers recorded yet.';
+
   document.getElementById('dash').hidden = false; // charts measure their width, so show first
   const labels = d.weeks.map((w) => w.label.replace('Week of ', ''));
   lineChart(document.getElementById('score-chart'), {

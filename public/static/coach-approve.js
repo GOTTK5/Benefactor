@@ -46,7 +46,9 @@ function render() {
   document.querySelectorAll('.choice').forEach((b) => { b.disabled = sent; });
   $('sent').hidden = !sent;
   if (sent) $('sent').textContent = `✓ Sent to ${data.learnerAlias} on ${new Date(q.sentAt).toLocaleString()}. They'll see it on their home page.`;
-  $('approve-btn').disabled = q.stale || q.pending;
+  const saidNo = q.coachSaysNoticeMatches === false;
+  $('no-hint').hidden = sent || !saidNo;
+  $('approve-btn').disabled = q.stale || q.pending || saidNo;
   $('approve').hidden = false;
 }
 
@@ -98,8 +100,11 @@ $('approve-btn').onclick = () => {
     $('action-error').textContent = 'First answer "Do the two boxes say the same thing?" above.';
     return;
   }
-  if ((data.warnings.length || data.question.coachSaysNoticeMatches === false) &&
-      !confirm("This question has a warning, or you said it doesn't match your meaning. Send it anyway?")) return;
+  if (data.question.coachSaysNoticeMatches === false) {
+    $('action-error').textContent = "You said the meaning didn't come through. Ask the AI to change it or write a new one first.";
+    return;
+  }
+  if (data.warnings.length && !confirm('The check raised a warning, but you said your meaning came through. Send it anyway?')) return;
   run(async () => {
     const out = await api('POST', `${base}/approve`);
     location.href = out.redirect;

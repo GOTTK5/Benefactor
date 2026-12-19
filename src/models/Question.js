@@ -24,6 +24,15 @@ const questionSchema = new mongoose.Schema({
   finalText: { type: String, default: null, maxlength: 600 },
   coachApproved: { type: Boolean, default: false },
   sentAt: { type: Date, default: null },
+  // Every "Do the two boxes say the same thing?" answer, one per version: what the coach said and
+  // whether the AI meaning check had warned. Kept across new versions; counted on the dashboard.
+  checkLog: [{
+    _id: false,
+    attempt: Number,
+    aiWarned: Boolean,
+    coachSays: Boolean,
+    answeredAt: Date,
+  }],
 });
 
 questionSchema.index({ entryId: 1, round: 1 }, { unique: true });

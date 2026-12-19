@@ -55,6 +55,7 @@ The "remove the AI" test from the spec still holds: B can never write *to* A, on
 - **Rounds needed:** how many questions a thought needed (of up to 3). Needing fewer over time means B gets there sooner on their own.
 - **Like with like:** results by topic (study vs work vs relationships…), since some topics are harder.
 - **Caught on their own:** first versions where B already noticed the pattern, labelled with the trap A had tagged. This is what B sees, as encouragement, never as a score.
+- **Intent, measured:** the coach's "same meaning?" answers are saved with the AI check's verdict and counted on the dashboard (kept on the first try, versions rejected, coach vs AI agreement). A "no" blocks sending.
 - **Human in the loop:** the AI scores, and the coach confirms or corrects every score. Corrections are stored next to the AI's marks, so the AI's accuracy can be measured.
 - **Mood is shown alongside, never as the measure**, because feeling better isn't the same as thinking more clearly.
 
