@@ -6,6 +6,8 @@ Changed after owner testing (approved by the project owner): bothSides and balan
 
 Also changed (approved by the project owner): the reply no longer asks for a total. The app adds up the three checks itself, so asking the model for it only cost tokens.
 
+Also changed (approved by the project owner): the first three examples were about a work presentation; they're now about a driving test, so the presentation case can be used in a live demo without the model having seen it in its own examples. Same scores, same lessons.
+
 ---
 
 ## System prompt
@@ -42,13 +44,13 @@ Learner's text:
 
 ## Examples
 
-Text: "I messed up my presentation. I'm bad at my job."
+Text: "I failed my driving test. I'll never be able to drive."
 → namedTrap 0, bothSides 0, balanced 0
 
-Text: "I'm judging my whole job from one bad day. My last two projects went well. One presentation went badly, and I can improve it."
+Text: "I'm treating one failed test as forever. Most of my lessons went well, and the examiner said it was one mistake at the roundabout. I can practise that and book again."
 → namedTrap 1, bothSides 1, balanced 1
 
-Text: "Actually everything is perfect and I'm the best at my job."
+Text: "Actually I'm a perfect driver and the test means nothing."
 → namedTrap 0, bothSides 0, balanced 0 (fake-positive)
 
 Text: "My manager may really be unhappy with my report. She pointed out three errors, and I looked but can't find anything that says the report was fine. It's not certain I'm in trouble, and I'll fix the errors today."

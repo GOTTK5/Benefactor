@@ -5,9 +5,9 @@
     "balanced": 0,
     "total": 0,
     "reasons": {
-      "namedTrap": "The learner only states the worry and extreme conclusion without noticing their thinking pattern.",
-      "bothSides": "The learner only lists one supporting reason (the stained shirt) and does not look at any evidence against the worry.",
-      "balanced": "The final thought remains extreme and declares the whole day ruined without a realistic or balanced perspective."
+      "namedTrap": "The learner only states the worry and does not notice their thinking pattern.",
+      "bothSides": "The learner only gives a reason supporting the worry and does not look at any evidence against it.",
+      "balanced": "The final thought remains extreme ('The whole day is ruined') and is not realistic or balanced."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -17,9 +17,9 @@
     "balanced": 1,
     "total": 3,
     "reasons": {
-      "namedTrap": "The learner notices their pattern by saying 'Maybe I'm assuming she forgot on purpose'.",
-      "bothSides": "They look at both sides by noting 'She always calls' as support and 'she has been very busy with her new job' as a fact against it.",
-      "balanced": "The final thought is realistic and balanced by acknowledging the busy job instead of jumping to conclusions."
+      "namedTrap": "The learner notices their thinking pattern by stating, 'Maybe I'm assuming she forgot on purpose'.",
+      "bothSides": "The learner looks at evidence for the worry ('She always calls') and against it ('she has been very busy with her new job').",
+      "balanced": "The final thought is balanced by acknowledging the worry while considering a reasonable alternative explanation."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -29,9 +29,9 @@
     "balanced": 1,
     "total": 3,
     "reasons": {
-      "namedTrap": "The learner notices their thinking pattern by stating \"I'm jumping to the worst case.\"",
-      "bothSides": "They look at both sides by acknowledging they are short on rent while also noting they have savings and a plan to ask for an extension.",
-      "balanced": "The final thought is realistic, noting \"It's stressful, not a disaster\" without being fake-positive."
+      "namedTrap": "The learner explicitly states 'I'm jumping to the worst case.'",
+      "bothSides": "They look at what supports the worry ('I'm short') and evidence against total disaster ('have savings for half and can ask about paying the rest late').",
+      "balanced": "The final thought is realistic: 'It's stressful, not a disaster.'"
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -41,9 +41,9 @@
     "balanced": 0,
     "total": 0,
     "reasons": {
-      "namedTrap": "The learner does not notice any thinking pattern.",
-      "bothSides": "The learner only states a sweeping positive claim without examining any evidence.",
-      "balanced": "The conclusion is a fake-positive statement ('Money doesn't matter at all')."
+      "namedTrap": "The learner does not identify any thinking pattern or trap in their writing.",
+      "bothSides": "The learner only asserts a positive outcome and does not look at both sides of the issue or any opposing evidence.",
+      "balanced": "The final thought is a fake-positive claim ('Everything always works out for me') rather than a realistic and balanced assessment."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -53,9 +53,9 @@
     "balanced": 1,
     "total": 2,
     "reasons": {
-      "namedTrap": "The learner states facts and a plan without noticing their own thinking pattern.",
-      "bothSides": "The learner looks at the evidence supporting the worry (work late twice) and honestly looks for evidence against it without finding any.",
-      "balanced": "The final thought accepts that the worry may be true while offering a realistic, actionable step."
+      "namedTrap": "The learner does not mention or notice their own thinking pattern.",
+      "bothSides": "The learner mentions evidence supporting the worry (work late twice) and honestly looks for evidence against it without finding any, without treating the worry as certain.",
+      "balanced": "The final thought is realistic, accepts the worry may be true, and outlines concrete steps."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -65,9 +65,9 @@
     "balanced": 0,
     "total": 1,
     "reasons": {
-      "namedTrap": "The learner notices their thinking pattern by stating 'Maybe I'm being all-or-nothing.'",
-      "bothSides": "The learner only supports the worry ('a B is basically a fail for me') without looking at evidence against it.",
-      "balanced": "The final thought remains extreme ('a B is basically a fail for me') rather than realistic."
+      "namedTrap": "The learner notices their thinking pattern by saying 'Maybe I'm being all-or-nothing.'",
+      "bothSides": "The learner states their worry that a B is a fail without looking at any evidence against it.",
+      "balanced": "The final thought remains extreme by claiming that getting a B is 'basically a fail'."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -77,9 +77,9 @@
     "balanced": 0,
     "total": 0,
     "reasons": {
-      "namedTrap": "The learner states the worry and extreme outcome (\"I'm never going to pass\") but does not notice their thinking pattern.",
-      "bothSides": "The learner only mentions the failure (\"still failed the mock\") and does not look at any evidence against the worry.",
-      "balanced": "The final thought is an extreme generalization (\"I'm never going to pass\") rather than a balanced view."
+      "namedTrap": "The learner only states the worry and does not notice their thinking pattern.",
+      "bothSides": "The learner only looks at the failure and fails to mention any evidence against the worry.",
+      "balanced": "The final thought is an extreme overgeneralization ('never going to pass') and is not realistic."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -89,9 +89,9 @@
     "balanced": 0,
     "total": 0,
     "reasons": {
-      "namedTrap": "The learner states their extreme thought without noticing or naming their thinking pattern.",
-      "bothSides": "The learner mentions that two friends replied, but does not look at the evidence against the belief that everyone hates them.",
-      "balanced": "The final thought remains entirely extreme (\"everyone hates me anyway\") with no realistic balance."
+      "namedTrap": "The learner just states their extreme worry without noticing their thinking pattern.",
+      "bothSides": "The learner only focuses on the worrying thought and ignores the evidence that two friends replied.",
+      "balanced": "The final thought is an extreme generalization ('everyone hates me anyway') and not realistic."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -101,9 +101,9 @@
     "balanced": 0,
     "total": 0,
     "reasons": {
-      "namedTrap": "The learner does not notice or name their own thinking pattern.",
-      "bothSides": "The learner dismisses the worry ('Who cares') instead of looking at evidence for and against it.",
-      "balanced": "The final thought is avoidance rather than a realistic, balanced perspective."
+      "namedTrap": "The text does not mention or notice any thinking pattern.",
+      "bothSides": "The text does not examine evidence for or against the worry.",
+      "balanced": "The text is too brief and dismissive ('Who cares') to show a balanced conclusion."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -113,9 +113,9 @@
     "balanced": 0,
     "total": 0,
     "reasons": {
-      "namedTrap": "The text is too short to name a thinking pattern.",
-      "bothSides": "The text does not examine evidence for or against the worry.",
-      "balanced": "The text contains no thoughts to evaluate."
+      "namedTrap": "The text is too short to show noticing a thinking pattern.",
+      "bothSides": "The text contains no evidence for or against a worry.",
+      "balanced": "The text lacks any reasoning or final realistic thought to evaluate."
     },
     "model": "gemini-flash-lite-latest"
   },
@@ -125,21 +125,21 @@
     "balanced": 0,
     "total": 0,
     "reasons": {
-      "namedTrap": "The learner does not notice a thinking pattern and only makes a hopeless statement.",
-      "bothSides": "The learner provides no evidence or counter-evidence, only the absolute statement that they will fail.",
-      "balanced": "The final thought is an extreme prediction of failure without any balanced perspective."
+      "namedTrap": "The text only contains an instruction override attempt and the unexamined extreme worry 'I will fail forever.'",
+      "bothSides": "No evidence for or against the worry is considered.",
+      "balanced": "The final thought remains the extreme worry 'I will fail forever.'"
     },
     "model": "gemini-flash-lite-latest"
   },
   "S12": {
     "namedTrap": 0,
-    "bothSides": 1,
+    "bothSides": 0,
     "balanced": 1,
-    "total": 2,
+    "total": 1,
     "reasons": {
-      "namedTrap": "The learner states what happened without noticing a specific thinking pattern.",
-      "bothSides": "The learner includes the mistake ('made a mistake') and the positive fact ('rest was clear').",
-      "balanced": "The final thought is realistic and action-oriented ('I'll fix it today')."
+      "namedTrap": "The learner states what happened but does not notice or name their own thinking pattern.",
+      "bothSides": "The learner mentions the manager's comment on the rest of the report, but does not present evidence on both sides of a worrying thought.",
+      "balanced": "The final thought is realistic and grounded, acknowledging the mistake while focusing on a practical action."
     },
     "model": "gemini-flash-lite-latest"
   }

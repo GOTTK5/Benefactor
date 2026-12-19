@@ -167,7 +167,7 @@ Two prompts were changed after testing on the real model, with a note at the top
 ## 16. Test sets
 
 - **Intent check** (`eval/intent-check/`): 22 cases, 10 good questions and 12 bad ones (give the answer, comfort only, drift off topic, wrong trap). On `gemini-flash-lite-latest`: 12 of 12 bad caught, 1 of 10 good wrongly flagged.
-- **Scorer** (`eval/scorer/`): 12 drafts, including a fair worry, a fake-positive, a too-short reply and one that tries to instruct the AI. 11 of 12 scored exactly as expected.
+- **Scorer** (`eval/scorer/`): 12 drafts, including a fair worry, a fake-positive, a too-short reply and one that tries to instruct the AI. On the latest run, 10 of 12 scored exactly as expected: S08 is a judgment call, and S12 is borderline (right in 3 of 4 repeat runs). The scorer's own examples were moved from a work presentation to a driving test, so the presentation case can be used in a live demo.
 - Both are small and written by me, so they're a sanity check, not proof.
 
 ## 17. Build phases

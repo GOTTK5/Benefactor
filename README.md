@@ -127,6 +127,6 @@ There are four prompts, all in `/prompts`, loaded word for word: a question writ
 Results on the default model (`gemini-flash-lite-latest`):
 
 - **Intent check** (22 hand-written cases): caught 12 of 12 bad questions (ones that give the answer, only comfort, drift off topic, or point at the wrong trap) and wrongly flagged 1 of 10 good ones. See `eval/intent-check/`.
-- **Scorer** (12 drafts): 11 of 12 scored exactly as expected. The one disagreement is a judgment call explained in the report. See `eval/scorer/`.
+- **Scorer** (12 drafts): 10 of 12 scored exactly as expected on the latest run. One (S08) is the same judgment call as before; the other (S12) is borderline, and scored as expected in 3 of 4 repeat runs. See `eval/scorer/`.
 
 These sets are small and I wrote them myself, so they're a sanity check rather than proof. The intent check was also run on `gemini-3.5-flash-lite`, the model I used while fixing its prompt; that report is kept as a comparison between the two models.
