@@ -108,3 +108,14 @@ test('scorer: a missing or odd mark is an error, not a guess', async () => {
     gemini.generate = real;
   }
 });
+
+// The trap list lives in src/constants/traps.js. Prompt 2 must list exactly the same keys,
+// or the intent check could answer with a trap the app doesn't know (or never pick a new one).
+test('intent check: prompt 2 lists exactly the app\'s trap keys', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const text = fs.readFileSync(path.join(__dirname, '..', 'prompts', '2_intent_check.md'), 'utf8');
+  const listed = [...text.matchAll(/^- ([a-z_]+): /gm)].map((m) => m[1]);
+  const keys = require('../src/constants/traps').map((t) => t.key);
+  assert.deepEqual(listed.sort(), [...keys].sort());
+});

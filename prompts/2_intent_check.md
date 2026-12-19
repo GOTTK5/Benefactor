@@ -65,5 +65,5 @@ Question: "What would have to happen, step by step, for one frown to end with yo
 - trapMatched = (guessedTrap == coach's trapKey). If the coach picked "other", trapMatched is skipped.
 - The Approve screen shows the coach's `intendedNotice` and the AI's `aiNoticeGuess` side by side.
 - The coach answers "Same meaning?" yes/no → saved as `coachSaysNoticeMatches`.
-- If trapMatched is false, or gives_answer or comfort_only is true → show a warning badge and suggest Regenerate.
+- If trapMatched is false, or gives_answer or comfort_only is true → show a warning badge and suggest asking the AI to change the question or write a new one.
 - These saved results are the data for the intent-check test set.

@@ -13,7 +13,7 @@ A is a trained peer coach. Coach accounts are made by the team (`npm run seed`);
 | Sees what needs them, oldest first: thoughts waiting for a question, rewrites to score, entries paused for safety (without their content) | **Queue** (`/coach`) |
 | Reads B's thought and reasons, **clicks the line** where the thinking goes off track, picks the **thinking trap**, and writes one private line: **"what I want them to notice"** (plus an optional private note) | **Review** (`/coach/review/:id`) |
 | Sees context without identity: why now (low-mood streak), this week vs last, a link found in their data, profile (age band, occupation group, topic), and coaching so far. Never a name, email or quoted note, and never a suggested trap | Review: **"What's going on for B-104"** |
-| Checks the AI's question: their notice line next to an independent AI reading of the question, a trap comparison, warnings, and "Do these mean the same thing?" Then **sends, edits or regenerates** | **Approve** (`/coach/approve/:id`) |
+| Checks the AI's question: their notice line next to an independent AI reading of the question, a trap comparison, warnings, and "Do these mean the same thing?" Then **sends it, asks the AI to reword it (shorter, simpler, gentler, closer to their words) or writes a new one**. There is no free-text editing | **Approve** (`/coach/approve/:id`) |
 | After B rewrites, reads how their thinking moved and decides: **ask one more question** (highlight a line in B's latest version; up to 3 rounds) or **finish** | **What next?** (`/coach/next/:id`) |
 | Confirms or corrects the AI's marks on three thinking habits, for the first version and the final version | **Score check** (`/coach/score/:id`) |
 | Sees whether B's thinking is getting clearer: first-version score by week (main measure), the rewrite for comparison, mood alongside, results by topic, recurring traps and "caught on their own" | **Learner dashboard** (`/coach/learner/:id`) |
@@ -69,4 +69,4 @@ The "remove the AI" test from the spec still holds: B can never write *to* A, on
 | **Scorer validated on a handful of drafts**; intent check on 22 cases written by the builder, on a lighter model | A bigger, independently written test set, and comparing coach corrections with AI marks over time |
 | **Coach judgment can be wrong** (e.g. the wrong trap), and then the coaching is wrong even if intent survives | Coach training; the trap-mismatch warning helps but can't judge the coach |
 | **Safety check is basic** (keywords + one AI call), not clinical-grade; the helpline must still be filled in from an official source | Documented in the spec and `docs/DEPLOY.md` |
-| **Relationship discovery** ("sleep → mood") is sample output | Needs real correlation analysis on enough data |
+| **Relationship discovery** rests on a few weeks of data | Built from real check-ins, but a correlation over 7–28 days is weak evidence, so every link shows its confidence and number of days |

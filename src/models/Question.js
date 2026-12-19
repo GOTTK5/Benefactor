@@ -23,7 +23,6 @@ const questionSchema = new mongoose.Schema({
   // coachApproved is true and sentAt is set.
   finalText: { type: String, default: null, maxlength: 600 },
   coachApproved: { type: Boolean, default: false },
-  editedByCoach: { type: Boolean, default: false },
   sentAt: { type: Date, default: null },
 });
 

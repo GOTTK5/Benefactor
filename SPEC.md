@@ -87,11 +87,11 @@ Dates for check-ins, summaries and episodes are `"YYYY-MM-DD"` strings in the ap
 - **dailySummaries**: userId, date, mood, sleepHours, exercised, flags {lowMood, lowSleep}
 - **weeklySummaries**: userId, weekStart, daysLogged, avgMood, avgSleep, exerciseDays, changeVsLastWeek {moodPct, sleepPct}, noteThemes [{theme, count}] (never raw text)
 - **episodes**: userId, type, startDate, endDate, days, userReason (from a fixed list), status (open | closed)
-- **relationships**: userId, pair (e.g. "sleep → mood"), strength, daysOfData, confidence, isSample
+- **relationships**: userId, pair ("sleep → mood" or "movement → mood"), strength (correlation), direction, daysOfData, confidence, computedAt
 
 **Coaching**
 
-- **traps**: key, plainLabel, formalName, definition, addedBy
+- **traps**: key, plainLabel, formalName, definition
 - **entries**: learnerId, coachId, scenarioType, thoughtText, reasonsText, status (waiting | question_sent | rewritten | scored | safety_stop), round (1–3), createdAt
 - **coachReviews** (one per entry per round): entryId, round, coachId, highlightedText, trapKey, intendedNotice, privateNote, toolKey (optional thinking tool), createdAt, updatedAt
 - **questions** (one per entry per round): entryId, round, reviewId, aiDraftText, generatedAt, intentCheck {guessedTrap, aiNoticeGuess, trapMatched, givesAnswer, comfortOnly, coachSaysNoticeMatches, attempts, pending}, finalText, coachApproved, sentAt
@@ -107,7 +107,7 @@ Records from before rounds existed are given round 1 automatically when the serv
 |---|---|---|
 | Low-mood episodes | Built | Mood ≤ 2 for 3+ days in a row (both numbers configurable) |
 | Week vs week | Built | Averages and % change against last week; note themes counted from a fixed keyword list |
-| Relationship discovery | Assumed | Stored as sample output with `isSample: true` and a confidence label |
+| Relationship discovery | Built | Correlation between sleep or movement and mood over the last four weeks. Kept only with 7+ days of data and a clear pattern (strength 0.3 or more). Confidence: high with 21+ days and strength 0.5+, medium with 14+ days and 0.4+, otherwise low. A pattern, never proof of cause |
 
 ## 10. The coach's summary
 
@@ -115,7 +115,7 @@ Shown on the Review screen, saved as a snapshot when B writes the thought:
 
 1. **Why now:** the low-mood streak, if any, and B's reason (from a fixed list).
 2. **This week vs last:** mood, sleep and movement, with % change, and note themes.
-3. **Link found:** a relationship and its confidence (sample data in the demo).
+3. **Link found:** the strongest link in their check-ins, in plain words ("On nights they sleep more, their mood tends to be higher"), with its confidence and how many days it rests on. If there isn't enough data yet, it says so.
 4. **Profile:** age, occupation and the topic of this thought.
 5. **Coaching so far:** the traps A tagged before, as a list, and how often B has since caught their own pattern.
 
@@ -161,7 +161,7 @@ Two prompts were changed after testing on the real model, with a note at the top
 
 ## 15. Sample data
 
-`npm run sample` builds three weeks for B-104 (age 22, college student), dated from today: 20 days of check-ins with a five-day exam-week episode, six coached thoughts whose first versions improve from 0 to 3, early ones needing two rounds and later ones one, one coach correction, one new thought waiting for the live demo, and a sample "sleep → mood" link. All hand-written, with no AI calls.
+`npm run sample` builds three weeks for B-104 (age 22, college student), dated from today: 20 days of check-ins with a five-day exam-week episode, six coached thoughts whose first versions improve from 0 to 3, early ones needing two rounds and later ones one, one coach correction, and one new thought waiting for the live demo. All hand-written, with no AI calls. The check-ins go through the real pipeline, so the episode, weekly summaries and links are worked out exactly as they would be for a real learner.
 
 ## 16. Test sets
 
@@ -188,7 +188,7 @@ After the phases, based on my own testing: up to three rounds per thought, remov
 
 ## 18. Out of scope (next steps)
 
-- Prediction and clustering; real relationship discovery
+- Prediction and clustering; links between more things (for example sleep the night before and the next day's mood)
 - An admin role to vet coaches, multiple coaches, coach assignment
 - Notifications, a mobile app
 - Real user testing, and comparing progress across occupations (needs many learners)
@@ -196,7 +196,7 @@ After the phases, based on my own testing: up to three rounds per thought, remov
 ## 19. Known limits
 
 1. Improvement can't be proven in a week, so the demo's weeks are sample data.
-2. Relationship discovery is weak with little data, so it's shown as sample output.
+2. Links found from a few weeks of check-ins are weak evidence. Each one shows its confidence and number of days, and is described as a pattern, not a cause.
 3. The coach has to be trained: a wrong judgment means wrong coaching, even when the intent survives.
 4. B is anonymous to A, so there's no personal relationship.
 5. AI scoring can be wrong; the coach confirms every score.

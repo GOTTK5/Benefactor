@@ -56,10 +56,17 @@ function weekCompare({ week, prevWeek }) {
   return parts.join(' ');
 }
 
+const LINK_PHRASES = {
+  'sleep → mood': { positive: 'On nights they sleep more, their mood tends to be higher', negative: 'On nights they sleep more, their mood tends to be lower' },
+  'movement → mood': { positive: 'On days they move their body, their mood tends to be higher', negative: 'On days they move their body, their mood tends to be lower' },
+};
+
 function linkFound({ relationship }) {
-  if (!relationship) return 'No clear link in their data yet.';
-  const sample = relationship.isSample ? ' (Sample data for the demo.)' : '';
-  return `${relationship.pair}: in their check-ins these tend to move together. ${relationship.confidence[0].toUpperCase()}${relationship.confidence.slice(1)} confidence, from ${relationship.daysOfData} days of data.${sample}`;
+  if (!relationship) return 'No clear link in their check-ins yet (it needs at least a week of data and a clear pattern).';
+  const direction = relationship.direction || (relationship.strength < 0 ? 'negative' : 'positive');
+  const phrase = LINK_PHRASES[relationship.pair]?.[direction] || `${relationship.pair}: these tend to move together`;
+  const level = `${relationship.confidence[0].toUpperCase()}${relationship.confidence.slice(1)}`;
+  return `${phrase}. ${level} confidence, from ${relationship.daysOfData} days of check-ins. A pattern, not proof of cause.`;
 }
 
 function profile({ age, occupation, scenarioType }) {
@@ -163,7 +170,7 @@ async function buildSummary(entry) {
       .lean(),
     WeeklySummary.findOne({ userId: entry.learnerId, weekStart }).lean(),
     WeeklySummary.findOne({ userId: entry.learnerId, weekStart: addDays(weekStart, -7) }).lean(),
-    Relationship.findOne({ userId: entry.learnerId }).sort({ strength: -1 }).lean(),
+    Relationship.find({ userId: entry.learnerId }).lean().then((rs) => rs.sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))[0] || null),
     loadHistory(entry),
   ]);
   const data = { entryDate, episode, week, prevWeek, history };

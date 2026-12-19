@@ -52,7 +52,7 @@ const base = {
   episode: { days: 4, startDate: '2026-12-14', endDate: '2026-12-17', status: 'open', userReason: 'study' },
   week: { daysLogged: 4, avgMood: 1.8, avgSleep: 5.4, exerciseDays: 1, changeVsLastWeek: { moodPct: -43.8, sleepPct: -21.7 }, noteThemes: [{ theme: 'exam or study stress', count: 3 }] },
   prevWeek: { daysLogged: 7, exerciseDays: 4 },
-  relationship: { pair: 'sleep → mood', confidence: 'medium', daysOfData: 21, isSample: true },
+  relationship: { pair: 'sleep → mood', strength: 0.62, direction: 'positive', confidence: 'medium', daysOfData: 21 },
   age: 22,
   occupation: { category: 'student', detail: 'college' },
   scenarioType: 'study',
@@ -67,7 +67,7 @@ test('summary: all 5 sections, readable', () => {
   assert.match(s.whyNow, /^Mood has been low 4 days in a row \(since Mon 14 Dec\)\. They say it's mostly about study\.$/);
   assert.match(s.weekCompare, /^Mood 1\.8\/5, down 44% on last week\. Sleep 5\.4 h a night, down 22% on last week\. Exercised 1 of 4 days \(last week 4 of 7\)\./);
   assert.match(s.weekCompare, /Their notes mention exam or study stress \(3×\)\.$/);
-  assert.match(s.linkFound, /^sleep → mood: in their check-ins these tend to move together\. Medium confidence, from 21 days of data\. \(Sample data for the demo\.\)$/);
+  assert.equal(s.linkFound, 'On nights they sleep more, their mood tends to be higher. Medium confidence, from 21 days of check-ins. A pattern, not proof of cause.');
   assert.equal(s.profile, '22, a college student. This thought is about studying.');
 });
 
@@ -92,7 +92,7 @@ test('summary: history, missing data and "prefer not to say"', () => {
   });
   assert.match(s.whyNow, /They chose not to say why\./);
   assert.equal(s.weekCompare, 'No check-ins this week yet.');
-  assert.equal(s.linkFound, 'No clear link in their data yet.');
+  assert.match(s.linkFound, /^No clear link in their check-ins yet/);
   assert.match(s.coachingHistory, /^You've tagged: One bad event means everything \(2×, last Tue 8 Dec\)\. Since you started, they spotted their own pattern in 1 of 2 first versions\.$/);
   assert.equal(composeSections({ ...base, episode: null }).whyNow, 'No recent dip in mood. They chose to write this on their own.');
   assert.equal(composeSections({ ...base, occupation: { category: 'working', detail: 'IT' }, scenarioType: 'relationship' }).profile, '22, working in IT. This thought is about a relationship.');
@@ -132,4 +132,47 @@ test('summary tip: about tone and approach only, never a trap', () => {
 test('summary facts: numbers for the chips, nothing identifying', () => {
   const f = composeFacts(base);
   assert.deepEqual(f, { mood: 1.8, moodPct: -43.8, sleep: 5.4, sleepPct: -21.7, exerciseDays: 1, daysLogged: 4, lowMoodDays: 4, caughtAlone: null, pastTraps: [] });
+});
+
+// Relationship discovery (src/processing/relationships.js): real links from check-ins, no AI.
+const { findLinks, confidenceFor } = require('../src/processing/relationships');
+const days = (rows) => rows.map(([mood, sleepHours, exercised], i) => ({ date: `2026-12-${String(i + 1).padStart(2, '0')}`, mood, sleepHours, exercised }));
+
+test('relationships: more sleep with better mood is found, with direction and confidence', () => {
+  const rows = [];
+  for (let i = 0; i < 21; i++) { const good = i % 3 !== 0; rows.push([good ? 4 : 2, good ? 7.5 : 5, i % 2 === 0]); }
+  const links = findLinks(days(rows));
+  const sleep = links.find((l) => l.pair === 'sleep → mood');
+  assert.ok(sleep, 'sleep link found');
+  assert.equal(sleep.direction, 'positive');
+  assert.equal(sleep.daysOfData, 21);
+  assert.equal(sleep.confidence, 'high');
+  assert.equal(links[0].pair, 'sleep → mood', 'strongest link first');
+});
+
+test('relationships: under 7 days of data gives no link', () => {
+  assert.deepEqual(findLinks(days([[4, 8, true], [2, 5, false], [4, 8, true], [2, 5, false], [4, 8, true], [2, 5, false]])), []);
+});
+
+test('relationships: a value that never changes gives no link', () => {
+  const rows = Array.from({ length: 10 }, (_, i) => [i % 2 ? 4 : 2, 7, true]);
+  assert.deepEqual(findLinks(days(rows)), []);
+});
+
+test('relationships: a weak pattern is not reported', () => {
+  const rows = [[3, 6, true], [4, 6, false], [2, 6, true], [3, 7, false], [4, 7, true], [2, 7, false], [3, 8, true], [4, 8, false], [2, 8, true], [3, 5, false]]; // sleep and mood unrelated (r = 0)
+  assert.deepEqual(findLinks(days(rows)).filter((l) => l.pair === 'sleep → mood'), []);
+});
+
+test('relationships: a negative pattern is reported as negative', () => {
+  const rows = Array.from({ length: 14 }, (_, i) => (i % 2 ? [2, 9, false] : [4, 6, false]));
+  const sleep = findLinks(days(rows)).find((l) => l.pair === 'sleep → mood');
+  assert.equal(sleep.direction, 'negative');
+  assert.equal(sleep.confidence, 'medium');
+});
+
+test('relationships: confidence needs both days and strength', () => {
+  assert.equal(confidenceFor(25, 0.9), 'high');
+  assert.equal(confidenceFor(10, 0.9), 'low');
+  assert.equal(confidenceFor(25, 0.35), 'low');
 });

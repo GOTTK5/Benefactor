@@ -4,7 +4,7 @@
 // - 6 coached entries whose first drafts improve slowly (0 → 3), each with a review, an approved
 //   question, a rewrite and confirmed scores (one corrected by the coach)
 // - 1 new entry waiting in the coach's queue, for the live demo
-// - a sample relationship (isSample: true)
+// - relationships (sleep/movement → mood) found from these check-ins by the real pipeline
 // Everything here is hand-written sample data. No AI calls are made. Score reasons start with
 // "Sample:" so they can't be mistaken for real AI output.
 require('dotenv').config({ quiet: true });
@@ -108,9 +108,6 @@ async function main() {
   learner.consent = { given: true, date: at(day(21), 5) };
   await learner.save();
 
-  // Relationship discovery is assumed (SPEC section 9): stored as sample output.
-  await m.Relationship.create({ userId: learner._id, pair: 'sleep → mood', strength: 0.62, daysOfData: 20, confidence: 'medium', isSample: true });
-
   // Check-ins and entries in date order, so each summary snapshot sees what existed at the time.
   const entriesByDay = new Map(ENTRIES.map((e) => [e[0], e]));
   for (const [n, mood, sleepHours, exercised, note] of CHECKINS) {
@@ -128,7 +125,7 @@ async function main() {
     await m.Question.create({
       entryId: entry._id, round: 1, reviewId: review._id, aiDraftText: question, generatedAt: at(date, 9),
       intentCheck: { guessedTrap: trapKey, aiNoticeGuess: `This question wants the learner to notice that ${intendedNotice}`, trapMatched: true, givesAnswer: false, comfortOnly: false, coachSaysNoticeMatches: true, attempts: 1 },
-      finalText: question, coachApproved: true, editedByCoach: false, sentAt: at(date, 10),
+      finalText: question, coachApproved: true, sentAt: at(date, 10),
     });
     await m.Rewrite.create({ entryId: entry._id, round: 1, text: rewriteText, createdAt: at(date, 12) });
     if (round2) {
@@ -137,7 +134,7 @@ async function main() {
       await m.Question.create({
         entryId: entry._id, round: 2, reviewId: r2._id, aiDraftText: round2.question, generatedAt: at(date, 13),
         intentCheck: { guessedTrap: round2.trap, aiNoticeGuess: `This question wants the learner to notice that ${round2.notice}`, trapMatched: true, givesAnswer: false, comfortOnly: false, coachSaysNoticeMatches: true, attempts: 1 },
-        finalText: round2.question, coachApproved: true, editedByCoach: false, sentAt: at(date, 13),
+        finalText: round2.question, coachApproved: true, sentAt: at(date, 13),
       });
       await m.Rewrite.create({ entryId: entry._id, round: 2, text: round2.rewrite, createdAt: at(date, 14) });
     }
@@ -159,7 +156,8 @@ async function main() {
   console.log(`  check-ins: ${await m.CheckIn.countDocuments({ userId: learner._id })} (today left for a live check-in)`);
   console.log(`  episode:   ${ep ? `${ep.startDate} → ${ep.endDate}, ${ep.days} days, ${ep.status}, reason ${ep.userReason}` : 'none'}`);
   console.log(`  entries:   ${ENTRIES.length} coached (first-draft totals ${ENTRIES.map((e) => e[9].namedTrap + e[9].bothSides + e[9].balanced).join(' → ')}; rounds ${ENTRIES.map((e) => (e[12] ? 2 : 1)).join(' → ')}), 1 waiting`);
-  console.log('  relationship: sleep → mood (sample)');
+  const links = await m.Relationship.find({ userId: learner._id }).lean();
+  console.log(`  links:     ${links.length ? links.map((l) => `${l.pair} (r = ${l.strength}, ${l.confidence}, ${l.daysOfData} days)`).join('; ') : 'none found'}`);
 }
 
 main()

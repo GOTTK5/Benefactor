@@ -45,9 +45,9 @@ sees "traps caught on   ◄────────── progress views ──�
 your own", never scores
 ```
 
-**1. Context layer.** B checks in each day with mood, sleep, movement and an optional note. Plain rules (no AI) build a daily summary, a weekly summary with the change against last week, and a low-mood episode when mood stays at 2 or below for three days in a row. An episode gently prompts B to write the worry down. This is the same idea as my Behavioural Twin project, cut down to what a coach actually needs.
+**1. Context layer.** B checks in each day with mood, sleep, movement and an optional note. Plain rules (no AI) build a daily summary, a weekly summary with the change against last week, a low-mood episode when mood stays at 2 or below for three days in a row, and links between sleep or movement and mood (a correlation over the last four weeks, only reported with at least a week of data and a clear pattern, and always with a confidence level). An episode gently prompts B to write the worry down. This is the same idea as my Behavioural Twin project, cut down to what a coach actually needs.
 
-**2. The coach's summary.** When B writes a thought, the app saves a one-screen snapshot for A: why now (the episode), this week vs last, a link found (sample data in the demo), a basic profile, and coaching so far. It's built from templates. Notes are described ("exam stress mentioned 3 times"), never quoted, and it never suggests a trap, so the coaching stays A's own judgment. Because it's saved, I always know exactly what A saw.
+**2. The coach's summary.** When B writes a thought, the app saves a one-screen snapshot for A: why now (the episode), this week vs last, a link found (worked out from their own check-ins), a basic profile, and coaching so far. It's built from templates. Notes are described ("exam stress mentioned 3 times"), never quoted, and it never suggests a trap, so the coaching stays A's own judgment. Because it's saved, I always know exactly what A saw.
 
 **3. The coaching loop.** A tags the trap and writes one private line: what they want B to notice. The question writer turns that into an open question. The intent check then reads only B's thought and the question, never A's tag or notes, and writes its own "this question wants B to notice…". A compares the two lines and sends only if they match. The app also warns if the question names the trap or copies A's private words. A can ask the AI to reword but can't type the question, so A's words never reach B. B replies only by rewriting their own thought, so it never becomes a chat. The test I used: if you took the AI away, would A and B be having a conversation? Here they wouldn't.
 
@@ -70,7 +70,7 @@ My first draft was mostly my Twin project again: daily tracking, clustering, pre
 
 | Designed | Built | Why |
 |---|---|---|
-| Full Twin tracking, including steps, clustering and prediction | Mood, sleep, movement and a note. Episodes and the weekly comparison are built; relationship discovery is sample data; the rest is cut | Steps mean typing a number B doesn't know; the rest didn't help the coaching |
+| Full Twin tracking, including steps, clustering and prediction | Mood, sleep, movement and a note. Episodes, the weekly comparison and relationship discovery (sleep or movement → mood) are built from real check-ins; the rest is cut | Steps mean typing a number B doesn't know; the rest didn't help the coaching |
 | A private self-analysis chatbot for B | Dropped | It would mix with coaching, and I couldn't tell which one helped B |
 | A PDF for the coach | A one-screen summary, saved per entry | Same five sections, quicker to read, and I can see what A saw |
 | "Other" trap skips the intent check | The "notice" line is always written, so the check always runs | Real thoughts don't always fit five traps |
@@ -129,4 +129,4 @@ Results on the default model (`gemini-flash-lite-latest`):
 - **Intent check** (22 hand-written cases): caught 12 of 12 bad questions (ones that give the answer, only comfort, drift off topic, or point at the wrong trap) and wrongly flagged 1 of 10 good ones. See `eval/intent-check/`.
 - **Scorer** (12 drafts): 11 of 12 scored exactly as expected. The one disagreement is a judgment call explained in the report. See `eval/scorer/`.
 
-These sets are small and I wrote them myself, so they're a sanity check rather than proof.
+These sets are small and I wrote them myself, so they're a sanity check rather than proof. The intent check was also run on `gemini-3.5-flash-lite`, the model I used while fixing its prompt; that report is kept as a comparison between the two models.

@@ -3,8 +3,9 @@
 const gemini = require('./gemini');
 const prompts = require('./prompts');
 
-// The trap keys listed inside prompts/2_intent_check.md.
-const INTENT_TRAP_KEYS = ['overgeneralising', 'mind_reading', 'catastrophising', 'all_or_nothing', 'emotional_reasoning', 'other'];
+// The trap keys the intent check may answer with: the app's one trap list. The prompt
+// (prompts/2_intent_check.md) lists the same keys; tests/ai.test.js fails if the two drift apart.
+const INTENT_TRAP_KEYS = require('../constants/traps').map((t) => t.key);
 
 class AIReplyError extends Error {}
 

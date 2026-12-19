@@ -1,9 +1,10 @@
-// Runs after every check-in: daily summary → episodes → weekly summary.
+// Runs after every check-in: daily summary → episodes → weekly summary → relationships.
 // Plain rules, no AI (SPEC section 9).
 const config = require('../config');
 const { CheckIn, DailySummary, WeeklySummary, Episode } = require('../models');
 const { addDays, weekStartOf } = require('../utils/dates');
 const { noteThemes } = require('./themes');
+const { updateRelationships } = require('./relationships');
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -89,6 +90,7 @@ async function processCheckIn(checkIn) {
   await DailySummary.findOneAndUpdate({ userId, date }, { $set: { userId, date, ...dailyFrom(checkIn) } }, { upsert: true });
   await updateEpisodes(userId, date);
   await updateWeekly(userId, date);
+  await updateRelationships(userId, date);
 }
 
 module.exports = { processCheckIn, currentLowMoodStreak, dailyFrom, pctChange };

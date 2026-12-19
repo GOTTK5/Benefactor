@@ -286,7 +286,6 @@ router.post('/entries/:id/question', async (req, res, next) => {
           aiDraftText: questions.join('\n'),
           generatedAt: new Date(),
           finalText: null,
-          editedByCoach: false,
           coachApproved: false,
           intentCheck: { guessedTrap: null, aiNoticeGuess: null, trapMatched: null, givesAnswer: null, comfortOnly: null, coachSaysNoticeMatches: null, attempts, pending: true },
         },
@@ -337,7 +336,6 @@ router.get('/entries/:id/question', async (req, res, next) => {
       question: {
         text,
         aiDraftText: question.aiDraftText,
-        editedByCoach: question.editedByCoach,
         attempts: ic.attempts,
         guessedTrap: ic.guessedTrap,
         guessedTrapLabel: guessed ? guessed.plainLabel : ic.guessedTrap,

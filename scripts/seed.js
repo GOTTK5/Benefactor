@@ -42,7 +42,7 @@ async function main() {
   await Trap.syncIndexes();
 
   for (const t of SYSTEM_TRAPS) {
-    await Trap.updateOne({ key: t.key }, { $set: { ...t, addedBy: 'system' } }, { upsert: true });
+    await Trap.updateOne({ key: t.key }, { $set: t }, { upsert: true });
   }
 
   const coach = await upsertUser({ alias: 'A-1' }, { role: 'coach', alias: 'A-1', email: COACH.email }, COACH.password);
