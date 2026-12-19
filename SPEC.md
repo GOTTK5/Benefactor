@@ -133,7 +133,7 @@ All four prompts are written by hand and kept in `/prompts`; the app reads them 
 Two prompts were changed after testing on the real model, with a note at the top of each file:
 
 - **Intent check:** it passed an off-topic question by reading B's thought into it. I added a rule to judge only what the question itself says, plus examples.
-- **Scorer:** it took a point off learners whose worry was honestly true. It now credits a worry that is weighed fairly and comes with a plan.
+- **Scorer:** it took a point off learners whose worry was honestly true. It now credits a worry that is weighed fairly and comes with a plan. Later I also removed the "total" from its reply, since the app adds up the three checks itself.
 
 ## 12. Screens
 
