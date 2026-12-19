@@ -3,8 +3,8 @@ const base = `/api/coach/entries/${entryId}/scores`;
 const $ = (id) => document.getElementById(id);
 const CHECKS = [
   ['namedTrap', 'Notices their own thinking pattern', 'In any words, e.g. "I\'m assuming the worst".'],
-  ['bothSides', 'Looks at evidence on both sides', 'What supports the worry, and at least one real fact against it.'],
-  ['balanced', 'Ends with a balanced thought', 'Realistic: not the original extreme, not fake-positive.'],
+  ['bothSides', 'Looks at evidence on both sides', 'What supports the worry, and at least one real fact against it. Also counts if they honestly looked for the other side, found nothing, and still don\'t treat the worry as certain.'],
+  ['balanced', 'Ends with a balanced thought', 'Realistic: not the original extreme, not fake-positive. Accepting the worry may be true and naming one thing they can do about it also counts.'],
 ];
 
 function renderChecks(draftType, score) {
