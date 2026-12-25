@@ -1,6 +1,9 @@
-// Safety check: runs on every learner entry (and, from Phase 5, every rewrite) before anything else.
+// Safety check: runs on every learner entry and every rewrite before anything else.
 // Keyword list + one AI check (prompts/4_safety_check.md). If EITHER flags a crisis → "crisis".
-// If the AI call fails or its reply is invalid → "crisis" (fail safe, SPEC prompt 4).
+// If Gemini blocks the text for safety reasons → "crisis".
+// If the AI check can't run (Google busy, no key, a broken reply) and the keywords found nothing
+// → "unavailable": the route saves nothing and asks the learner to try again, so no text ever
+// reaches the coach unchecked, and a busy server never shows someone a crisis screen by mistake.
 const KEYWORDS = require('./keywords');
 const ai = require('../ai/tasks');
 
@@ -54,14 +57,21 @@ async function runSafetyCheck(texts, { aiCheck = ai.safetyCheck } = {}) {
     const labelled = list.length === 2 ? `Thought:\n${list[0]}\n\nReasons:\n${list[1]}` : list.join('\n\n');
     aiResult = await aiCheck(labelled);
   } catch (err) {
-    console.warn(`[safety] AI check failed, treating as crisis: ${err.message.slice(0, 120)}`);
-    aiResult = { status: 'crisis', failed: true };
+    if (err.blocked) {
+      // Gemini refused to read it on safety grounds: that is itself a crisis signal.
+      console.warn('[safety] AI blocked the text on safety grounds, treating as crisis');
+      aiResult = { status: 'crisis', blocked: true };
+    } else {
+      console.warn(`[safety] AI check could not run: ${err.message.slice(0, 120)}`);
+      aiResult = { status: null, failed: true };
+    }
   }
 
+  const status = keywords.flagged || aiResult.status === 'crisis' ? 'crisis' : aiResult.failed ? 'unavailable' : 'safe';
   return {
-    status: keywords.flagged || aiResult.status === 'crisis' ? 'crisis' : 'safe',
+    status,
     keywordGroups: keywords.groups,
-    aiStatus: aiResult.failed ? 'failed' : aiResult.status,
+    aiStatus: aiResult.failed ? 'failed' : aiResult.blocked ? 'blocked' : aiResult.status,
   };
 }
 

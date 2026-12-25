@@ -115,7 +115,7 @@ Save. Render restarts the app. Open the Safety screen to check it.
 
 - **Free Gemini quota is limited**: the app uses `gemini-flash-lite-latest` by default, which is fast and has a
   bigger free quota than `gemini-flash-latest`. When a model is busy or out of quota, the app switches to another
-  and keeps working. If *every* model is out, new entries are paused for safety (the fail-safe rule).
+  and keeps working. If *every* model is out, learners see "We couldn't run the safety check just now" and nothing is saved until the AI is back (no text reaches the coach unchecked).
 - **Each action uses**: a learner entry or rewrite 1 call (safety), Generate question 2 calls,
   each score 1 call per draft.
 - **Render free services sleep** after about 15 minutes idle. The first page load after that takes

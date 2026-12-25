@@ -60,3 +60,26 @@ test('a busy model (503) is not retried: another model answers at once, and is u
     global.fetch = realFetch;
   }
 });
+
+test('a busy model falls back to lite models first, not to slower big models', async () => {
+  const g = (() => { delete require.cache[require.resolve('../src/ai/gemini')]; process.env.GEMINI_MODEL = 'gemini-busy-again'; return require('../src/ai/gemini'); })();
+  const calls = [];
+  const realFetch = global.fetch;
+  global.fetch = async (url) => {
+    calls.push(url);
+    if (url.includes('gemini-busy-again:generateContent')) return json(503, { error: { message: 'busy' } });
+    if (url.includes('/models?')) return json(200, { models: [
+      { name: 'models/gemini-busy-again', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-9-flash', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-9-flash-lite', supportedGenerationMethods: ['generateContent'] },
+    ] });
+    if (url.includes('gemini-9-flash-lite:generateContent')) return json(200, { candidates: [{ content: { parts: [{ text: 'lite answered' }] } }] });
+    return json(503, { error: { message: 'busy too' } });
+  };
+  try {
+    assert.equal(await g.generate({ systemPrompt: 's', message: 'm' }), 'lite answered');
+    assert.equal(calls.filter((u) => u.includes('gemini-9-flash:generateContent')).length, 0); // the big model was never tried
+  } finally {
+    global.fetch = realFetch;
+  }
+});

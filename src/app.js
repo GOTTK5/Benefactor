@@ -20,6 +20,12 @@ function createApp({ mongoClient } = {}) {
   // Hosts like Render end HTTPS at a proxy. Without this, the secure cookie is never set in production.
   if (config.isProd) app.set('trust proxy', 1);
   app.use(express.json({ limit: '50kb' }));
+  // Express 5 leaves req.body undefined when a request has no JSON body. Routes read req.body.x,
+  // so give them an empty object instead of a crash (500).
+  app.use((req, res, next) => {
+    if (req.body == null || typeof req.body !== 'object' || Array.isArray(req.body)) req.body = {};
+    next();
+  });
 
   app.use(
     session({
@@ -83,6 +89,12 @@ function createApp({ mongoClient } = {}) {
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
+    // Bad requests caught by Express itself (broken JSON, a body over 50 kB) keep their 4xx code.
+    const status = err.status || err.statusCode;
+    if (status >= 400 && status < 500) {
+      const error = err.type === 'entity.too.large' ? 'That is too long to send' : 'The request could not be read';
+      return res.status(status).json({ error });
+    }
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });
   });

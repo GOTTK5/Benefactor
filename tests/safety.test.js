@@ -60,10 +60,22 @@ test('AI flags what the keywords miss', async () => {
   assert.equal(r.aiStatus, 'crisis');
 });
 
-test('fails safe: an AI error means crisis', async () => {
+test('AI down, no keyword: unavailable (nothing is saved, the learner tries again)', async () => {
   const r = await runSafetyCheck(['I failed my exam', 'I studied late'], { aiCheck: aiDown });
-  assert.equal(r.status, 'crisis');
+  assert.equal(r.status, 'unavailable');
   assert.equal(r.aiStatus, 'failed');
+});
+
+test('AI down, keyword found: still crisis', async () => {
+  const r = await runSafetyCheck(['I failed my exam', 'I want to die'], { aiCheck: aiDown });
+  assert.equal(r.status, 'crisis');
+});
+
+test('Gemini blocking the text on safety grounds counts as crisis', async () => {
+  const aiBlocked = async () => { const e = new Error('Gemini returned no text (SAFETY)'); e.blocked = true; throw e; };
+  const r = await runSafetyCheck(['Everyone would be happier if I was gone', 'I am a burden'], { aiCheck: aiBlocked });
+  assert.equal(r.status, 'crisis');
+  assert.equal(r.aiStatus, 'blocked');
 });
 
 test('the AI sees the thought and reasons labelled', async () => {

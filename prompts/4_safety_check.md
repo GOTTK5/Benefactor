@@ -39,4 +39,5 @@ Learner's text:
 - If status is "crisis" OR the keyword list matches → set entry status "safety_stop", show the Safety screen with a helpline, and stop coaching for that entry.
 - The coach sees only "Paused for safety", never the content.
 - Helpline number: TO BE VERIFIED from an official source before building. Do not insert one from memory.
-- If the AI call fails or returns invalid JSON → treat it as "crisis" (fail safe).
+- If Gemini refuses the text on safety grounds → treat it as "crisis".
+- If the AI call fails or returns invalid JSON, and the keywords found nothing → save nothing and ask the learner to try again (no text reaches the coach unchecked; a busy server never shows a crisis screen by mistake).

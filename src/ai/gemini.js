@@ -6,6 +6,8 @@ const config = require('../config');
 const TIMEOUT_MS = 15000;
 // A model that was busy or too slow is skipped for this long, so later calls don't wait on it again.
 const BUSY_COOLDOWN_MS = 5 * 60 * 1000;
+// Stop trying other models after this long, so a busy moment ends in a clear error instead of a long wait.
+const FALLBACK_BUDGET_MS = 30000;
 
 class AIUnavailableError extends Error {}
 
@@ -112,9 +114,13 @@ async function withModel(fn) {
       throw err;
     }
     if (isOverloaded(err) || isTimeout(err)) {
-      let ranked = await listModels().then(rankChatModels).catch(() => []);
-      if (isTimeout(err)) ranked = [...ranked.filter((n) => /lite/.test(n)), ...ranked.filter((n) => !/lite/.test(n))];
-      for (const alt of ranked.filter((n) => n !== current).slice(0, 2)) {
+      // Lite models first: they answer in a few seconds and are rarely busy at the same time.
+      // (Trying the big flash models first meant two 15-second waits and then an error.)
+      const ranked = await listModels().then(rankChatModels).catch(() => []);
+      const order = [...ranked.filter((n) => /lite/.test(n)), ...ranked.filter((n) => !/lite/.test(n))];
+      const started = Date.now();
+      for (const alt of order.filter((n) => n !== current).slice(0, 3)) {
+        if (Date.now() - started > FALLBACK_BUDGET_MS) break;
         try {
           const result = await tracked(alt);
           console.warn(`[gemini] "${current}" busy or slow — using "${alt}" for the next few minutes`);

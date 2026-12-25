@@ -53,7 +53,7 @@ your own", never scores
 
 **4. Measurement.** The scorer marks B's first and final versions on three habits: noticing their own pattern, looking at both sides, and ending with a fair view. A confirms or corrects every score, and the AI's own marks are kept so its accuracy can be checked later. The main measure is B's *first* version over the weeks, before any coaching. A sees the full numbers. B only sees "traps caught on your own".
 
-**Safety sits in front of everything.** Every thought and every rewrite goes through the keyword list and the AI check first. If either one flags a crisis, or the AI call fails, coaching stops on that entry.
+**Safety sits in front of everything.** Every thought and every rewrite goes through the keyword list and the AI check first. If either one flags a crisis, coaching stops on that entry. If the AI check can't run (for example, Google's servers are busy), nothing is saved and B is asked to try again: no text reaches the coach unchecked.
 
 **Who sees what**
 

@@ -26,9 +26,10 @@ async function ask(promptKey, values, { temperature } = {}) {
 // Prompt 1. → ["question", ...] (1 or 2 questions)
 async function writeQuestions(values) {
   const out = await ask('questionWriter', values, { temperature: 0.7 });
-  const qs = Array.isArray(out && out.questions) ? out.questions.map((q) => (typeof q === 'string' ? q.trim() : '')).filter(Boolean) : [];
-  if (qs.length < 1 || qs.length > 2) throw new AIReplyError('The AI did not return 1 or 2 questions');
-  return qs;
+  const qs = Array.isArray(out && out.questions) ? out.questions.map((q) => (typeof q === 'string' ? q.replace(/\s*\n\s*/g, ' ').trim() : '')).filter(Boolean) : [];
+  if (qs.length < 1) throw new AIReplyError('The AI did not return a question');
+  // The prompt asks for 1 or 2. If the model writes more, keep the first 2 rather than fail.
+  return qs.slice(0, 2);
 }
 
 // Prompt 2. Sees only the learner's thought and the question, never the coach's trap, notice or note.
@@ -37,15 +38,17 @@ async function checkIntent({ thoughtText, questionText }) {
   if (!out || typeof out.aiNoticeGuess !== 'string' || !out.aiNoticeGuess.trim()) {
     throw new AIReplyError('The intent check reply had no notice line');
   }
-  if (typeof out.gives_answer !== 'boolean' || typeof out.comfort_only !== 'boolean') {
-    throw new AIReplyError('The intent check reply had no flags');
-  }
+  // Models sometimes write the flags as "true"/"false" strings; accept those, nothing else.
+  const flag = (v) => (typeof v === 'boolean' ? v : v === 'true' ? true : v === 'false' ? false : null);
+  const givesAnswer = flag(out.gives_answer);
+  const comfortOnly = flag(out.comfort_only);
+  if (givesAnswer === null || comfortOnly === null) throw new AIReplyError('The intent check reply had no flags');
   const guessedTrap = INTENT_TRAP_KEYS.includes(out.guessedTrap) ? out.guessedTrap : 'other';
   return {
     guessedTrap,
     aiNoticeGuess: out.aiNoticeGuess.trim(),
-    givesAnswer: out.gives_answer,
-    comfortOnly: out.comfort_only,
+    givesAnswer,
+    comfortOnly,
   };
 }
 
@@ -53,7 +56,7 @@ async function checkIntent({ thoughtText, questionText }) {
 // The total is worked out here from the 3 checks, not taken from the model.
 async function scoreDraft({ draftType, draftText }) {
   const out = await ask('scorer', { draftType, draftText }, { temperature: 0 });
-  const bit = (v) => (v === 0 || v === 1 ? v : v === true ? 1 : v === false ? 0 : null);
+  const bit = (v) => (v === 0 || v === 1 ? v : v === true || v === '1' ? 1 : v === false || v === '0' ? 0 : null);
   const marks = {};
   const reasons = {};
   for (const key of ['namedTrap', 'bothSides', 'balanced']) {
