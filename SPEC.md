@@ -128,7 +128,7 @@ All four prompts are written by hand and kept in `/prompts`; the app reads them 
 1. **Question writer:** in: B's current text, the highlighted line, the trap, the notice line, the private note (plus, in later rounds, B's first version and the questions already asked). Out: one or two open questions. Must never give the answer, never quote A, and use plain, kind language.
 2. **Intent check** (a separate call): in: B's current text and the question only, never A's trap, notice or note. Out: which trap it thinks the question points at, a one-line "this question wants B to notice…", and flags for giving the answer or only comforting. A compares this with their own notice line and answers "Do the two boxes say the same thing?". A warning badge appears if the trap doesn't match, a flag is raised, or the question names the trap or copies A's private words.
 3. **Scorer:** in: one draft. Out: namedTrap, bothSides, balanced (0/1 each) with a one-line reason each. The total is worked out by the app.
-4. **Safety check:** in: B's text. Out: safe or crisis, with a reason. It runs with a keyword list; if either flags a crisis, or the AI call fails, the entry is paused (fail safe).
+4. **Safety check:** in: B's text. Out: safe or crisis, with a reason. It runs with a keyword list; if either flags a crisis (or Gemini refuses the text on safety grounds), the entry is paused. If the AI call can't run at all (Google busy, no key, a broken reply) and the keywords found nothing, nothing is saved and B is asked to try again, so no text reaches A unchecked and a busy server never shows B a crisis screen by mistake.
 
 Two prompts were changed after testing on the real model, with a note at the top of each file:
 
@@ -207,7 +207,7 @@ After the phases, based on my own testing: up to three rounds per thought, remov
 
 ## 20. AI log
 
-I used AI in two ways. Before writing any code, I used an AI chat as a thinking partner: I broke the brief down, drew my own first design, and had it challenge that design. Then I built the app with an AI coding assistant (Claude Code), one phase at a time. The four prompts and the decisions were settled by me, and the coding AI wasn't allowed to change a prompt without my OK. After each phase I tested what it built. Once it was online, I went through the whole app myself as both coach and learner, took notes on everything that felt wrong, and turned those notes into changes. The first column is what the AI did. The other two are my side: what I checked, and what I changed or turned down.
+I used AI in two ways. Before writing any code, I used an AI chat as a thinking partner: I broke the brief down, drew my own first design, and had it challenge that design. Then I built the app with an AI coding assistant, one phase at a time. The four prompts and the decisions were settled by me, and the coding AI wasn't allowed to change a prompt without my OK. After each phase I tested what it built. Once it was online, I went through the whole app myself as both coach and learner, took notes on everything that felt wrong, and turned those notes into changes. The first column is what the AI did. The other two are my side: what I checked, and what I changed or turned down.
 
 | Step | What the AI did | What I checked | What I changed or rejected |
 |---|---|---|---|

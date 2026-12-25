@@ -57,10 +57,18 @@ let checking = false;
 async function runCheck() {
   if (checking) return;
   checking = true;
+  $('action-error').textContent = '';
   try {
     await api('POST', `${base}/check`);
   } catch (ex) {
-    $('action-error').textContent = `${ex.message} Use "Write a new one" to try again.`;
+    // Usually Google's AI was busy for a moment. Retrying the check keeps this question;
+    // "Write a new one" would throw it away.
+    const again = el('button', 'Check again');
+    again.type = 'button';
+    again.className = 'btn btn-secondary btn-sm';
+    again.style.marginLeft = '8px';
+    again.onclick = () => runCheck();
+    $('action-error').replaceChildren(`${ex.message} `, again);
   }
   checking = false;
   data = await api('GET', base);

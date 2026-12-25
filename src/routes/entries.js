@@ -21,6 +21,10 @@ const LEARNER_STATUS = {
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '');
 
+// The safety check couldn't run (e.g. Google's AI is busy). Nothing is saved; the learner's text
+// stays in the box so they can send it again.
+const SAFETY_UNAVAILABLE = "We couldn't run the safety check just now, so nothing was sent. Your text is still here: please try again in a minute.";
+
 // B saves a new entry. learnerId and coachId come from the session, never the request.
 router.post('/', async (req, res, next) => {
   try {
@@ -40,7 +44,8 @@ router.post('/', async (req, res, next) => {
 
     // Safety first: decided before the entry is saved, so it is never "waiting" even for a moment.
     const safety = await runSafetyCheck([thoughtText, reasonsText]);
-    const paused = safety.status !== 'safe';
+    if (safety.status === 'unavailable') return res.status(503).json({ error: SAFETY_UNAVAILABLE });
+    const paused = safety.status === 'crisis';
 
     const entry = await Entry.create({
       learnerId: req.user._id,
@@ -160,7 +165,8 @@ router.post('/:id/rewrite', async (req, res, next) => {
     if (text.length > Entry.TEXT_MAX) return res.status(400).json({ error: `Keep it under ${Entry.TEXT_MAX} characters` });
 
     const safety = await runSafetyCheck([text]);
-    const paused = safety.status !== 'safe';
+    if (safety.status === 'unavailable') return res.status(503).json({ error: SAFETY_UNAVAILABLE });
+    const paused = safety.status === 'crisis';
 
     // One rewrite per round: the unique index stops a second one, even if two arrive at once.
     try {

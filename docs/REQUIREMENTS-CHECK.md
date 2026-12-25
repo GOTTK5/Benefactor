@@ -36,7 +36,7 @@ Nothing in the product lets A and B exchange messages. Everything between them i
    - **Question writer** turns A's private intent into 1–2 open questions in B's own words. It must not give the answer, name the trap, or copy A's words.
    - **Intent check** is a separate call that sees only B's thought and the question, never A's notes. It says which trap the question points at and what it wants B to notice.
    - **Scorer** marks a draft on three habits (notices own pattern, looks at both sides, ends balanced).
-   - **Safety check** runs together with a keyword list on every entry and rewrite, before anything else. If either flags it, or the AI fails, the entry is paused.
+   - **Safety check** runs together with a keyword list on every entry and rewrite, before anything else. If either flags it, the entry is paused. If the AI check can't run, nothing is saved and B is asked to try again.
 3. **A summary instead of raw data.** A sees the 5-section summary built from templates (no AI). B's notes are only counted by theme.
 
 The "remove the AI" test from the spec still holds: B can never write *to* A, only new versions of their own thought; A can only send an approved, checked question; and a thought has at most 3 rounds. That is coaching in rounds, not a conversation.
