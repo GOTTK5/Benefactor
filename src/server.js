@@ -7,7 +7,7 @@ async function main() {
   await syncAllIndexes();
   const app = createApp({ mongoClient: conn.getClient() });
   if (!config.gemini.apiKey) {
-    console.warn('[config] GEMINI_API_KEY is not set: questions and scores cannot be made, and learners can't send thoughts, because the safety check can't run.');
+    console.warn("[config] GEMINI_API_KEY is not set: questions and scores cannot be made, and learners can't send thoughts, because the safety check can't run.");
   }
   if (!config.helpline.name || !config.helpline.phone) {
     console.warn('[config] HELPLINE_NAME / HELPLINE_PHONE are not set: the Safety screen shows only general advice. Fill them in from an official source.');
